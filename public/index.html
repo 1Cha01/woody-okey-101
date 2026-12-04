@@ -190,7 +190,7 @@
     /* Gerçekçi 3D Ahşap Istaka (Taş Tablası) */
     .wooden-rack {
       background: linear-gradient(180deg, #9c6230 0%, #7d4a20 12%, #683b17 50%, #7d4a20 53%, #522c0e 100%);
-      padding: 7px 10px 8px;
+      padding: 10px 10px 8px;
       border-radius: 9px;
       border-top: 3px solid #ba7c42;
       border-bottom: 5px solid #2e1706;
@@ -199,24 +199,25 @@
       box-shadow: 0 8px 22px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.18);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 9px;
     }
     .rack-ledge {
-      display: flex;
-      gap: 2px;
-      padding: 3px 4px 4px;
-      background: rgba(25, 11, 2, 0.36);
+      position: relative;
+      width: min(588px, calc(100vw - 210px));
+      min-width: 340px;
+      height: 58px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(25, 11, 2, 0.42) 0%, rgba(42, 20, 6, 0.28) 78%, rgba(20, 9, 2, 0.55) 100%);
       border-radius: 5px;
       border-bottom: 3px solid #3c1f09;
-      box-shadow: inset 0 2px 5px rgba(0,0,0,0.45);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.48);
+      cursor: pointer;
     }
 
-    /* Kompakt Slot & Okey Taşları */
-    .slot { width: 34px; height: 48px; background: rgba(0,0,0,0.22); border-radius: 4px; display: flex; align-items: center; justify-content: center; position: relative; }
-    .slot.drag-over { outline: 2px dashed #f1c40f; background: rgba(241,196,15,0.18); }
-
-    .tile { width: 32px; height: 46px; background: #fffdf5; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.55); border-bottom: 2.5px solid #cfc6b6; position: relative; z-index: 2; touch-action: none; }
-    .tile.selected { transform: translateY(-6px); outline: 2px solid #f1c40f; }
+    /* Serbest Yerleşim & Birleştirilmiş Per/Çift Kapsülleri */
+    .tile { width: 32px; height: 46px; background: #fffdf5; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.55); border-bottom: 2.5px solid #cfc6b6; position: relative; z-index: 2; touch-action: none; flex-shrink: 0; }
+    .tile.rack-abs { position: absolute; top: 6px; }
+    .tile.selected { transform: translateY(-6px); outline: 2px solid #f1c40f; z-index: 8; }
     .tile.dragging-source { opacity: 0.22; }
     .tile.red { color: #d90429; }
     .tile.black { color: #1a1a1a; }
@@ -227,15 +228,78 @@
     .tile.mini { width: 21px; height: 30px; font-size: 11px; border-bottom-width: 1.5px; cursor: pointer; }
     .tile.discard-size { width: 30px; height: 43px; font-size: 15px; }
 
-    .drag-ghost { position: fixed; pointer-events: none; z-index: 10000; transform: scale(1.14) rotate(-2deg); box-shadow: 0 8px 20px rgba(0,0,0,0.7); }
+    .rack-group {
+      position: absolute;
+      top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 1px;
+      padding: 3px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      z-index: 3;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .rack-group.set-group {
+      background: rgba(46, 204, 113, 0.2);
+      border-color: #2ecc71;
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.32);
+    }
+    .rack-group.pair-group {
+      background: rgba(155, 89, 182, 0.3);
+      border-color: #c39bd3;
+      box-shadow: 0 0 10px rgba(187, 143, 206, 0.45);
+    }
+    .rack-group.locked {
+      border-color: #f1c40f;
+      box-shadow: 0 0 12px rgba(241, 196, 15, 0.55), inset 0 0 8px rgba(241, 196, 15, 0.18);
+      cursor: grab;
+    }
+    .rack-group.locked .tile { cursor: grab; }
+    .rack-group.selected-group {
+      transform: translateY(-4px);
+      box-shadow: 0 0 14px rgba(241, 196, 15, 0.8);
+      z-index: 8;
+    }
+    .rack-group.dragging-source { opacity: 0.22; }
 
-    /* Per ve Çift Birleştirme Çizgisi */
-    .slot.in-set::before { content: ''; position: absolute; top: -4px; left: -1px; right: -1px; height: 3.5px; background: #2ecc71; box-shadow: 0 0 6px #2ecc71; z-index: 5; }
-    .slot.in-pair::before { content: ''; position: absolute; top: -4px; left: -1px; right: -1px; height: 3.5px; background: #a569bd; box-shadow: 0 0 6px #a569bd; z-index: 5; }
-    .slot.grp-start::before { left: 2px; border-top-left-radius: 3px; border-bottom-left-radius: 3px; }
-    .slot.grp-end::before { right: 2px; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-    .grp-tag { position: absolute; top: -13px; right: 0; background: #2ecc71; color: #062111; font-size: 8.5px; font-weight: 900; padding: 0 3px; border-radius: 3px; z-index: 6; }
-    .grp-tag.pair-tag { background: #a569bd; color: #fff; }
+    .grp-badge {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: #2ecc71;
+      color: #062111;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .grp-badge:hover { filter: brightness(1.12); transform: translateX(-50%) scale(1.06); }
+    .rack-group.pair-group .grp-badge { background: #9b59b6; color: #fff; }
+    .rack-group.locked .grp-badge { background: #f1c40f; color: #111; border-color: #fff; }
+
+    .drop-guide {
+      position: absolute;
+      top: 4px;
+      height: 50px;
+      border: 2px dashed #f1c40f;
+      background: rgba(241, 196, 15, 0.2);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .drag-ghost { position: fixed; pointer-events: none; z-index: 10000; transform: scale(1.1) rotate(-1.5deg); box-shadow: 0 10px 24px rgba(0,0,0,0.75); }
+    .drag-ghost.rack-group { position: fixed; top: auto; left: auto; }
 
     /* Yardımcı Araçlar (Istakanın Altında!) */
     .toolbar-under {
@@ -425,6 +489,7 @@
       <div class="toolbar-under">
         <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz</button>
         <button class="btn-purple" onclick="autoSortPairs()">👯 Çift Diz</button>
+        <button class="btn-dark" id="lockToggleBtn" onclick="toggleGlobalLock()" title="Kilitliyken seri ve çiftler tek parça halinde sürüklenir">🔓 Kilit: Kapalı</button>
         <button class="btn-green" id="openRunBtn" onclick="openRackRuns()">🔥 101 Aç (0p)</button>
         <button class="btn-purple" id="openPairBtn" onclick="openRackPairs()">💎 5 Çift Aç (0/5)</button>
         <button class="btn-gold" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none;">↩️ Geri Bırak</button>
@@ -451,9 +516,19 @@
 <script>
   const socket = io();
   const COLORS = ['red', 'black', 'blue', 'yellow'];
+  const TILE_W = 32;
+  const GROUP_TILE_GAP = 1;
+  const GROUP_PAD_X = 5; // 3px padding + 2px border each side
+  const ITEM_MIN_GAP = 3;
+  const CLUSTER_GAP = 14;
+
   let state = null;
-  let rackSlots = new Array(28).fill(null);
-  let selectedSlot = null;
+  let rackItems = []; // [{ tile, row: 0|1, x: number }]
+  let lockedGroups = []; // [{ tileIds: number[] }]
+  let globalLock = false;
+  let sortMode = 'runs'; // 'runs' | 'pairs'
+  let selectedTileId = null;
+  let selectedGroupIds = null;
   let selectedAvatar = 0;
   let dragState = null;
   let localDeadline = 0;
@@ -603,7 +678,7 @@
   }, 200);
 
   socket.on('roomState', (newState) => {
-    const isNewRound = state && state.round !== newState.round;
+    const isNewRound = !state || !state.started || state.round !== newState.round;
     state = newState;
     localDeadline = Date.now() + (state.turnRemainingMs || 0);
 
@@ -621,8 +696,11 @@
       document.getElementById('waiting').style.display = 'none';
       document.getElementById('game').style.display = 'flex';
       if (isNewRound) {
-        rackSlots = new Array(28).fill(null);
-        selectedSlot = null;
+        rackItems = [];
+        lockedGroups = [];
+        selectedTileId = null;
+        selectedGroupIds = null;
+        sortMode = 'runs';
       }
       syncRackWithHand(state.myHand);
       renderGame();
@@ -631,18 +709,121 @@
     }
   });
 
-  function syncRackWithHand(hand) {
-    const handIds = new Set(hand.map(t => t.id));
-    for (let i = 0; i < 28; i++) {
-      if (rackSlots[i] && !handIds.has(rackSlots[i].id)) rackSlots[i] = null;
+  function getLedgeInnerWidth() {
+    const r1 = document.getElementById('row1');
+    const w = r1 && r1.clientWidth ? (r1.clientWidth - 12) : 576;
+    return Math.max(320, w);
+  }
+
+  function getGroupWidth(count) {
+    return count * TILE_W + (count - 1) * GROUP_TILE_GAP + GROUP_PAD_X * 2;
+  }
+
+  function sameIdSet(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    const sb = new Set(b);
+    return a.every(id => sb.has(id));
+  }
+
+  function findLockedGroupByTile(tileId) {
+    return lockedGroups.find(g => g.tileIds.includes(tileId)) || null;
+  }
+
+  function isGroupLocked(tileIds) {
+    return lockedGroups.some(g => sameIdSet(g.tileIds, tileIds));
+  }
+
+  function pruneLockedGroups() {
+    const itemMap = new Map(rackItems.map(it => [it.tile.id, it]));
+    lockedGroups = lockedGroups.filter(g => {
+      if (g.tileIds.length < 2) return false;
+      const items = g.tileIds.map(id => itemMap.get(id)).filter(Boolean);
+      if (items.length !== g.tileIds.length) return false;
+      const sameRow = items.every(it => it.row === items[0].row);
+      if (!sameRow) return false;
+      const tiles = items.map(it => it.tile);
+      if (tiles.length === 2) return isPairClient(tiles);
+      return validateGroupClient(tiles) > 0;
+    });
+  }
+
+  function toggleGroupLock(tileIds) {
+    const idx = lockedGroups.findIndex(g => sameIdSet(g.tileIds, tileIds));
+    if (idx !== -1) {
+      lockedGroups.splice(idx, 1);
+      if (selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) selectedGroupIds = null;
+    } else {
+      lockedGroups.push({ tileIds: [...tileIds] });
+      if (selectedTileId && tileIds.includes(selectedTileId)) selectedTileId = null;
     }
-    const rackIds = new Set(rackSlots.filter(Boolean).map(t => t.id));
+    resolveAllRows();
+    renderRack();
+  }
+
+  function toggleGlobalLock() {
+    const { segments } = analyzeRack();
+    const allGroups = segments.filter(s => s.kind === 'set' || s.kind === 'pair');
+    const allAlreadyLocked = allGroups.length > 0 && allGroups.every(g => isGroupLocked(g.tiles.map(t => t.id)));
+
+    if (globalLock || allAlreadyLocked) {
+      globalLock = false;
+      lockedGroups = [];
+      selectedGroupIds = null;
+      showToast('🔓 Grup kilidi açıldı — taşları tek tek taşıyabilirsin.', 'info');
+    } else {
+      globalLock = true;
+      lockedGroups = allGroups.map(g => ({ tileIds: g.tiles.map(t => t.id) }));
+      selectedTileId = null;
+      showToast('🔒 Gruplar kilitlendi — seri ve çiftleri bütün halde sürükleyebilirsin!', 'success');
+    }
+    resolveAllRows();
+    renderRack();
+  }
+
+  function syncRackWithHand(hand) {
+    const handMap = new Map(hand.map(t => [t.id, t]));
+    rackItems = rackItems.filter(it => handMap.has(it.tile.id));
+    rackItems.forEach(it => { it.tile = handMap.get(it.tile.id); });
+
+    if (selectedTileId !== null && !handMap.has(selectedTileId)) selectedTileId = null;
+    pruneLockedGroups();
+    if (selectedGroupIds && !lockedGroups.some(g => sameIdSet(g.tileIds, selectedGroupIds))) selectedGroupIds = null;
+
+    const presentIds = new Set(rackItems.map(it => it.tile.id));
+    const ledgeW = getLedgeInnerWidth();
+
     hand.forEach(tile => {
-      if (!rackIds.has(tile.id)) {
-        const emptyIdx = rackSlots.findIndex(s => s === null);
-        if (emptyIdx !== -1) rackSlots[emptyIdx] = tile;
+      if (presentIds.has(tile.id)) return;
+      let placed = false;
+      for (const r of [0, 1]) {
+        const spot = findFreeSpotOnRow(r, TILE_W, ledgeW);
+        if (spot !== null) {
+          rackItems.push({ tile, row: r, x: spot });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const r = rackItems.filter(it => it.row === 0).length <= rackItems.filter(it => it.row === 1).length ? 0 : 1;
+        rackItems.push({ tile, row: r, x: Math.max(0, ledgeW - TILE_W) });
       }
     });
+
+    resolveAllRows();
+  }
+
+  function findFreeSpotOnRow(row, width, ledgeW) {
+    const intervals = getRowSegmentsLayout(row).map(s => ({ start: s.x, end: s.x + s.width })).sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const iv of intervals) {
+      if (iv.start - cursor >= width + (cursor > 0 ? ITEM_MIN_GAP : 0) + ITEM_MIN_GAP) {
+        return cursor === 0 ? 0 : cursor + ITEM_MIN_GAP;
+      }
+      cursor = Math.max(cursor, iv.end);
+    }
+    const nextX = cursor === 0 ? 0 : cursor + ITEM_MIN_GAP;
+    if (nextX + width <= ledgeW) return nextX;
+    return null;
   }
 
   function isOkey(tile) {
@@ -749,9 +930,12 @@
         grp.dataset.setIndex = sIdx;
         grp.title = `${item.owner} — İşlek eklemek veya Okey çalmak için taşı sürükle/tıkla`;
         grp.onclick = () => {
-          if (selectedSlot !== null && rackSlots[selectedSlot]) {
-            socket.emit('addTileToSet', { tileId: rackSlots[selectedSlot].id, setIndex: sIdx });
-            selectedSlot = null;
+          if (selectedTileId !== null) {
+            socket.emit('addTileToSet', { tileId: selectedTileId, setIndex: sIdx });
+            selectedTileId = null;
+            renderRack();
+          } else if (selectedGroupIds !== null) {
+            showToast('İşlek taş eklemek için önce grubun kilidini açıp tek taş seç!', 'info');
           }
         };
         item.tiles.forEach(t => grp.appendChild(createTileEl(t, 'mini')));
@@ -801,7 +985,7 @@
 
   // Eldeki tüm olası çiftleri hesapla (Çift Diz yapmadan da 5 çift açılabilsin)
   function findAllPairsInHand() {
-    const all = rackSlots.filter(Boolean);
+    const all = rackItems.map(it => it.tile);
     let normals = all.filter(t => !isOkey(t));
     let wilds = all.filter(t => isOkey(t));
     const effNum = t => t.isFakeJoker ? state.okey.num : t.num;
@@ -836,41 +1020,217 @@
     return { pairs, leftovers: [...singles, ...wilds] };
   }
 
+  // Bitişik dizili taş kümesini (ör: 1-2-3-4-5-13 veya 5-5-6) geçerli seri, çift ve tek taşlara akıllıca ayırır
+  function segmentCluster(tiles) {
+    const m = tiles.length;
+    if (m === 0) return [];
+    const dp = new Array(m + 1);
+    dp[0] = { weight: 0, parts: [] };
+
+    for (let end = 1; end <= m; end++) {
+      let best = {
+        weight: dp[end - 1].weight,
+        parts: [...dp[end - 1].parts, { kind: 'single', tiles: [tiles[end - 1]], score: 0 }]
+      };
+
+      for (let start = 0; start <= end - 2; start++) {
+        const sub = tiles.slice(start, end);
+        if (sub.length >= 3) {
+          const sc = validateGroupClient(sub);
+          if (sc > 0) {
+            const setBase = sortMode === 'pairs' ? 120 : 1000;
+            const w = setBase * sub.length + sc + sub.length * sub.length;
+            if (dp[start].weight + w > best.weight) {
+              best = {
+                weight: dp[start].weight + w,
+                parts: [...dp[start].parts, { kind: 'set', tiles: sub, score: sc }]
+              };
+            }
+          }
+        } else if (sub.length === 2 && isPairClient(sub)) {
+          const pairBase = sortMode === 'pairs' ? 2500 : 500;
+          const v1 = getEff(sub[0]).num || 13;
+          const v2 = getEff(sub[1]).num || 13;
+          const w = pairBase + v1 + v2;
+          if (dp[start].weight + w > best.weight) {
+            best = {
+              weight: dp[start].weight + w,
+              parts: [...dp[start].parts, { kind: 'pair', tiles: sub, score: 0 }]
+            };
+          }
+        }
+      }
+      dp[end] = best;
+    }
+    return dp[m].parts;
+  }
+
+  function getRowSegmentsLayout(row) {
+    const rowItemsList = rackItems.filter(it => it.row === row);
+    const itemMap = new Map(rowItemsList.map(it => [it.tile.id, it]));
+    const lockedSegments = [];
+    const lockedIdSet = new Set();
+
+    lockedGroups.forEach(g => {
+      if (!g.tileIds.every(id => itemMap.has(id))) return;
+      const gItems = g.tileIds.map(id => itemMap.get(id));
+      const tiles = gItems.map(it => it.tile);
+      const kind = tiles.length === 2 ? 'pair' : 'set';
+      const score = kind === 'set' ? validateGroupClient(tiles) : 0;
+      const minTileX = Math.min(...gItems.map(it => it.x));
+      g.tileIds.forEach(id => lockedIdSet.add(id));
+      lockedSegments.push({
+        kind,
+        tiles,
+        score,
+        locked: true,
+        row,
+        x: Math.max(0, minTileX - GROUP_PAD_X),
+        width: getGroupWidth(tiles.length)
+      });
+    });
+
+    const unlocked = rowItemsList.filter(it => !lockedIdSet.has(it.tile.id)).sort((a, b) => a.x - b.x);
+    const rawEntries = [
+      ...lockedSegments.map(s => ({ type: 'locked', x: s.x, end: s.x + s.width, seg: s })),
+      ...unlocked.map(it => ({ type: 'tile', x: it.x, end: it.x + TILE_W, item: it }))
+    ].sort((a, b) => a.x - b.x);
+
+    const segments = [];
+    let cluster = [];
+    const flushCluster = () => {
+      if (cluster.length === 0) return;
+      const parts = segmentCluster(cluster.map(it => it.tile));
+      let offset = 0;
+      parts.forEach(p => {
+        const anchorX = cluster[offset].x;
+        if (p.kind === 'single') {
+          segments.push({
+            kind: 'single',
+            tiles: p.tiles,
+            score: 0,
+            locked: false,
+            row,
+            x: anchorX,
+            width: TILE_W
+          });
+        } else {
+          segments.push({
+            kind: p.kind,
+            tiles: p.tiles,
+            score: p.score,
+            locked: false,
+            row,
+            x: Math.max(0, anchorX - GROUP_PAD_X),
+            width: getGroupWidth(p.tiles.length)
+          });
+        }
+        offset += p.tiles.length;
+      });
+      cluster = [];
+    };
+
+    rawEntries.forEach(entry => {
+      if (entry.type === 'locked') {
+        flushCluster();
+        segments.push(entry.seg);
+      } else {
+        if (cluster.length === 0) {
+          cluster.push(entry.item);
+        } else {
+          const prev = cluster[cluster.length - 1];
+          if (entry.x - (prev.x + TILE_W) <= CLUSTER_GAP) {
+            cluster.push(entry.item);
+          } else {
+            flushCluster();
+            cluster.push(entry.item);
+          }
+        }
+      }
+    });
+    flushCluster();
+    return segments;
+  }
+
+  function resolveRowLayout(row, spillOverflow = true) {
+    const ledgeW = getLedgeInnerWidth();
+    const segs = getRowSegmentsLayout(row).sort((a, b) => a.x - b.x);
+    if (segs.length === 0) return;
+
+    segs[0].x = Math.max(0, Math.min(segs[0].x, Math.max(0, ledgeW - segs[0].width)));
+    for (let i = 1; i < segs.length; i++) {
+      const minX = segs[i - 1].x + segs[i - 1].width + ITEM_MIN_GAP;
+      if (segs[i].x < minX) segs[i].x = minX;
+    }
+
+    const last = segs[segs.length - 1];
+    if (last.x + last.width > ledgeW) {
+      last.x = ledgeW - last.width;
+      for (let i = segs.length - 2; i >= 0; i--) {
+        const maxX = segs[i + 1].x - segs[i].width - ITEM_MIN_GAP;
+        if (segs[i].x > maxX) segs[i].x = maxX;
+      }
+    }
+
+    // Hâlâ sol kenardan taşıyorsa (tek sıraya sığmayacak kadar çok taş varsa) fazla taşı diğer sıraya aktar
+    if (spillOverflow && segs[0].x < 0) {
+      const spillSeg = segs.find(s => !s.locked && s.kind === 'single') || segs[segs.length - 1];
+      const otherRow = row === 0 ? 1 : 0;
+      const moveIds = new Set(spillSeg.tiles.map(t => t.id));
+      let nextX = findFreeSpotOnRow(otherRow, spillSeg.width, ledgeW);
+      if (nextX === null) nextX = 0;
+      spillSeg.tiles.forEach((t, idx) => {
+        const it = rackItems.find(x => x.tile.id === t.id);
+        if (it) {
+          it.row = otherRow;
+          it.x = nextX + idx * (TILE_W + GROUP_TILE_GAP);
+        }
+      });
+      resolveRowLayout(row, false);
+      resolveRowLayout(otherRow, false);
+      return;
+    }
+
+    const itemMap = new Map(rackItems.map(it => [it.tile.id, it]));
+    segs.forEach(seg => {
+      seg.x = Math.max(0, seg.x);
+      if (seg.kind === 'single') {
+        const it = itemMap.get(seg.tiles[0].id);
+        if (it) it.x = seg.x;
+      } else {
+        seg.tiles.forEach((t, idx) => {
+          const it = itemMap.get(t.id);
+          if (it) it.x = seg.x + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP);
+        });
+      }
+    });
+  }
+
+  function resolveAllRows() {
+    pruneLockedGroups();
+    resolveRowLayout(0);
+    resolveRowLayout(1);
+    pruneLockedGroups();
+  }
+
   function analyzeRack() {
-    const meta = new Array(28).fill(null);
+    const seg0 = getRowSegmentsLayout(0);
+    const seg1 = getRowSegmentsLayout(1);
+    const segments = [...seg0, ...seg1];
     const sets = [];
     const pairs = [];
     let totalPoints = 0;
 
-    [0, 14].forEach(rowStart => {
-      let grp = [], idxs = [];
-      const flush = () => {
-        if (grp.length >= 3) {
-          const sc = validateGroupClient(grp);
-          if (sc > 0) {
-            sets.push(grp);
-            totalPoints += sc;
-            idxs.forEach((sIdx, i) => {
-              meta[sIdx] = { kind: 'set', start: i === 0, end: i === idxs.length - 1, label: i === idxs.length - 1 ? `${sc}p` : null };
-            });
-          }
-        } else if (grp.length === 2 && isPairClient(grp)) {
-          pairs.push(grp);
-          idxs.forEach((sIdx, i) => {
-            meta[sIdx] = { kind: 'pair', start: i === 0, end: i === 1, label: i === 1 ? 'Çift' : null };
-          });
-        }
-        grp = []; idxs = [];
-      };
-
-      for (let i = rowStart; i < rowStart + 14; i++) {
-        if (rackSlots[i]) { grp.push(rackSlots[i]); idxs.push(i); }
-        else flush();
+    segments.forEach(seg => {
+      if (seg.kind === 'set') {
+        sets.push(seg.tiles);
+        totalPoints += seg.score;
+      } else if (seg.kind === 'pair') {
+        pairs.push(seg.tiles);
       }
-      flush();
     });
 
-    return { meta, sets, pairs, totalPoints };
+    return { segments, row0: seg0, row1: seg1, sets, pairs, totalPoints };
   }
 
   function renderRack() {
@@ -879,7 +1239,7 @@
     row1.innerHTML = '';
     row2.innerHTML = '';
 
-    const { meta, pairs: rackPairs, totalPoints } = analyzeRack();
+    const { row0, row1: row1Segs, segments, pairs: rackPairs, totalPoints } = analyzeRack();
     const handPairCount = state ? findAllPairsInHand().pairs.length : 0;
     const shownPairs = Math.max(rackPairs.length, handPairCount);
     const me = state ? state.players[state.myIndex] : null;
@@ -893,46 +1253,131 @@
       ? `💎 Çift İndir (${shownPairs})`
       : `💎 ${minP} Çift Aç (${shownPairs}/${minP})`;
 
-    for (let i = 0; i < 28; i++) {
-      const slot = document.createElement('div');
-      slot.className = 'slot';
-      slot.dataset.slotIndex = i;
-
-      if (meta[i]) {
-        slot.classList.add(meta[i].kind === 'set' ? 'in-set' : 'in-pair');
-        if (meta[i].start) slot.classList.add('grp-start');
-        if (meta[i].end) {
-          slot.classList.add('grp-end');
-          const tag = document.createElement('span');
-          tag.className = `grp-tag ${meta[i].kind === 'pair' ? 'pair-tag' : ''}`;
-          tag.innerText = meta[i].label;
-          slot.appendChild(tag);
-        }
-      }
-
-      slot.onclick = () => onSlotClick(i);
-
-      if (rackSlots[i]) {
-        const tileEl = createTileEl(rackSlots[i]);
-        if (selectedSlot === i) tileEl.classList.add('selected');
-        tileEl.onpointerdown = (e) => startPointerDrag(e, i, tileEl);
-        tileEl.ondblclick = (e) => {
-          e.stopPropagation();
-          selectedSlot = i;
-          discardSelected();
-        };
-        slot.appendChild(tileEl);
-      }
-
-      if (i < 14) row1.appendChild(slot);
-      else row2.appendChild(slot);
+    const allGroupSegs = segments.filter(s => s.kind === 'set' || s.kind === 'pair');
+    const allLocked = allGroupSegs.length > 0 && allGroupSegs.every(s => s.locked);
+    const lockBtn = document.getElementById('lockToggleBtn');
+    if (lockBtn) {
+      const active = globalLock || allLocked;
+      lockBtn.className = active ? 'btn-gold' : 'btn-dark';
+      lockBtn.innerText = active ? '🔒 Kilit: Açık' : '🔓 Kilit: Kapalı';
     }
+
+    const activeDragIds = dragState && dragState.active ? new Set(dragState.tileIds) : null;
+
+    [
+      { el: row1, list: row0, rowIdx: 0 },
+      { el: row2, list: row1Segs, rowIdx: 1 }
+    ].forEach(({ el, list, rowIdx }) => {
+      el.onclick = (e) => onLedgeClick(e, rowIdx);
+
+      list.forEach(seg => {
+        if (seg.kind === 'single') {
+          const tile = seg.tiles[0];
+          const tileEl = createTileEl(tile, 'rack-abs');
+          tileEl.style.left = (seg.x + 6) + 'px';
+          if (selectedTileId === tile.id) tileEl.classList.add('selected');
+          if (activeDragIds && activeDragIds.has(tile.id)) tileEl.classList.add('dragging-source');
+
+          tileEl.onpointerdown = (e) => startPointerDrag(e, [tile.id], tileEl, false);
+          tileEl.onclick = (e) => {
+            e.stopPropagation();
+            onTileClick(tile.id);
+          };
+          tileEl.ondblclick = (e) => {
+            e.stopPropagation();
+            selectedTileId = tile.id;
+            selectedGroupIds = null;
+            discardSelected();
+          };
+          el.appendChild(tileEl);
+        } else {
+          const tileIds = seg.tiles.map(t => t.id);
+          const grpEl = document.createElement('div');
+          grpEl.className = `rack-group ${seg.kind === 'pair' ? 'pair-group' : 'set-group'} ${seg.locked ? 'locked' : ''}`;
+          grpEl.style.left = (seg.x + 6) + 'px';
+          if (seg.locked && selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) {
+            grpEl.classList.add('selected-group');
+          }
+          if (activeDragIds && tileIds.some(id => activeDragIds.has(id))) {
+            grpEl.classList.add('dragging-source');
+          }
+
+          const badge = document.createElement('span');
+          badge.className = 'grp-badge';
+          const labelTxt = seg.kind === 'pair' ? 'ÇİFT' : `${seg.score}p`;
+          badge.innerText = `${labelTxt} ${seg.locked ? '🔒' : '🔓'}`;
+          badge.title = seg.locked ? 'Kilidi aç (tek tek taşı)' : 'Kilitle (bütün halde sürükle)';
+          badge.onpointerdown = (e) => e.stopPropagation();
+          badge.onclick = (e) => {
+            e.stopPropagation();
+            toggleGroupLock(tileIds);
+          };
+          grpEl.appendChild(badge);
+
+          seg.tiles.forEach(tile => {
+            const tileEl = createTileEl(tile);
+            if (!seg.locked && selectedTileId === tile.id) tileEl.classList.add('selected');
+
+            if (seg.locked) {
+              tileEl.onpointerdown = (e) => startPointerDrag(e, tileIds, grpEl, true);
+              tileEl.onclick = (e) => {
+                e.stopPropagation();
+                onLockedGroupClick(tileIds);
+              };
+              tileEl.ondblclick = (e) => {
+                e.stopPropagation();
+                showToast('Kilitli gruptan taş atmak için önce grubun kilidini aç!', 'info');
+              };
+            } else {
+              tileEl.onpointerdown = (e) => startPointerDrag(e, [tile.id], tileEl, false);
+              tileEl.onclick = (e) => {
+                e.stopPropagation();
+                onTileClick(tile.id);
+              };
+              tileEl.ondblclick = (e) => {
+                e.stopPropagation();
+                selectedTileId = tile.id;
+                selectedGroupIds = null;
+                discardSelected();
+              };
+            }
+            grpEl.appendChild(tileEl);
+          });
+
+          el.appendChild(grpEl);
+        }
+      });
+    });
   }
 
-  // MOUSE SÜRÜKLE-BIRAK
-  function startPointerDrag(e, slotIdx, tileEl) {
+  // MOUSE SÜRÜKLE-BIRAK (TEKLİ TAŞ VEYA KİLİTLİ SERİ/ÇİFT GRUBU)
+  function startPointerDrag(e, tileIds, sourceEl, isGroup) {
     if (e.button !== 0) return;
-    dragState = { slotIdx, startX: e.clientX, startY: e.clientY, active: false, ghost: null, sourceEl: tileEl };
+    const rect = sourceEl.getBoundingClientRect();
+    dragState = {
+      tileIds: [...tileIds],
+      isGroup,
+      startX: e.clientX,
+      startY: e.clientY,
+      grabOffsetX: e.clientX - rect.left,
+      grabOffsetY: e.clientY - rect.top,
+      width: rect.width,
+      active: false,
+      ghost: null,
+      sourceEl
+    };
+  }
+
+  function clearDropHighlights() {
+    document.querySelectorAll('.drag-over, .drop-target').forEach(el => el.classList.remove('drag-over', 'drop-target'));
+    document.querySelectorAll('.drop-guide').forEach(el => el.remove());
+  }
+
+  function getDropXForLedge(ledgeEl, clientX) {
+    const rect = ledgeEl.getBoundingClientRect();
+    const ledgeW = getLedgeInnerWidth();
+    const rawX = clientX - rect.left - 6 - dragState.grabOffsetX;
+    return Math.max(0, Math.min(rawX, Math.max(0, ledgeW - dragState.width)));
   }
 
   window.addEventListener('pointermove', (e) => {
@@ -941,92 +1386,213 @@
       dragState.active = true;
       dragState.sourceEl.classList.add('dragging-source');
       const ghost = dragState.sourceEl.cloneNode(true);
-      ghost.classList.remove('dragging-source', 'selected');
+      ghost.classList.remove('dragging-source', 'selected', 'selected-group', 'rack-abs');
       ghost.classList.add('drag-ghost');
+      ghost.style.left = (e.clientX - dragState.grabOffsetX) + 'px';
+      ghost.style.top = (e.clientY - dragState.grabOffsetY) + 'px';
       document.body.appendChild(ghost);
       dragState.ghost = ghost;
     }
-    if (dragState.active && dragState.ghost) {
-      dragState.ghost.style.left = (e.clientX - 16) + 'px';
-      dragState.ghost.style.top = (e.clientY - 23) + 'px';
 
-      document.querySelectorAll('.drag-over, .drop-target').forEach(el => el.classList.remove('drag-over', 'drop-target'));
+    if (dragState.active && dragState.ghost) {
+      dragState.ghost.style.left = (e.clientX - dragState.grabOffsetX) + 'px';
+      dragState.ghost.style.top = (e.clientY - dragState.grabOffsetY) + 'px';
+
+      clearDropHighlights();
       const under = document.elementFromPoint(e.clientX, e.clientY);
       if (under) {
-        const sTarget = under.closest('.slot');
+        const ledge = under.closest('.rack-ledge');
         const oTarget = under.closest('.opened-set');
         const dTarget = under.closest('#discard-me');
-        if (sTarget) sTarget.classList.add('drag-over');
-        else if (oTarget) oTarget.classList.add('drag-over');
-        else if (dTarget) dTarget.classList.add('drop-target');
+        if (ledge) {
+          const guideX = getDropXForLedge(ledge, e.clientX);
+          const guide = document.createElement('div');
+          guide.className = 'drop-guide';
+          guide.style.left = (guideX + 6) + 'px';
+          guide.style.width = dragState.width + 'px';
+          ledge.appendChild(guide);
+        } else if (oTarget) {
+          oTarget.classList.add('drag-over');
+        } else if (dTarget) {
+          dTarget.classList.add('drop-target');
+        }
       }
     }
   });
 
   window.addEventListener('pointerup', (e) => {
     if (!dragState) return;
-    const { active, slotIdx, ghost, sourceEl } = dragState;
+    const ds = dragState;
     dragState = null;
 
-    document.querySelectorAll('.drag-over, .drop-target').forEach(el => el.classList.remove('drag-over', 'drop-target'));
-    if (ghost) ghost.remove();
-    if (sourceEl) sourceEl.classList.remove('dragging-source');
-    if (!active) return;
+    clearDropHighlights();
+    if (ds.ghost) ds.ghost.remove();
+    if (ds.sourceEl) ds.sourceEl.classList.remove('dragging-source');
+    if (!ds.active) return;
 
     const under = document.elementFromPoint(e.clientX, e.clientY);
     if (!under) return;
 
-    const targetSlot = under.closest('.slot');
-    if (targetSlot && targetSlot.dataset.slotIndex !== undefined) {
-      const tIdx = Number(targetSlot.dataset.slotIndex);
-      if (tIdx !== slotIdx) {
-        const temp = rackSlots[slotIdx];
-        rackSlots[slotIdx] = rackSlots[tIdx];
-        rackSlots[tIdx] = temp;
-        selectedSlot = null;
-        renderRack();
-      }
+    const ledge = under.closest('.rack-ledge');
+    if (ledge) {
+      const targetRow = ledge.id === 'row1' ? 0 : 1;
+      const rect = ledge.getBoundingClientRect();
+      const ledgeW = getLedgeInnerWidth();
+      const rawX = e.clientX - rect.left - 6 - ds.grabOffsetX;
+      const dropX = Math.max(0, Math.min(rawX, Math.max(0, ledgeW - ds.width)));
+
+      moveIdsToRowX(ds.tileIds, targetRow, dropX, ds.isGroup);
+      selectedTileId = null;
+      selectedGroupIds = null;
       return;
     }
 
     const targetSet = under.closest('.opened-set');
-    if (targetSet && rackSlots[slotIdx]) {
-      socket.emit('addTileToSet', { tileId: rackSlots[slotIdx].id, setIndex: Number(targetSet.dataset.setIndex) });
-      selectedSlot = null;
+    if (targetSet) {
+      if (ds.isGroup) {
+        showToast('İşlek taş eklemek için kilidi açıp tek taş sürükleyin!', 'info');
+        return;
+      }
+      socket.emit('addTileToSet', { tileId: ds.tileIds[0], setIndex: Number(targetSet.dataset.setIndex) });
+      selectedTileId = null;
       return;
     }
 
-    if (under.closest('#discard-me') && rackSlots[slotIdx]) {
-      socket.emit('discardTile', rackSlots[slotIdx].id);
-      selectedSlot = null;
+    if (under.closest('#discard-me')) {
+      if (ds.isGroup) {
+        showToast('Kilitli grubu tek seferde atamazsın! Önce kilidi aç.', 'error');
+        return;
+      }
+      socket.emit('discardTile', ds.tileIds[0]);
+      selectedTileId = null;
     }
   });
 
-  function onSlotClick(idx) {
-    if (selectedSlot === null) {
-      if (rackSlots[idx]) selectedSlot = idx;
-    } else if (selectedSlot === idx) {
-      selectedSlot = null;
+  function moveIdsToRowX(tileIds, targetRow, dropX, isGroup) {
+    const idOrder = new Map(tileIds.map((id, i) => [id, i]));
+    const moved = rackItems.filter(it => idOrder.has(it.tile.id)).sort((a, b) => idOrder.get(a.tile.id) - idOrder.get(b.tile.id));
+    if (moved.length === 0) return;
+
+    // Eski satırdaki segmentlerle yanlış birleşmeyi önlemek için taşınanları geçici olarak satırdan çıkar
+    moved.forEach(it => { it.row = -1; });
+
+    // Hedef satırdaki çakışmaları akıllıca çöz: sürüklenen bloğun x konumunu esas al
+    const ledgeW = getLedgeInnerWidth();
+    const blockW = isGroup ? getGroupWidth(moved.length) : TILE_W;
+    const blockStart = Math.max(0, Math.min(dropX, Math.max(0, ledgeW - blockW)));
+
+    const otherSegs = getRowSegmentsLayout(targetRow);
+    moved.forEach((it, idx) => {
+      it.row = targetRow;
+      it.x = isGroup ? (dropX + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP)) : dropX;
+    });
+    const combined = [
+      ...otherSegs.map(seg => ({ seg, isMoved: false, sortX: seg.x })),
+      { isMoved: true, sortX: blockStart, width: blockW }
+    ].sort((a, b) => a.sortX - b.sortX);
+
+    // Çakışmaları iterek düzenle
+    let cursor = 0;
+    combined.forEach(entry => {
+      if (entry.isMoved) {
+        const finalX = Math.max(cursor, blockStart);
+        moved.forEach((it, idx) => {
+          it.x = isGroup ? (finalX + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP)) : finalX;
+        });
+        cursor = finalX + entry.width + ITEM_MIN_GAP;
+      } else {
+        const sx = Math.max(cursor, entry.seg.x);
+        if (sx !== entry.seg.x) {
+          if (entry.seg.kind === 'single') {
+            const it = rackItems.find(x => x.tile.id === entry.seg.tiles[0].id);
+            if (it) it.x = sx;
+          } else {
+            entry.seg.tiles.forEach((t, idx) => {
+              const it = rackItems.find(x => x.tile.id === t.id);
+              if (it) it.x = sx + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP);
+            });
+          }
+        }
+        cursor = sx + entry.seg.width + ITEM_MIN_GAP;
+      }
+    });
+
+    resolveAllRows();
+    renderRack();
+  }
+
+  function onTileClick(tileId) {
+    selectedGroupIds = null;
+    if (selectedTileId === null) {
+      selectedTileId = tileId;
+    } else if (selectedTileId === tileId) {
+      selectedTileId = null;
     } else {
-      const temp = rackSlots[selectedSlot];
-      rackSlots[selectedSlot] = rackSlots[idx];
-      rackSlots[idx] = temp;
-      selectedSlot = null;
+      // İki tekli taşın yerini değiştir
+      const a = rackItems.find(it => it.tile.id === selectedTileId);
+      const b = rackItems.find(it => it.tile.id === tileId);
+      if (a && b) {
+        const tmpRow = a.row, tmpX = a.x;
+        a.row = b.row; a.x = b.x;
+        b.row = tmpRow; b.x = tmpX;
+        resolveAllRows();
+      }
+      selectedTileId = null;
     }
     renderRack();
+  }
+
+  function onLockedGroupClick(tileIds) {
+    selectedTileId = null;
+    if (selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) {
+      selectedGroupIds = null;
+    } else {
+      selectedGroupIds = [...tileIds];
+    }
+    renderRack();
+  }
+
+  function onLedgeClick(e, rowIdx) {
+    if (selectedTileId === null && selectedGroupIds === null) return;
+    const ledge = e.currentTarget;
+    const rect = ledge.getBoundingClientRect();
+    const ledgeW = getLedgeInnerWidth();
+
+    if (selectedGroupIds !== null) {
+      const w = getGroupWidth(selectedGroupIds.length);
+      const rawX = e.clientX - rect.left - 6 - w / 2;
+      const dropX = Math.max(0, Math.min(rawX, Math.max(0, ledgeW - w)));
+      moveIdsToRowX(selectedGroupIds, rowIdx, dropX, true);
+      selectedGroupIds = null;
+      return;
+    }
+
+    const rawX = e.clientX - rect.left - 6 - TILE_W / 2;
+    const dropX = Math.max(0, Math.min(rawX, Math.max(0, ledgeW - TILE_W)));
+    moveIdsToRowX([selectedTileId], rowIdx, dropX, false);
+    selectedTileId = null;
   }
 
   function drawFromDeck() { socket.emit('drawFromDeck'); }
   function drawFromDiscard() { socket.emit('drawFromDiscard'); }
 
   function discardSelected() {
-    if (selectedSlot === null || !rackSlots[selectedSlot]) return showToast('Atacağın taşı seç veya "Buraya At" kutusuna sürükle!', 'info');
-    socket.emit('discardTile', rackSlots[selectedSlot].id);
-    selectedSlot = null;
+    if (selectedGroupIds !== null) {
+      return showToast('Kilitli gruptan taş atamazsın! Önce kilidi aç.', 'error');
+    }
+    if (selectedTileId === null) {
+      return showToast('Atacağın taşı seç veya "Buraya At" kutusuna sürükle!', 'info');
+    }
+    if (findLockedGroupByTile(selectedTileId)) {
+      return showToast('Bu taş kilitli bir grupta! Önce kilidi aç.', 'error');
+    }
+    socket.emit('discardTile', selectedTileId);
+    selectedTileId = null;
   }
 
   function autoSortRuns() {
-    const all = rackSlots.filter(Boolean);
+    sortMode = 'runs';
+    const all = rackItems.map(it => it.tile);
     let normals = all.filter(t => !isOkey(t));
     let wilds = all.filter(t => isOkey(t));
     let sets = [];
@@ -1101,37 +1667,74 @@
   }
 
   function autoSortPairs() {
+    sortMode = 'pairs';
     const effNum = t => t.isFakeJoker ? state.okey.num : t.num;
     const { pairs, leftovers } = findAllPairsInHand();
     placeGroupsOnRack(pairs, leftovers.sort((a, b) => effNum(a) - effNum(b)));
   }
 
   function placeGroupsOnRack(groups, leftovers) {
-    rackSlots = new Array(28).fill(null);
-    let idx = 0;
+    const ledgeW = getLedgeInnerWidth();
+    const GROUP_GAP = CLUSTER_GAP + 4; // Gruplar arası net boşluk
+    const newItems = [];
+    lockedGroups = [];
+
+    let row = 0;
+    let x = 0;
+
     groups.forEach(g => {
-      if (idx < 14 && idx + g.length > 14) idx = 14;
-      if (idx + g.length <= 28) {
-        g.forEach(t => { rackSlots[idx++] = t; });
-        idx++;
+      const gw = getGroupWidth(g.length);
+      if (x > 0 && x + gw > ledgeW) {
+        if (row === 0) {
+          row = 1;
+          x = 0;
+        }
       }
-    });
-    let lIdx = idx < 14 ? 14 : idx;
-    leftovers.forEach(t => {
-      while (lIdx < 28 && rackSlots[lIdx] !== null) lIdx++;
-      if (lIdx < 28) rackSlots[lIdx++] = t;
-      else {
-        const empty = rackSlots.findIndex(s => s === null);
-        if (empty !== -1) rackSlots[empty] = t;
+      g.forEach((t, idx) => {
+        newItems.push({ tile: t, row, x: x + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP) });
+      });
+      if (globalLock) {
+        lockedGroups.push({ tileIds: g.map(t => t.id) });
       }
+      x += gw + GROUP_GAP;
     });
-    selectedSlot = null;
+
+    if (leftovers.length > 0) {
+      const totalLeftW = leftovers.length * TILE_W + (leftovers.length - 1) * (ITEM_MIN_GAP + 1);
+      if (row === 0 && groups.length > 0 && (x + totalLeftW > ledgeW || x > ledgeW * 0.45)) {
+        row = 1;
+        x = 0;
+      } else if (x > 0) {
+        x += 4; // Gruplar ile tek taşlar arasında ekstra nefes payı
+      }
+
+      leftovers.forEach(t => {
+        if (x + TILE_W > ledgeW && row === 0) {
+          row = 1;
+          x = 0;
+        }
+        newItems.push({ tile: t, row, x });
+        x += TILE_W + ITEM_MIN_GAP + 1;
+      });
+    }
+
+    rackItems = newItems;
+    selectedTileId = null;
+    selectedGroupIds = null;
+    resolveAllRows();
     renderRack();
   }
 
+  window.addEventListener('resize', () => {
+    if (state && state.started) {
+      resolveAllRows();
+      renderRack();
+    }
+  });
+
   function openRackRuns() {
     const { sets } = analyzeRack();
-    if (sets.length === 0) return showToast('Istakada aralarında boşluk bırakılmış geçerli bir per yok!', 'error');
+    if (sets.length === 0) return showToast('Istakada geçerli bir per yok!', 'error');
     socket.emit('openHand', { sets });
   }
 
