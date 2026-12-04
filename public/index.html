@@ -314,13 +314,53 @@
       border: 1px solid rgba(255,255,255,0.1);
     }
 
-    /* Skor Tablosu Modalı */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 9000; align-items: center; justify-content: center; }
-    .modal-card { background: #191f1d; border: 2px solid #f1c40f; border-radius: 12px; padding: 18px; width: 420px; max-width: 94vw; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.85); }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+    /* Açılabilir Liderlik Tablosu & El Sonu Ekranı */
+    .lb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 8900; backdrop-filter: blur(2px); }
+    .lb-backdrop.show { display: block; }
+    .lb-drawer {
+      display: none;
+      position: fixed;
+      top: 34px;
+      right: 12px;
+      width: 356px;
+      max-width: 94vw;
+      background: rgba(21, 27, 24, 0.97);
+      border: 2px solid #d4af37;
+      border-radius: 12px;
+      padding: 12px 14px;
+      z-index: 9000;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.88);
+      text-align: center;
+    }
+    .lb-drawer.open { display: block; animation: fadeSlide 0.18s ease; }
+    .lb-drawer.round-end {
+      display: block;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      transform: translate(-50%, -50%);
+      width: 430px;
+      border-color: #f1c40f;
+      padding: 16px 18px;
+    }
+    .lb-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .lb-header h2 { margin: 0; font-size: 16px; color: #f1c40f; }
+    .lb-close-btn { background: rgba(255,255,255,0.1); color: #ddd; padding: 2px 7px; font-size: 11px; border-radius: 5px; }
+    .lb-sub { font-size: 11.5px; color: #ccc; margin-bottom: 6px; text-align: left; }
+    .lb-drawer.round-end .lb-sub { text-align: center; }
+
+    table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 12px; }
     th, td { padding: 6px 5px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; }
-    th { color: #f1c40f; }
+    th { color: #f1c40f; font-size: 11px; }
     tr.win-row { background: rgba(46, 204, 113, 0.16); }
+    tr.me-row td:nth-child(2) { color: #f9e79f; }
+    .rank-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 6px; font-weight: 900; font-size: 11px; background: rgba(255,255,255,0.1); color: #ddd; }
+    .rank-pill.r1 { background: #f1c40f; color: #111; }
+    .rank-pill.r2 { background: #bdc3c7; color: #111; }
+    .rank-pill.r3 { background: #cd7f32; color: #fff; }
+    .lb-wait-box { margin-top: 8px; background: rgba(241, 196, 15, 0.12); border: 1px solid rgba(241, 196, 15, 0.45); border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; color: #f1c40f; }
+    .lb-wait-bar { width: 100%; height: 6px; background: rgba(0,0,0,0.45); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .lb-wait-fill { height: 100%; width: 100%; background: #f1c40f; transition: width 0.2s linear; }
   </style>
 </head>
 <body>
@@ -376,7 +416,7 @@
       </div>
       <div class="hud-group">
         <span class="hud-pill" id="hudThreshold" style="color:#2ecc71;">Baraj: 101p / 5 Çift</span>
-        <button class="btn-dark" style="padding:2px 8px; font-size:10.5px;" onclick="toggleScoreboard(true)">📊 Puanlar</button>
+        <button class="btn-dark" id="leaderboardToggleBtn" style="padding:2px 8px; font-size:10.5px;" onclick="toggleLeaderboard()">🏆 Liderlik ▾</button>
       </div>
     </div>
 
@@ -498,19 +538,21 @@
     </div>
   </div>
 
-  <!-- SKOR TABLOSU MODALI -->
-  <div class="modal-bg" id="scoreModal">
-    <div class="modal-card">
-      <h2 id="modalTitle">📊 Puan Tablosu</h2>
-      <div id="modalSub" style="font-size:12px; color:#ccc;"></div>
-      <table>
-        <thead>
-          <tr><th>Oyuncu</th><th>Bu El</th><th>Ceza</th><th>Toplam</th></tr>
-        </thead>
-        <tbody id="scoreBody"></tbody>
-      </table>
-      <div id="modalActions" style="display:flex; gap:8px; justify-content:center;"></div>
+  <!-- AÇILABİLİR LİDERLİK TABLOSU & EL SONU EKRANI -->
+  <div class="lb-backdrop" id="leaderboardBackdrop"></div>
+  <div class="lb-drawer" id="leaderboardDrawer">
+    <div class="lb-header">
+      <h2 id="lbTitle">🏆 Liderlik Tablosu</h2>
+      <button class="lb-close-btn" id="lbCloseBtn" onclick="toggleLeaderboard(false)">✕</button>
     </div>
+    <div class="lb-sub" id="lbSub">101 Okey’de en düşük toplam puan 1. sıradadır.</div>
+    <table>
+      <thead>
+        <tr><th style="width:36px;">Sıra</th><th>Oyuncu</th><th style="text-align:right;">Bu El</th><th style="text-align:right;">Toplam</th></tr>
+      </thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+    <div id="lbFooter"></div>
   </div>
 
 <script>
@@ -532,6 +574,8 @@
   let selectedAvatar = 0;
   let dragState = null;
   let localDeadline = 0;
+  let nextRoundDeadline = 0;
+  let leaderboardOpen = false;
 
   // OYUNCU YÜZLERİ (SVG AVATARLAR)
   function getAvatarSVG(id) {
@@ -657,7 +701,19 @@
 
   // CANLI GERİ SAYIM ZAMANLAYICISI
   setInterval(() => {
-    if (!state || !state.started || state.roundSummary || !localDeadline) return;
+    if (!state || !state.started) return;
+
+    if (state.roundSummary && !state.gameOver && nextRoundDeadline) {
+      const remMs = Math.max(0, nextRoundDeadline - Date.now());
+      const sec = Math.ceil(remMs / 1000);
+      const pct = Math.min(100, Math.max(0, (remMs / 15000) * 100));
+      const txtEl = document.getElementById('lbWaitText');
+      const fillEl = document.getElementById('lbWaitFill');
+      if (txtEl) txtEl.innerText = `⏳ ${state.round + 1}. El ${sec} sn içinde başlıyor...`;
+      if (fillEl) fillEl.style.width = pct + '%';
+    }
+
+    if (state.roundSummary || !localDeadline) return;
     const remMs = Math.max(0, localDeadline - Date.now());
     const sec = Math.ceil(remMs / 1000);
     const pct = Math.min(100, Math.max(0, (remMs / (state.turnDuration * 1000)) * 100));
@@ -681,6 +737,7 @@
     const isNewRound = !state || !state.started || state.round !== newState.round;
     state = newState;
     localDeadline = Date.now() + (state.turnRemainingMs || 0);
+    nextRoundDeadline = state.nextRoundRemainingMs ? (Date.now() + state.nextRoundRemainingMs) : 0;
 
     if (!state.started) {
       document.getElementById('lobby').style.display = 'none';
@@ -698,14 +755,15 @@
       if (isNewRound) {
         rackItems = [];
         lockedGroups = [];
+        globalLock = false;
         selectedTileId = null;
         selectedGroupIds = null;
         sortMode = 'runs';
+        leaderboardOpen = false;
       }
       syncRackWithHand(state.myHand);
       renderGame();
-      if (state.roundSummary) showRoundSummary();
-      else document.getElementById('scoreModal').style.display = 'none';
+      renderLeaderboard();
     }
   });
 
@@ -751,6 +809,7 @@
     const idx = lockedGroups.findIndex(g => sameIdSet(g.tileIds, tileIds));
     if (idx !== -1) {
       lockedGroups.splice(idx, 1);
+      globalLock = false;
       if (selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) selectedGroupIds = null;
     } else {
       lockedGroups.push({ tileIds: [...tileIds] });
@@ -881,14 +940,19 @@
       card.className = `p-card ${state.turn === pIdx ? 'active' : ''}`;
       document.getElementById(`av-${pos}`).innerHTML = getAvatarSVG(p.avatarId);
       document.getElementById(`name-${pos}`).innerText = p.name + (p.hasOpened ? (p.openedByPairs ? ' 💎' : ' ✅') : '');
-      document.getElementById(`meta-${pos}`).innerText = pos === 'me'
-        ? `Toplam: ${p.totalScore}p`
-        : `${p.tileCount} taş • ${p.totalScore}p`;
+      const metaEl = document.getElementById(`meta-${pos}`);
+      if (pos === 'me') {
+        metaEl.style.display = '';
+        metaEl.innerText = `Toplam: ${p.totalScore}p`;
+      } else {
+        metaEl.style.display = 'none';
+        metaEl.innerText = '';
+      }
 
       if (pos !== 'me') {
         const mRack = document.getElementById(`rack-${pos}`);
         mRack.innerHTML = '';
-        for (let i = 0; i < Math.min(p.tileCount, 12); i++) {
+        for (let i = 0; i < 10; i++) {
           const mt = document.createElement('div');
           mt.className = 'mini-tile';
           mRack.appendChild(mt);
@@ -1592,6 +1656,7 @@
 
   function autoSortRuns() {
     sortMode = 'runs';
+    globalLock = true;
     const all = rackItems.map(it => it.tile);
     let normals = all.filter(t => !isOkey(t));
     let wilds = all.filter(t => isOkey(t));
@@ -1668,6 +1733,7 @@
 
   function autoSortPairs() {
     sortMode = 'pairs';
+    globalLock = true;
     const effNum = t => t.isFakeJoker ? state.okey.num : t.num;
     const { pairs, leftovers } = findAllPairsInHand();
     placeGroupsOnRack(pairs, leftovers.sort((a, b) => effNum(a) - effNum(b)));
@@ -1750,41 +1816,98 @@
     socket.emit('openPairs', { pairs: chosen });
   }
 
-  function toggleScoreboard(show) {
-    const modal = document.getElementById('scoreModal');
-    if (!show) { modal.style.display = 'none'; return; }
-    document.getElementById('modalTitle').innerText = `📊 Puan Durumu (El ${state.round}/${state.maxRounds})`;
-    document.getElementById('modalSub').innerText = '101 Okey’de en düşük puanlı oyuncu kazanır.';
-    const sorted = [...state.players].sort((a, b) => a.totalScore - b.totalScore);
-    document.getElementById('scoreBody').innerHTML = sorted.map((p, i) => `
-      <tr class="${i === 0 ? 'win-row' : ''}">
-        <td>${i === 0 ? '👑 ' : ''}${p.name}</td>
-        <td>-</td>
-        <td>+${p.roundPenalty}</td>
-        <td><strong>${p.totalScore}</strong></td>
-      </tr>
-    `).join('');
-    document.getElementById('modalActions').innerHTML = `<button class="btn-blue" onclick="toggleScoreboard(false)">Kapat</button>`;
-    modal.style.display = 'flex';
+  function toggleLeaderboard(forceState) {
+    if (!state || !state.started || state.roundSummary) return;
+    leaderboardOpen = typeof forceState === 'boolean' ? forceState : !leaderboardOpen;
+    renderLeaderboard();
   }
 
-  function showRoundSummary() {
-    const s = state.roundSummary;
-    const modal = document.getElementById('scoreModal');
-    document.getElementById('modalTitle').innerText = state.gameOver ? '🏆 OYUN BİTTİ!' : `🏁 ${s.round}. EL BİTTİ!`;
-    document.getElementById('modalSub').innerText = `Kazanan: ${s.winnerName}`;
-    const rows = [...s.results].sort((a, b) => a.totalScore - b.totalScore);
-    document.getElementById('scoreBody').innerHTML = rows.map(r => `
-      <tr class="${r.isWinner ? 'win-row' : ''}">
-        <td><strong>${r.name}</strong><br><small style="color:#aaa;">${r.note}</small></td>
-        <td>${r.endScore > 0 ? '+' + r.endScore : r.endScore}</td>
-        <td>${r.islekPenalty > 0 ? '+' + r.islekPenalty : '0'}</td>
-        <td><strong>${r.totalScore}</strong></td>
-      </tr>
-    `).join('');
-    const btnText = state.gameOver ? '🔄 Yeni Maç Başlat' : `▶️ ${s.round + 1}. Ele Geç`;
-    document.getElementById('modalActions').innerHTML = `<button class="btn-green btn-full" onclick="socket.emit('nextRound')">${btnText}</button>`;
-    modal.style.display = 'flex';
+  function formatScoreDelta(val) {
+    if (val === null || val === undefined) return '0';
+    return val > 0 ? `+${val}` : `${val}`;
+  }
+
+  function renderLeaderboard() {
+    if (!state || !state.started) return;
+    const drawer = document.getElementById('leaderboardDrawer');
+    const backdrop = document.getElementById('leaderboardBackdrop');
+    const toggleBtn = document.getElementById('leaderboardToggleBtn');
+    const closeBtn = document.getElementById('lbCloseBtn');
+    const titleEl = document.getElementById('lbTitle');
+    const subEl = document.getElementById('lbSub');
+    const bodyEl = document.getElementById('lbBody');
+    const footerEl = document.getElementById('lbFooter');
+
+    const myName = state.players[state.myIndex] ? state.players[state.myIndex].name : '';
+
+    if (state.roundSummary) {
+      const s = state.roundSummary;
+      backdrop.className = 'lb-backdrop show';
+      drawer.className = 'lb-drawer round-end';
+      closeBtn.style.display = 'none';
+      if (toggleBtn) toggleBtn.innerText = '🏆 Liderlik ▾';
+
+      titleEl.innerText = state.gameOver ? '🏆 OYUN BİTTİ!' : `🏁 ${s.round}. EL BİTTİ!`;
+      subEl.innerText = `Kazanan: ${s.winnerName} • Toplam Puana Göre Sıralama`;
+
+      const rows = [...s.results].sort((a, b) => a.totalScore - b.totalScore);
+      bodyEl.innerHTML = rows.map((r, i) => {
+        const rank = i + 1;
+        const rankCls = rank <= 3 ? `r${rank}` : '';
+        const penaltyTxt = r.islekPenalty > 0 ? ` <small style="color:#e74c3c;">(+${r.islekPenalty} ceza)</small>` : '';
+        const isMe = r.index !== undefined ? r.index === state.myIndex : r.name === myName;
+        return `
+          <tr class="${r.isWinner ? 'win-row' : ''} ${isMe ? 'me-row' : ''}">
+            <td><span class="rank-pill ${rankCls}">${rank}.</span></td>
+            <td><strong>${r.name}</strong><br><small style="color:#aaa;">${r.note}${penaltyTxt}</small></td>
+            <td style="text-align:right; font-weight:700;">${formatScoreDelta(r.totalRound)}</td>
+            <td style="text-align:right;"><strong style="color:#f1c40f;">${r.totalScore}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      if (state.gameOver) {
+        footerEl.innerHTML = `<button class="btn-green btn-full" onclick="socket.emit('nextRound')">🔄 Yeni Maç Başlat</button>`;
+      } else {
+        const sec = nextRoundDeadline ? Math.max(0, Math.ceil((nextRoundDeadline - Date.now()) / 1000)) : 15;
+        const pct = nextRoundDeadline ? Math.min(100, Math.max(0, ((nextRoundDeadline - Date.now()) / 15000) * 100)) : 100;
+        footerEl.innerHTML = `
+          <div class="lb-wait-box">
+            <div id="lbWaitText">⏳ ${s.round + 1}. El ${sec} sn içinde başlıyor...</div>
+            <div class="lb-wait-bar"><div class="lb-wait-fill" id="lbWaitFill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    backdrop.className = 'lb-backdrop';
+    drawer.className = `lb-drawer ${leaderboardOpen ? 'open' : ''}`;
+    closeBtn.style.display = 'inline-block';
+    if (toggleBtn) toggleBtn.innerText = leaderboardOpen ? '🏆 Liderlik ▴' : '🏆 Liderlik ▾';
+
+    if (!leaderboardOpen) return;
+
+    titleEl.innerText = `🏆 Liderlik Tablosu (El ${state.round}/${state.maxRounds})`;
+    subEl.innerText = '101 Okey’de en düşük toplam puan 1. sıradadır.';
+
+    const sorted = [...state.players].sort((a, b) => (a.totalScore + a.roundPenalty) - (b.totalScore + b.roundPenalty));
+    bodyEl.innerHTML = sorted.map((p, i) => {
+      const rank = i + 1;
+      const rankCls = rank <= 3 ? `r${rank}` : '';
+      const currentRoundTxt = p.roundPenalty > 0 ? `+${p.roundPenalty} ceza` : '0';
+      const lastTxt = p.lastRoundScore !== null ? `<br><small style="color:#aaa;">Son el: ${formatScoreDelta(p.lastRoundScore)}</small>` : '';
+      const liveTotal = p.totalScore + p.roundPenalty;
+      return `
+        <tr class="${rank === 1 ? 'win-row' : ''} ${p.index === state.myIndex ? 'me-row' : ''}">
+          <td><span class="rank-pill ${rankCls}">${rank}.</span></td>
+          <td><strong>${p.name}</strong>${lastTxt}</td>
+          <td style="text-align:right;">${currentRoundTxt}</td>
+          <td style="text-align:right;"><strong style="color:#f1c40f;">${liveTotal}</strong></td>
+        </tr>
+      `;
+    }).join('');
+    footerEl.innerHTML = '';
   }
 </script>
 </body>
