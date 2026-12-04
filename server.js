@@ -12,6 +12,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const rooms = {};
 const COLORS = ['red', 'black', 'blue', 'yellow'];
 const BOT_NAMES = ['Bot Mert', 'Bot Selin', 'Bot Kerem', 'Bot Ece'];
+const ROUND_WAIT_MS = 15000;
 
 function createDeck() {
   let deck = [];
@@ -173,10 +174,18 @@ function clearTurnTimer(room) {
   }
 }
 
+function clearNextRoundTimer(room) {
+  if (room && room.nextRoundTimer) {
+    clearTimeout(room.nextRoundTimer);
+    room.nextRoundTimer = null;
+  }
+}
+
 function broadcastRoom(roomCode) {
   const room = rooms[roomCode];
   if (!room) return;
   const remainingMs = room.turnDeadline ? Math.max(0, room.turnDeadline - Date.now()) : room.turnDuration * 1000;
+  const nextRoundRemainingMs = room.nextRoundDeadline ? Math.max(0, room.nextRoundDeadline - Date.now()) : 0;
 
   room.players.forEach((player, index) => {
     if (player.isBot) return;
@@ -188,6 +197,7 @@ function broadcastRoom(roomCode) {
       maxRounds: room.maxRounds,
       turnDuration: room.turnDuration,
       turnRemainingMs: remainingMs,
+      nextRoundRemainingMs,
       minOpenScore: room.minOpenScore,
       minPairs: room.minPairs,
       myIndex: index,
@@ -214,6 +224,7 @@ function broadcastRoom(roomCode) {
         openedByPairs: p.openedByPairs,
         totalScore: p.totalScore,
         roundPenalty: p.roundPenalty,
+        lastRoundScore: p.lastRoundScore ?? null,
         index: idx
       })),
       myHand: player.hand
@@ -286,6 +297,8 @@ function autoTimeoutPlay(roomCode) {
 
 function startNewRound(room) {
   clearTurnTimer(room);
+  clearNextRoundTimer(room);
+  room.nextRoundDeadline = null;
   const deck = createDeck();
   const indIdx = deck.findIndex(t => !t.isFakeJoker);
   const indicator = deck.splice(indIdx, 1)[0];
@@ -318,6 +331,7 @@ function startNewRound(room) {
 
 function finishRound(room, winnerIdx, finishType = 'normal') {
   clearTurnTimer(room);
+  clearNextRoundTimer(room);
   room.turnDeadline = null;
   const isDouble = finishType === 'okey' || finishType === 'elden' || finishType === 'cift';
   const results = [];
@@ -353,8 +367,10 @@ function finishRound(room, winnerIdx, finishType = 'normal') {
 
     const totalRound = endScore + p.roundPenalty;
     p.totalScore += totalRound;
+    p.lastRoundScore = totalRound;
 
     results.push({
+      index: idx,
       name: p.name,
       endScore,
       islekPenalty: p.roundPenalty,
@@ -366,6 +382,7 @@ function finishRound(room, winnerIdx, finishType = 'normal') {
   });
 
   room.gameOver = room.round >= room.maxRounds;
+  room.nextRoundDeadline = room.gameOver ? null : (Date.now() + ROUND_WAIT_MS);
   room.roundSummary = {
     round: room.round,
     maxRounds: room.maxRounds,
@@ -373,6 +390,14 @@ function finishRound(room, winnerIdx, finishType = 'normal') {
     finishType,
     results
   };
+
+  if (!room.gameOver) {
+    room.nextRoundTimer = setTimeout(() => {
+      if (!rooms[room.code] || !room.roundSummary || room.gameOver) return;
+      room.round += 1;
+      startNewRound(room);
+    }, ROUND_WAIT_MS);
+  }
 
   broadcastRoom(room.code);
 }
@@ -491,6 +516,8 @@ io.on('connection', (socket) => {
       turnDuration,
       turnDeadline: null,
       turnTimer: null,
+      nextRoundDeadline: null,
+      nextRoundTimer: null,
       round: 1,
       minOpenScore: 101,
       minPairs: 5,
@@ -503,7 +530,8 @@ io.on('connection', (socket) => {
         hasOpened: false,
         openedByPairs: false,
         totalScore: 0,
-        roundPenalty: 0
+        roundPenalty: 0,
+        lastRoundScore: null
       }],
       deck: [],
       discards: [[], [], [], []],
@@ -542,7 +570,8 @@ io.on('connection', (socket) => {
       hasOpened: false,
       openedByPairs: false,
       totalScore: 0,
-      roundPenalty: 0
+      roundPenalty: 0,
+      lastRoundScore: null
     });
     socket.join(roomCode);
     socket.roomCode = roomCode;
@@ -562,7 +591,8 @@ io.on('connection', (socket) => {
       hasOpened: false,
       openedByPairs: false,
       totalScore: 0,
-      roundPenalty: 0
+      roundPenalty: 0,
+      lastRoundScore: null
     });
     broadcastRoom(room.code);
   });
@@ -572,17 +602,18 @@ io.on('connection', (socket) => {
     if (!room || room.started || room.players.length !== 4) return;
     room.round = 1;
     room.gameOver = false;
-    room.players.forEach(p => { p.totalScore = 0; });
+    room.players.forEach(p => { p.totalScore = 0; p.lastRoundScore = null; });
     startNewRound(room);
   });
 
   socket.on('nextRound', () => {
     const room = rooms[socket.roomCode];
     if (!room || !room.roundSummary) return;
+    if (!room.gameOver && room.nextRoundDeadline && Date.now() < room.nextRoundDeadline) return;
     if (room.gameOver) {
       room.round = 1;
       room.gameOver = false;
-      room.players.forEach(p => { p.totalScore = 0; });
+      room.players.forEach(p => { p.totalScore = 0; p.lastRoundScore = null; });
     } else {
       room.round += 1;
     }
@@ -859,6 +890,7 @@ io.on('connection', (socket) => {
           room.players.splice(pIdx, 1);
           if (room.players.length === 0) {
             clearTurnTimer(room);
+            clearNextRoundTimer(room);
             delete rooms[code];
           } else {
             broadcastRoom(code);
@@ -867,8 +899,15 @@ io.on('connection', (socket) => {
           room.players[pIdx].isBot = true;
           room.players[pIdx].avatarId = 99;
           room.players[pIdx].name += ' (Bot)';
-          if (room.turn === pIdx) proceedTurn(code);
-          else broadcastRoom(code);
+          if (room.players.every(p => p.isBot)) {
+            clearTurnTimer(room);
+            clearNextRoundTimer(room);
+            delete rooms[code];
+          } else if (room.turn === pIdx && !room.roundSummary) {
+            proceedTurn(code);
+          } else {
+            broadcastRoom(code);
+          }
         }
       }
     }
