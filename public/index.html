@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>101 Okey - Arkadaşlarla Online</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #0f3d24; color: #fff; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+
+    /* Lobi */
+    #lobby { margin: auto; background: rgba(0,0,0,0.65); padding: 30px; border-radius: 16px; text-align: center; width: 340px; border: 2px solid #d4af37; }
+    #lobby h1 { margin-top: 0; color: #f1c40f; }
+    input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    button:hover { opacity: 0.9; transform: scale(1.02); }
+    .btn-gold { background: #f1c40f; color: #111; width: 100%; margin-top: 8px; }
+    .btn-green { background: #2ecc71; color: #fff; width: 100%; margin-top: 8px; }
+    .btn-blue { background: #3498db; color: #fff; }
+    .btn-red { background: #e74c3c; color: #fff; }
+
+    /* Bekleme Odası */
+    #waiting { display: none; margin: auto; background: rgba(0,0,0,0.7); padding: 25px; border-radius: 16px; text-align: center; width: 360px; border: 2px solid #2ecc71; }
+    .room-code { font-size: 32px; letter-spacing: 5px; color: #f1c40f; font-weight: bold; margin: 10px 0; }
+    .player-list { list-style: none; padding: 0; margin: 15px 0; }
+    .player-list li { background: rgba(255,255,255,0.1); padding: 8px; margin: 5px 0; border-radius: 6px; }
+
+    /* Oyun Masası */
+    #game { display: none; flex: 1; flex-direction: column; justify-content: space-between; padding: 10px; background: radial-gradient(circle, #1e7145 0%, #0d3b22 100%); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+    .player-badge { background: rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 10px; border: 2px solid transparent; font-size: 14px; }
+    .player-badge.active { border-color: #f1c40f; box-shadow: 0 0 12px #f1c40f; }
+
+    .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 10px 20px; gap: 15px; }
+    .center-board { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .deck-area { display: flex; gap: 20px; align-items: center; background: rgba(0,0,0,0.25); padding: 12px 24px; border-radius: 14px; }
+    .deck-pile { width: 52px; height: 74px; background: #f5f5dc; color: #222; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.5); border: 2px solid #ccc; }
+    .deck-pile:hover { transform: translateY(-3px); }
+
+    .opened-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-height: 150px; overflow-y: auto; width: 100%; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+    .opened-group { display: flex; gap: 2px; background: rgba(255,255,255,0.1); padding: 4px; border-radius: 6px; }
+
+    /* Istaka ve Taşlar */
+    .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .rack { background: linear-gradient(180deg, #8b5a2b 0%, #5c3a1a 100%); padding: 10px; border-radius: 12px; border: 3px solid #3e2712; box-shadow: 0 8px 20px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 6px; }
+    .rack-row { display: flex; gap: 4px; justify-content: center; }
+    .slot { width: 46px; height: 66px; background: rgba(0,0,0,0.25); border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+
+    .tile { width: 44px; height: 64px; background: #fffdf5; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; cursor: grab; box-shadow: 0 3px 5px rgba(0,0,0,0.4); border-bottom: 3px solid #d9d2c5; position: relative; }
+    .tile.selected { transform: translateY(-8px); outline: 3px solid #f1c40f; }
+    .tile.red { color: #d90429; }
+    .tile.black { color: #1a1a1a; }
+    .tile.blue { color: #0077b6; }
+    .tile.yellow { color: #e09f3e; }
+    .tile.joker { color: #8e44ad; font-size: 16px; }
+    .tile.is-okey::after { content: '★'; position: absolute; top: 2px; right: 3px; font-size: 11px; color: #f1c40f; }
+    .tile.small { width: 30px; height: 42px; font-size: 14px; }
+
+    #status-bar { background: rgba(0,0,0,0.6); padding: 6px 16px; border-radius: 20px; font-size: 14px; color: #f1c40f; }
+  </style>
+</head>
+<body>
+
+  <!-- LOBİ -->
+  <div id="lobby">
+    <h1>🀄 101 OKEY</h1>
+    <input id="playerName" type="text" placeholder="Adın (Örn: Ali)" maxlength="14">
+    <button class="btn-gold" onclick="createRoom()">Yeni Oda Kur</button>
+    <hr style="border-color: rgba(255,255,255,0.2); margin: 16px 0;">
+    <input id="roomCodeInput" type="text" placeholder="Oda Kodu (Örn: A1B2)" maxlength="6">
+    <button class="btn-green" onclick="joinRoom()">Odaya Katıl</button>
+  </div>
+
+  <!-- BEKLEME ODASI -->
+  <div id="waiting">
+    <h2>Oda Kodu</h2>
+    <div class="room-code" id="displayCode">----</div>
+    <button class="btn-blue" onclick="copyCode()">Kodu Kopyala</button>
+    <ul class="player-list" id="waitingPlayers"></ul>
+    <button class="btn-gold" onclick="socket.emit('addBot')">+ Bot Ekle (Test / Eksik Kişi)</button>
+    <button class="btn-green" id="startBtn" onclick="socket.emit('startGame')" style="display:none;">Oyunu Başlat (4/4)</button>
+  </div>
+
+  <!-- OYUN MASASI -->
+  <div id="game">
+    <div class="top-bar">
+      <div id="status-bar">Oyun Başladı</div>
+      <div class="player-badge" id="p-top">Üst Oyuncu</div>
+      <div style="font-size: 13px;">Oda: <strong id="gameRoomCode"></strong></div>
+    </div>
+
+    <div class="middle-area">
+      <div class="player-badge" id="p-left">Sol Oyuncu</div>
+
+      <div class="center-board">
+        <div class="deck-area">
+          <div style="text-align:center;">
+            <small>Gösterge</small>
+            <div id="indicatorSlot"></div>
+          </div>
+          <div class="deck-pile" onclick="drawFromDeck()" title="Ortadan Taş Çek">
+            <span style="font-size:18px;">🀫</span>
+            <small id="deckCount">0</small>
+          </div>
+          <div style="text-align:center;">
+            <small>Yandan Al</small>
+            <div id="prevDiscardSlot" onclick="drawFromDiscard()" style="cursor:pointer;"></div>
+          </div>
+        </div>
+
+        <div class="opened-area" id="openedArea">
+          <small style="opacity:0.7;">Açılan 101 perleri burada görünür...</small>
+        </div>
+      </div>
+
+      <div class="player-badge" id="p-right">Sağ Oyuncu</div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="toolbar">
+        <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz (Oto)</button>
+        <button class="btn-blue" onclick="autoSortPairs()">👯 Çift Diz</button>
+        <button class="btn-green" id="openBtn" onclick="autoOpen101()">🔥 101 Aç (0 Puan)</button>
+        <button class="btn-red" onclick="discardSelected()">⬇️ Seçili Taşı At</button>
+      </div>
+
+      <div class="rack">
+        <div class="rack-row" id="row1"></div>
+        <div class="rack-row" id="row2"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const socket = io();
+  let state = null;
+  let rackSlots = new Array(28).fill(null);
+  let selectedSlot = null;
+
+  function createRoom() {
+    const name = document.getElementById('playerName').value.trim() || 'Oyuncu';
+    socket.emit('createRoom', name);
+  }
+
+  function joinRoom() {
+    const name = document.getElementById('playerName').value.trim() || 'Oyuncu';
+    const code = document.getElementById('roomCodeInput').value.trim();
+    if (!code) return alert('Oda kodunu gir!');
+    socket.emit('joinRoom', { code, playerName: name });
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText(state.code);
+    alert('Oda kodu kopyalandı: ' + state.code);
+  }
+
+  socket.on('errorMsg', (msg) => alert(msg));
+
+  socket.on('roomState', (newState) => {
+    state = newState;
+    if (!state.started) {
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('waiting').style.display = 'block';
+      document.getElementById('displayCode').innerText = state.code;
+      document.getElementById('waitingPlayers').innerHTML = state.players.map(p => `<li>${p.name}</li>`).join('');
+      document.getElementById('startBtn').style.display = state.players.length === 4 ? 'block' : 'none';
+    } else {
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('waiting').style.display = 'none';
+      document.getElementById('game').style.display = 'flex';
+      syncRackWithHand(state.myHand);
+      renderGame();
+    }
+  });
+
+  function syncRackWithHand(hand) {
+    const handIds = new Set(hand.map(t => t.id));
+    // Elde olmayanları ıstakadan sil
+    for (let i = 0; i < 28; i++) {
+      if (rackSlots[i] && !handIds.has(rackSlots[i].id)) rackSlots[i] = null;
+    }
+    // Yeni gelen taşları boş slotlara koy
+    const rackIds = new Set(rackSlots.filter(Boolean).map(t => t.id));
+    hand.forEach(tile => {
+      if (!rackIds.has(tile.id)) {
+        const emptyIdx = rackSlots.findIndex(s => s === null);
+        if (emptyIdx !== -1) rackSlots[emptyIdx] = tile;
+      }
+    });
+  }
+
+  function isOkey(tile) {
+    if (!state || !state.okey || !tile || tile.isFakeJoker) return false;
+    return tile.color === state.okey.color && tile.num === state.okey.num;
+  }
+
+  function createTileEl(tile, small = false) {
+    const div = document.createElement('div');
+    div.className = `tile ${tile.color} ${isOkey(tile) ? 'is-okey' : ''} ${small ? 'small' : ''}`;
+    div.innerText = tile.isFakeJoker ? '🃏' : tile.num;
+    return div;
+  }
+
+  function renderGame() {
+    document.getElementById('gameRoomCode').innerText = state.code;
+    document.getElementById('deckCount').innerText = state.deckCount;
+
+    // Gösterge
+    const indSlot = document.getElementById('indicatorSlot');
+    indSlot.innerHTML = '';
+    if (state.indicator) indSlot.appendChild(createTileEl(state.indicator));
+
+    // Yandan alma taşı
+    const prevIdx = (state.myIndex + 3) % 4;
+    const prevDiscards = state.discards[prevIdx];
+    const prevSlot = document.getElementById('prevDiscardSlot');
+    prevSlot.innerHTML = '';
+    if (prevDiscards.length > 0) {
+      prevSlot.appendChild(createTileEl(prevDiscards[prevDiscards.length - 1]));
+    } else {
+      prevSlot.innerHTML = '<div class="slot">Boş</div>';
+    }
+
+    // Rakipler
+    const order = [1, 2, 3].map(offset => (state.myIndex + offset) % 4);
+    const ids = ['p-right', 'p-top', 'p-left'];
+    order.forEach((pIdx, i) => {
+      const p = state.players[pIdx];
+      const el = document.getElementById(ids[i]);
+      el.innerText = `${p.name} (${p.tileCount} taş)${p.hasOpened ? ' ✅' : ''}`;
+      el.className = `player-badge ${state.turn === pIdx ? 'active' : ''}`;
+    });
+
+    // Durum çubuğu
+    const status = document.getElementById('status-bar');
+    if (state.winner) {
+      status.innerText = `🏆 KAZANAN: ${state.winner}!`;
+    } else if (state.turn === state.myIndex) {
+      status.innerText = state.phase === 'draw' ? '👉 SIRA SENDE: Ortadan veya yandan taş çek!' : '👉 SIRA SENDE: Taş diz, 101 aç veya 1 taş at!';
+    } else {
+      status.innerText = `⏳ Sıra: ${state.players[state.turn].name}`;
+    }
+
+    // Açılan perler
+    const openedArea = document.getElementById('openedArea');
+    if (state.openedSets.length > 0) {
+      openedArea.innerHTML = '';
+      state.openedSets.forEach(item => {
+        const grp = document.createElement('div');
+        grp.className = 'opened-group';
+        item.tiles.forEach(t => grp.appendChild(createTileEl(t, true)));
+        openedArea.appendChild(grp);
+      });
+    }
+
+    renderRack();
+    update101Button();
+  }
+
+  function renderRack() {
+    const row1 = document.getElementById('row1');
+    const row2 = document.getElementById('row2');
+    row1.innerHTML = '';
+    row2.innerHTML = '';
+
+    for (let i = 0; i < 28; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.onclick = () => onSlotClick(i);
+
+      if (rackSlots[i]) {
+        const tileEl = createTileEl(rackSlots[i]);
+        if (selectedSlot === i) tileEl.classList.add('selected');
+        tileEl.ondblclick = (e) => {
+          e.stopPropagation();
+          selectedSlot = i;
+          discardSelected();
+        };
+        slot.appendChild(tileEl);
+      }
+      if (i < 14) row1.appendChild(slot);
+      else row2.appendChild(slot);
+    }
+  }
+
+  function onSlotClick(idx) {
+    if (selectedSlot === null) {
+      if (rackSlots[idx]) selectedSlot = idx;
+    } else if (selectedSlot === idx) {
+      selectedSlot = null;
+    } else {
+      // Yer değiştir
+      const temp = rackSlots[selectedSlot];
+      rackSlots[selectedSlot] = rackSlots[idx];
+      rackSlots[idx] = temp;
+      selectedSlot = null;
+    }
+    renderRack();
+  }
+
+  function drawFromDeck() { socket.emit('drawFromDeck'); }
+  function drawFromDiscard() { socket.emit('drawFromDiscard'); }
+
+  function discardSelected() {
+    if (selectedSlot === null || !rackSlots[selectedSlot]) return alert('Önce atacağın taşa tıkla!');
+    socket.emit('discardTile', rackSlots[selectedSlot].id);
+    selectedSlot = null;
+  }
+
+  // OTO SERİ DİZME VE 101 HESAPLAMA
+  function findValidSets(tiles) {
+    let remaining = [...tiles].filter(t => !t.isFakeJoker && !isOkey(t));
+    const extras = [...tiles].filter(t => t.isFakeJoker || isOkey(t));
+    let sets = [];
+
+    // 1. Aynı renk ardışık seriler
+    const colors = ['red', 'black', 'blue', 'yellow'];
+    colors.forEach(c => {
+      let cTiles = remaining.filter(t => t.color === c).sort((a, b) => a.num - b.num);
+      let unique = [];
+      cTiles.forEach(t => { if (!unique.some(u => u.num === t.num)) unique.push(t); });
+
+      let currentRun = [];
+      for (let i = 0; i < unique.length; i++) {
+        if (currentRun.length === 0 || unique[i].num === currentRun[currentRun.length - 1].num + 1) {
+          currentRun.push(unique[i]);
+        } else {
+          if (currentRun.length >= 3) {
+            sets.push(currentRun);
+            const usedIds = new Set(currentRun.map(x => x.id));
+            remaining = remaining.filter(x => !usedIds.has(x.id));
+          }
+          currentRun = [unique[i]];
+        }
+      }
+      if (currentRun.length >= 3) {
+        sets.push(currentRun);
+        const usedIds = new Set(currentRun.map(x => x.id));
+        remaining = remaining.filter(x => !usedIds.has(x.id));
+      }
+    });
+
+    // 2. Aynı sayı farklı renk perler
+    for (let num = 13; num >= 1; num--) {
+      let sameNum = remaining.filter(t => t.num === num);
+      let diffColors = [];
+      sameNum.forEach(t => { if (!diffColors.some(d => d.color === t.color)) diffColors.push(t); });
+      if (diffColors.length >= 3) {
+        sets.push(diffColors);
+        const usedIds = new Set(diffColors.map(x => x.id));
+        remaining = remaining.filter(x => !usedIds.has(x.id));
+      }
+    }
+
+    const totalPoints = sets.flat().reduce((sum, t) => sum + t.num, 0);
+    return { sets, leftover: [...remaining, ...extras], totalPoints };
+  }
+
+  function autoSortRuns() {
+    const tiles = rackSlots.filter(Boolean);
+    const { sets, leftover } = findValidSets(tiles);
+    rackSlots = new Array(28).fill(null);
+
+    let idx = 0;
+    sets.forEach(group => {
+      group.forEach(t => { if (idx < 28) rackSlots[idx++] = t; });
+      idx++; // Perler arası 1 boşluk bırak
+    });
+
+    let leftIdx = Math.max(idx, 14);
+    leftover.sort((a, b) => a.num - b.num).forEach(t => {
+      if (leftIdx < 28) rackSlots[leftIdx++] = t;
+      else {
+        const empty = rackSlots.findIndex(s => s === null);
+        if (empty !== -1) rackSlots[empty] = t;
+      }
+    });
+    renderRack();
+    update101Button();
+  }
+
+  function autoSortPairs() {
+    const tiles = rackSlots.filter(Boolean).sort((a, b) => a.num - b.num || a.color.localeCompare(b.color));
+    rackSlots = new Array(28).fill(null);
+    tiles.forEach((t, i) => { if (i < 28) rackSlots[i] = t; });
+    renderRack();
+  }
+
+  function update101Button() {
+    const tiles = rackSlots.filter(Boolean);
+    const { totalPoints } = findValidSets(tiles);
+    document.getElementById('openBtn').innerText = `🔥 101 Aç (${totalPoints} Puan)`;
+  }
+
+  function autoOpen101() {
+    const tiles = rackSlots.filter(Boolean);
+    const { sets, totalPoints } = findValidSets(tiles);
+    if (sets.length === 0) return alert('Açılacak geçerli bir per bulunamadı!');
+    socket.emit('openHand', { sets, totalPoints });
+  }
+</script>
+</body>
+</html>
