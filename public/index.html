@@ -7,58 +7,106 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', sans-serif; }
-    body { margin: 0; background: #0f3d24; color: #fff; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
+    body { margin: 0; background: #0a2e1a; color: #fff; overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
 
-    /* Lobi */
-    #lobby { margin: auto; background: rgba(0,0,0,0.65); padding: 30px; border-radius: 16px; text-align: center; width: 340px; border: 2px solid #d4af37; }
-    #lobby h1 { margin-top: 0; color: #f1c40f; }
-    input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; }
-    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.2s; }
-    button:hover { opacity: 0.9; transform: scale(1.02); }
+    /* Lobi ve Bekleme Odası */
+    #lobby, #waiting { margin: auto; background: rgba(0,0,0,0.75); padding: 30px; border-radius: 16px; text-align: center; width: 350px; border: 2px solid #d4af37; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    #waiting { display: none; border-color: #2ecc71; }
+    h1, h2 { margin-top: 0; color: #f1c40f; }
+    input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; outline: none; }
+    button { padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.15s; }
+    button:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .btn-gold { background: #f1c40f; color: #111; width: 100%; margin-top: 8px; }
     .btn-green { background: #2ecc71; color: #fff; width: 100%; margin-top: 8px; }
     .btn-blue { background: #3498db; color: #fff; }
     .btn-red { background: #e74c3c; color: #fff; }
-
-    /* Bekleme Odası */
-    #waiting { display: none; margin: auto; background: rgba(0,0,0,0.7); padding: 25px; border-radius: 16px; text-align: center; width: 360px; border: 2px solid #2ecc71; }
-    .room-code { font-size: 32px; letter-spacing: 5px; color: #f1c40f; font-weight: bold; margin: 10px 0; }
+    .room-code { font-size: 34px; letter-spacing: 6px; color: #f1c40f; font-weight: bold; margin: 10px 0; }
     .player-list { list-style: none; padding: 0; margin: 15px 0; }
     .player-list li { background: rgba(255,255,255,0.1); padding: 8px; margin: 5px 0; border-radius: 6px; }
 
     /* Oyun Masası */
-    #game { display: none; flex: 1; flex-direction: column; justify-content: space-between; padding: 10px; background: radial-gradient(circle, #1e7145 0%, #0d3b22 100%); }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
-    .player-badge { background: rgba(0,0,0,0.5); padding: 8px 14px; border-radius: 10px; border: 2px solid transparent; font-size: 14px; }
-    .player-badge.active { border-color: #f1c40f; box-shadow: 0 0 12px #f1c40f; }
+    #game { display: none; flex: 1; flex-direction: column; justify-content: space-between; padding: 10px 16px; background: radial-gradient(circle at center, #1b6b3f 0%, #0b331d 100%); position: relative; }
 
-    .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 10px 20px; gap: 15px; }
-    .center-board { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .deck-area { display: flex; gap: 20px; align-items: center; background: rgba(0,0,0,0.25); padding: 12px 24px; border-radius: 14px; }
-    .deck-pile { width: 52px; height: 74px; background: #f5f5dc; color: #222; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.5); border: 2px solid #ccc; }
-    .deck-pile:hover { transform: translateY(-3px); }
+    /* Oyuncu Kartları ve Sıra Göstergesi */
+    .player-box { background: rgba(0,0,0,0.55); padding: 8px 14px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.15); display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 150px; transition: 0.3s; position: relative; }
+    .player-box.active-turn { border-color: #f1c40f; background: rgba(241, 196, 15, 0.2); box-shadow: 0 0 20px rgba(241, 196, 15, 0.65); transform: scale(1.04); }
+    .turn-badge { display: none; background: #f1c40f; color: #111; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 10px; animation: pulse 1s infinite; }
+    .player-box.active-turn .turn-badge { display: inline-block; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-    .opened-area { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-height: 150px; overflow-y: auto; width: 100%; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 10px; }
-    .opened-group { display: flex; gap: 2px; background: rgba(255,255,255,0.1); padding: 4px; border-radius: 6px; }
+    /* Rakiplerin Ters Dönmüş Kapalı Taşları */
+    .enemy-rack { display: flex; gap: 2px; background: #4a2e14; padding: 3px 5px; border-radius: 4px; border: 1px solid #2b1a0a; }
+    .hidden-tile { width: 7px; height: 14px; background: #e8e2d5; border-radius: 1px; border-bottom: 2px solid #b5ad9e; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
+    .room-tag { background: rgba(0,0,0,0.5); padding: 6px 12px; border-radius: 8px; font-size: 13px; color: #ddd; }
+
+    /* Orta Alan ve Iskartalar */
+    .middle-area { display: flex; justify-content: space-between; align-items: center; flex: 1; gap: 10px; }
+    .side-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .discard-box { width: 54px; height: 74px; border: 2px dashed rgba(255,255,255,0.25); border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; background: rgba(0,0,0,0.2); }
+    .discard-box.can-draw { border: 2px solid #2ecc71; box-shadow: 0 0 15px rgba(46, 204, 113, 0.6); cursor: pointer; }
+    .discard-label { position: absolute; bottom: -16px; font-size: 10px; color: #bbb; white-space: nowrap; }
+
+    .center-board { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 750px; }
+    
+    #turn-banner { background: rgba(0,0,0,0.75); border: 1px solid #f1c40f; color: #f1c40f; padding: 6px 20px; border-radius: 20px; font-weight: bold; font-size: 15px; text-align: center; }
+    #turn-banner.my-turn { background: #f1c40f; color: #111; box-shadow: 0 0 15px rgba(241, 196, 15, 0.5); }
+
+    .deck-area { display: flex; gap: 24px; align-items: center; background: rgba(0,0,0,0.3); padding: 10px 24px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); }
+    .deck-pile { width: 50px; height: 70px; background: linear-gradient(135deg, #fffdf5 0%, #dcd6c8 100%); color: #111; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); border: 2px solid #999; }
+    .deck-pile.can-draw { border-color: #2ecc71; box-shadow: 0 0 15px #2ecc71; animation: pulse 1.2s infinite; }
+
+    .opened-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; height: 120px; overflow-y: auto; width: 100%; padding: 8px; background: rgba(0,0,0,0.25); border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); }
+    .opened-group { display: flex; gap: 2px; background: rgba(255,255,255,0.08); padding: 4px; border-radius: 6px; align-items: center; }
 
     /* Istaka ve Taşlar */
     .bottom-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .rack { background: linear-gradient(180deg, #8b5a2b 0%, #5c3a1a 100%); padding: 10px; border-radius: 12px; border: 3px solid #3e2712; box-shadow: 0 8px 20px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 6px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+    
+    .rack { background: linear-gradient(180deg, #8b5a2b 0%, #523214 100%); padding: 12px 14px; border-radius: 12px; border: 3px solid #36200c; box-shadow: 0 10px 25px rgba(0,0,0,0.75); display: flex; flex-direction: column; gap: 8px; }
     .rack-row { display: flex; gap: 4px; justify-content: center; }
-    .slot { width: 46px; height: 66px; background: rgba(0,0,0,0.25); border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+    .slot { width: 46px; height: 66px; background: rgba(0,0,0,0.28); border-radius: 5px; display: flex; align-items: center; justify-content: center; position: relative; }
 
-    .tile { width: 44px; height: 64px; background: #fffdf5; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; cursor: grab; box-shadow: 0 3px 5px rgba(0,0,0,0.4); border-bottom: 3px solid #d9d2c5; position: relative; }
-    .tile.selected { transform: translateY(-8px); outline: 3px solid #f1c40f; }
+    .tile { width: 44px; height: 64px; background: #fffdf5; border-radius: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; cursor: grab; box-shadow: 0 3px 6px rgba(0,0,0,0.5); border-bottom: 3px solid #cfc7b8; position: relative; z-index: 2; }
+    .tile.selected { transform: translateY(-9px); outline: 3px solid #f1c40f; }
     .tile.red { color: #d90429; }
     .tile.black { color: #1a1a1a; }
     .tile.blue { color: #0077b6; }
     .tile.yellow { color: #e09f3e; }
     .tile.joker { color: #8e44ad; font-size: 16px; }
-    .tile.is-okey::after { content: '★'; position: absolute; top: 2px; right: 3px; font-size: 11px; color: #f1c40f; }
-    .tile.small { width: 30px; height: 42px; font-size: 14px; }
+    .tile.is-okey::after { content: '★'; position: absolute; top: 1px; right: 3px; font-size: 11px; color: #f1c40f; }
+    .tile.small { width: 28px; height: 40px; font-size: 13px; cursor: default; }
 
-    #status-bar { background: rgba(0,0,0,0.6); padding: 6px 16px; border-radius: 20px; font-size: 14px; color: #f1c40f; }
+    /* PER BİRLEŞTİRME ÇİZGİSİ VE PUAN ROZETİ */
+    .slot.in-set::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -3px;
+      right: -3px;
+      height: 5px;
+      background: #2ecc71;
+      box-shadow: 0 0 8px #2ecc71;
+      z-index: 5;
+    }
+    .slot.set-start::before { left: 4px; border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+    .slot.set-end::before { right: 4px; border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+    .set-score-tag {
+      position: absolute;
+      top: -16px;
+      right: 0;
+      background: #2ecc71;
+      color: #0b2e19;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      z-index: 6;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
   </style>
 </head>
 <body>
@@ -66,7 +114,7 @@
   <!-- LOBİ -->
   <div id="lobby">
     <h1>🀄 101 OKEY</h1>
-    <input id="playerName" type="text" placeholder="Adın (Örn: Ali)" maxlength="14">
+    <input id="playerName" type="text" placeholder="Adın (Örn: Woody)" maxlength="14">
     <button class="btn-gold" onclick="createRoom()">Yeni Oda Kur</button>
     <hr style="border-color: rgba(255,255,255,0.2); margin: 16px 0;">
     <input id="roomCodeInput" type="text" placeholder="Oda Kodu (Örn: A1B2)" maxlength="6">
@@ -79,51 +127,85 @@
     <div class="room-code" id="displayCode">----</div>
     <button class="btn-blue" onclick="copyCode()">Kodu Kopyala</button>
     <ul class="player-list" id="waitingPlayers"></ul>
-    <button class="btn-gold" onclick="socket.emit('addBot')">+ Bot Ekle (Test / Eksik Kişi)</button>
+    <button class="btn-gold" onclick="socket.emit('addBot')">+ Bot Ekle (4 Kişiye Tamamla)</button>
     <button class="btn-green" id="startBtn" onclick="socket.emit('startGame')" style="display:none;">Oyunu Başlat (4/4)</button>
   </div>
 
   <!-- OYUN MASASI -->
   <div id="game">
+    <!-- ÜST KISIM -->
     <div class="top-bar">
-      <div id="status-bar">Oyun Başladı</div>
-      <div class="player-badge" id="p-top">Üst Oyuncu</div>
-      <div style="font-size: 13px;">Oda: <strong id="gameRoomCode"></strong></div>
+      <div class="room-tag">Oda: <strong id="gameRoomCode" style="color:#f1c40f;"></strong></div>
+
+      <div class="player-box" id="box-top">
+        <span class="turn-badge">🎲 OYNUYOR</span>
+        <strong id="name-top">Üst Oyuncu</strong>
+        <div class="enemy-rack" id="rack-top"></div>
+      </div>
+
+      <div class="discard-box" id="discard-top">
+        <span class="discard-label">Üst Attığı</span>
+      </div>
     </div>
 
+    <!-- ORTA ALAN -->
     <div class="middle-area">
-      <div class="player-badge" id="p-left">Sol Oyuncu</div>
+      <!-- SOL OYUNCU -->
+      <div class="side-col">
+        <div class="player-box" id="box-left">
+          <span class="turn-badge">🎲 OYNUYOR</span>
+          <strong id="name-left">Sol Oyuncu</strong>
+          <div class="enemy-rack" id="rack-left"></div>
+        </div>
+        <div class="discard-box" id="discard-left" onclick="drawFromDiscard()">
+          <span class="discard-label">Sol Attığı (Çek)</span>
+        </div>
+      </div>
 
+      <!-- MERKEZ TAHTA -->
       <div class="center-board">
+        <div id="turn-banner">Oyun Başladı</div>
+
         <div class="deck-area">
           <div style="text-align:center;">
-            <small>Gösterge</small>
+            <small style="color:#ccc;">Gösterge</small>
             <div id="indicatorSlot"></div>
           </div>
-          <div class="deck-pile" onclick="drawFromDeck()" title="Ortadan Taş Çek">
-            <span style="font-size:18px;">🀫</span>
+
+          <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Ortadan Taş Çek">
+            <span style="font-size:20px;">🀄</span>
             <small id="deckCount">0</small>
-          </div>
-          <div style="text-align:center;">
-            <small>Yandan Al</small>
-            <div id="prevDiscardSlot" onclick="drawFromDiscard()" style="cursor:pointer;"></div>
           </div>
         </div>
 
         <div class="opened-area" id="openedArea">
-          <small style="opacity:0.7;">Açılan 101 perleri burada görünür...</small>
+          <small style="opacity:0.6; margin:auto;">Açılan 101 perleri burada görünür...</small>
         </div>
       </div>
 
-      <div class="player-badge" id="p-right">Sağ Oyuncu</div>
+      <!-- SAĞ OYUNCU -->
+      <div class="side-col">
+        <div class="player-box" id="box-right">
+          <span class="turn-badge">🎲 OYNUYOR</span>
+          <strong id="name-right">Sağ Oyuncu</strong>
+          <div class="enemy-rack" id="rack-right"></div>
+        </div>
+        <div class="discard-box" id="discard-right">
+          <span class="discard-label">Sağ Attığı</span>
+        </div>
+      </div>
     </div>
 
+    <!-- ALT KISIM (SENİN ISTAKAN) -->
     <div class="bottom-area">
       <div class="toolbar">
-        <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz (Oto)</button>
+        <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz</button>
         <button class="btn-blue" onclick="autoSortPairs()">👯 Çift Diz</button>
-        <button class="btn-green" id="openBtn" onclick="autoOpen101()">🔥 101 Aç (0 Puan)</button>
+        <button class="btn-green" id="openBtn" onclick="openRackSets()">🔥 101 Aç (0 Puan)</button>
         <button class="btn-red" onclick="discardSelected()">⬇️ Seçili Taşı At</button>
+        <div class="discard-box" id="discard-me" style="width:42px; height:56px; margin-left:10px;">
+          <span class="discard-label">Senin Attığın</span>
+        </div>
       </div>
 
       <div class="rack">
@@ -138,6 +220,7 @@
   let state = null;
   let rackSlots = new Array(28).fill(null);
   let selectedSlot = null;
+  let draggedSlot = null;
 
   function createRoom() {
     const name = document.getElementById('playerName').value.trim() || 'Oyuncu';
@@ -177,11 +260,9 @@
 
   function syncRackWithHand(hand) {
     const handIds = new Set(hand.map(t => t.id));
-    // Elde olmayanları ıstakadan sil
     for (let i = 0; i < 28; i++) {
       if (rackSlots[i] && !handIds.has(rackSlots[i].id)) rackSlots[i] = null;
     }
-    // Yeni gelen taşları boş slotlara koy
     const rackIds = new Set(rackSlots.filter(Boolean).map(t => t.id));
     hand.forEach(tile => {
       if (!rackIds.has(tile.id)) {
@@ -207,40 +288,77 @@
     document.getElementById('gameRoomCode').innerText = state.code;
     document.getElementById('deckCount').innerText = state.deckCount;
 
+    const isMyTurn = state.turn === state.myIndex && !state.winner;
+    const canDraw = isMyTurn && state.phase === 'draw';
+
+    // Orta deste parlama
+    const deckEl = document.getElementById('centerDeck');
+    deckEl.className = `deck-pile ${canDraw ? 'can-draw' : ''}`;
+
     // Gösterge
     const indSlot = document.getElementById('indicatorSlot');
     indSlot.innerHTML = '';
     if (state.indicator) indSlot.appendChild(createTileEl(state.indicator));
 
-    // Yandan alma taşı
-    const prevIdx = (state.myIndex + 3) % 4;
-    const prevDiscards = state.discards[prevIdx];
-    const prevSlot = document.getElementById('prevDiscardSlot');
-    prevSlot.innerHTML = '';
-    if (prevDiscards.length > 0) {
-      prevSlot.appendChild(createTileEl(prevDiscards[prevDiscards.length - 1]));
-    } else {
-      prevSlot.innerHTML = '<div class="slot">Boş</div>';
-    }
+    // 4 Oyuncunun Konumları (0: Ben, 1: Sağ, 2: Üst, 3: Sol)
+    const seats = [
+      { offset: 0, pos: 'me' },
+      { offset: 1, pos: 'right' },
+      { offset: 2, pos: 'top' },
+      { offset: 3, pos: 'left' }
+    ];
 
-    // Rakipler
-    const order = [1, 2, 3].map(offset => (state.myIndex + offset) % 4);
-    const ids = ['p-right', 'p-top', 'p-left'];
-    order.forEach((pIdx, i) => {
+    seats.forEach(({ offset, pos }) => {
+      const pIdx = (state.myIndex + offset) % 4;
       const p = state.players[pIdx];
-      const el = document.getElementById(ids[i]);
-      el.innerText = `${p.name} (${p.tileCount} taş)${p.hasOpened ? ' ✅' : ''}`;
-      el.className = `player-badge ${state.turn === pIdx ? 'active' : ''}`;
+
+      // Rakiplerin isimleri ve kapalı taşları
+      if (pos !== 'me') {
+        const box = document.getElementById(`box-${pos}`);
+        box.className = `player-box ${state.turn === pIdx ? 'active-turn' : ''}`;
+        document.getElementById(`name-${pos}`).innerText = `${p.name} (${p.tileCount})${p.hasOpened ? ' ✅' : ''}`;
+
+        const enemyRack = document.getElementById(`rack-${pos}`);
+        enemyRack.innerHTML = '';
+        const visibleCount = Math.min(p.tileCount, 14);
+        for (let i = 0; i < visibleCount; i++) {
+          const t = document.createElement('div');
+          t.className = 'hidden-tile';
+          enemyRack.appendChild(t);
+        }
+      }
+
+      // Attıkları son taşlar
+      const dBox = document.getElementById(`discard-${pos}`);
+      const label = dBox.querySelector('.discard-label');
+      dBox.innerHTML = '';
+      if (label) dBox.appendChild(label);
+
+      const pDiscards = state.discards[pIdx];
+      if (pDiscards.length > 0) {
+        dBox.appendChild(createTileEl(pDiscards[pDiscards.length - 1], pos === 'me'));
+      }
+
+      if (pos === 'left') {
+        dBox.className = `discard-box ${canDraw && pDiscards.length > 0 ? 'can-draw' : ''}`;
+      }
     });
 
-    // Durum çubuğu
-    const status = document.getElementById('status-bar');
+    // Sıra Bildirim Bandı
+    const banner = document.getElementById('turn-banner');
     if (state.winner) {
-      status.innerText = `🏆 KAZANAN: ${state.winner}!`;
-    } else if (state.turn === state.myIndex) {
-      status.innerText = state.phase === 'draw' ? '👉 SIRA SENDE: Ortadan veya yandan taş çek!' : '👉 SIRA SENDE: Taş diz, 101 aç veya 1 taş at!';
+      banner.className = 'my-turn';
+      banner.innerText = `🏆 KAZANAN: ${state.winner}!`;
+    } else if (isMyTurn) {
+      banner.className = 'my-turn';
+      banner.innerText = state.phase === 'draw'
+        ? '👉 SIRA SENDE! Ortadan deste çek veya solundaki taşı al'
+        : '👉 SIRA SENDE! Taşlarını diz, 101 aç veya 1 taş at';
     } else {
-      status.innerText = `⏳ Sıra: ${state.players[state.turn].name}`;
+      banner.className = '';
+      const activeP = state.players[state.turn];
+      const actionText = state.phase === 'draw' ? 'taş çekiyor...' : 'taş atacak...';
+      banner.innerText = `⏳ Sıra: ${activeP.name} (${actionText})`;
     }
 
     // Açılan perler
@@ -256,7 +374,87 @@
     }
 
     renderRack();
-    update101Button();
+  }
+
+  // ISTAKADA YAN YANA DİZİLEN GEÇERLİ PERLERİ TESPİT ET (ÇİZGİ VE PUAN İÇİN)
+  function analyzeRackSets() {
+    const slotMeta = new Array(28).fill(null);
+    const detectedSets = [];
+    let totalPoints = 0;
+
+    [0, 14].forEach(rowStart => {
+      let currentGroup = [];
+      let currentIndices = [];
+
+      const flushGroup = () => {
+        if (currentGroup.length >= 3) {
+          const validScore = validateAndScoreGroup(currentGroup);
+          if (validScore > 0) {
+            detectedSets.push(currentGroup);
+            totalPoints += validScore;
+            currentIndices.forEach((slotIdx, i) => {
+              slotMeta[slotIdx] = {
+                inSet: true,
+                isStart: i === 0,
+                isEnd: i === currentIndices.length - 1,
+                score: i === currentIndices.length - 1 ? validScore : null
+              };
+            });
+          }
+        }
+        currentGroup = [];
+        currentIndices = [];
+      };
+
+      for (let i = rowStart; i < rowStart + 14; i++) {
+        if (rackSlots[i]) {
+          currentGroup.push(rackSlots[i]);
+          currentIndices.push(i);
+        } else {
+          flushGroup();
+        }
+      }
+      flushGroup();
+    });
+
+    return { slotMeta, detectedSets, totalPoints };
+  }
+
+  function validateAndScoreGroup(group) {
+    if (group.length < 3) return 0;
+    const normals = group.filter(t => !t.isFakeJoker && !isOkey(t));
+    if (normals.length === 0) return 0;
+
+    // 1. Aynı sayı farklı renk kontrolü (Örn: Kırmızı 10 - Siyah 10 - Mavi 10)
+    const sameNum = normals.every(t => t.num === normals[0].num);
+    const uniqueColors = new Set(normals.map(t => t.color)).size === normals.length;
+    if (sameNum && uniqueColors && group.length <= 4) {
+      return normals[0].num * group.length;
+    }
+
+    // 2. Aynı renk ardışık seri kontrolü (Örn: Mavi 5 - 6 - 7)
+    const sameColor = normals.every(t => t.color === normals[0].color);
+    if (sameColor && group.length <= 13) {
+      // Basit ardışıklık ve okey tamamlama kontrolü
+      let firstNormalIdx = group.findIndex(t => !t.isFakeJoker && !isOkey(t));
+      let startNum = group[firstNormalIdx].num - firstNormalIdx;
+      if (startNum < 1 || startNum + group.length - 1 > 13) return 0;
+
+      let valid = true;
+      let sum = 0;
+      for (let i = 0; i < group.length; i++) {
+        const expectedNum = startNum + i;
+        const tile = group[i];
+        if (!tile.isFakeJoker && !isOkey(tile) && tile.num !== expectedNum) {
+          valid = false;
+          break;
+        }
+        sum += expectedNum;
+      }
+      if (valid) return sum;
+    }
+
+    return 0;
   }
 
   function renderRack() {
@@ -265,14 +463,48 @@
     row1.innerHTML = '';
     row2.innerHTML = '';
 
+    const { slotMeta, totalPoints } = analyzeRackSets();
+    document.getElementById('openBtn').innerText = `🔥 101 Aç (${totalPoints} Puan)`;
+
     for (let i = 0; i < 28; i++) {
       const slot = document.createElement('div');
       slot.className = 'slot';
+
+      // Per çizgisi ve puan etiketi
+      if (slotMeta[i]) {
+        slot.classList.add('in-set');
+        if (slotMeta[i].isStart) slot.classList.add('set-start');
+        if (slotMeta[i].isEnd) {
+          slot.classList.add('set-end');
+          const tag = document.createElement('span');
+          tag.className = 'set-score-tag';
+          tag.innerText = `${slotMeta[i].score}p`;
+          slot.appendChild(tag);
+        }
+      }
+
+      // Sürükle-Bırak Hedefi
+      slot.ondragover = (e) => e.preventDefault();
+      slot.ondrop = (e) => {
+        e.preventDefault();
+        if (draggedSlot !== null && draggedSlot !== i) {
+          const temp = rackSlots[draggedSlot];
+          rackSlots[draggedSlot] = rackSlots[i];
+          rackSlots[i] = temp;
+          draggedSlot = null;
+          selectedSlot = null;
+          renderRack();
+        }
+      };
+
       slot.onclick = () => onSlotClick(i);
 
       if (rackSlots[i]) {
         const tileEl = createTileEl(rackSlots[i]);
+        tileEl.draggable = true;
+        tileEl.ondragstart = () => { draggedSlot = i; };
         if (selectedSlot === i) tileEl.classList.add('selected');
+
         tileEl.ondblclick = (e) => {
           e.stopPropagation();
           selectedSlot = i;
@@ -280,6 +512,7 @@
         };
         slot.appendChild(tileEl);
       }
+
       if (i < 14) row1.appendChild(slot);
       else row2.appendChild(slot);
     }
@@ -291,7 +524,6 @@
     } else if (selectedSlot === idx) {
       selectedSlot = null;
     } else {
-      // Yer değiştir
       const temp = rackSlots[selectedSlot];
       rackSlots[selectedSlot] = rackSlots[idx];
       rackSlots[idx] = temp;
@@ -304,18 +536,16 @@
   function drawFromDiscard() { socket.emit('drawFromDiscard'); }
 
   function discardSelected() {
-    if (selectedSlot === null || !rackSlots[selectedSlot]) return alert('Önce atacağın taşa tıkla!');
+    if (selectedSlot === null || !rackSlots[selectedSlot]) return alert('Önce atacağın taşa bir kez tıkla!');
     socket.emit('discardTile', rackSlots[selectedSlot].id);
     selectedSlot = null;
   }
 
-  // OTO SERİ DİZME VE 101 HESAPLAMA
-  function findValidSets(tiles) {
-    let remaining = [...tiles].filter(t => !t.isFakeJoker && !isOkey(t));
-    const extras = [...tiles].filter(t => t.isFakeJoker || isOkey(t));
+  function autoSortRuns() {
+    let remaining = rackSlots.filter(t => t && !t.isFakeJoker && !isOkey(t));
+    const extras = rackSlots.filter(t => t && (t.isFakeJoker || isOkey(t)));
     let sets = [];
 
-    // 1. Aynı renk ardışık seriler
     const colors = ['red', 'black', 'blue', 'yellow'];
     colors.forEach(c => {
       let cTiles = remaining.filter(t => t.color === c).sort((a, b) => a.num - b.num);
@@ -342,7 +572,6 @@
       }
     });
 
-    // 2. Aynı sayı farklı renk perler
     for (let num = 13; num >= 1; num--) {
       let sameNum = remaining.filter(t => t.num === num);
       let diffColors = [];
@@ -354,31 +583,24 @@
       }
     }
 
-    const totalPoints = sets.flat().reduce((sum, t) => sum + t.num, 0);
-    return { sets, leftover: [...remaining, ...extras], totalPoints };
-  }
-
-  function autoSortRuns() {
-    const tiles = rackSlots.filter(Boolean);
-    const { sets, leftover } = findValidSets(tiles);
     rackSlots = new Array(28).fill(null);
-
     let idx = 0;
     sets.forEach(group => {
+      if (idx < 14 && idx + group.length > 14) idx = 14; // Satır sonuna sığmazsa alt sıraya geç
       group.forEach(t => { if (idx < 28) rackSlots[idx++] = t; });
-      idx++; // Perler arası 1 boşluk bırak
+      idx++; // Perler arası 1 boşluk bırak ki çizgiler ayrışsın
     });
 
     let leftIdx = Math.max(idx, 14);
-    leftover.sort((a, b) => a.num - b.num).forEach(t => {
+    [...remaining, ...extras].sort((a, b) => a.num - b.num).forEach(t => {
       if (leftIdx < 28) rackSlots[leftIdx++] = t;
       else {
         const empty = rackSlots.findIndex(s => s === null);
         if (empty !== -1) rackSlots[empty] = t;
       }
     });
+
     renderRack();
-    update101Button();
   }
 
   function autoSortPairs() {
@@ -388,17 +610,10 @@
     renderRack();
   }
 
-  function update101Button() {
-    const tiles = rackSlots.filter(Boolean);
-    const { totalPoints } = findValidSets(tiles);
-    document.getElementById('openBtn').innerText = `🔥 101 Aç (${totalPoints} Puan)`;
-  }
-
-  function autoOpen101() {
-    const tiles = rackSlots.filter(Boolean);
-    const { sets, totalPoints } = findValidSets(tiles);
-    if (sets.length === 0) return alert('Açılacak geçerli bir per bulunamadı!');
-    socket.emit('openHand', { sets, totalPoints });
+  function openRackSets() {
+    const { detectedSets, totalPoints } = analyzeRackSets();
+    if (detectedSets.length === 0) return alert('Istakanda aralarında boşluk bırakılmış geçerli bir per bulunamadı!');
+    socket.emit('openHand', { sets: detectedSets, totalPoints });
   }
 </script>
 </body>
