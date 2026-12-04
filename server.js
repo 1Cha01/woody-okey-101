@@ -306,7 +306,7 @@ function finishRound(room, winnerIdx, finishType = 'normal') {
         if (isDouble) mult *= 2;
         if (p.openedByPairs) mult *= 2;
         endScore = handSum * mult;
-        note = `Kalan: ${handSum}${mult > 1 ? ` x\${mult}` : ''}`;
+        note = `Kalan: ${handSum}${mult > 1 ? ` x${mult}` : ''}`;
       }
     }
 
@@ -389,4 +389,463 @@ function handleBotTurn(roomCode) {
     if (!rooms[roomCode] || room.roundSummary) return;
     if (room.phase === 'draw') {
       if (room.deck.length === 0) return finishRound(room, null, 'deckEmpty');
-      current.hand.push(room.deck
+      current.hand.push(room.deck.pop());
+      room.phase = 'discard';
+      room.openedThisTurn = false;
+      broadcastRoom(roomCode);
+    }
+
+    setTimeout(() => {
+      if (!rooms[roomCode] || room.roundSummary) return;
+
+      // Bot el açabiliyorsa açsın
+      const { sets, total } = findBotSets(current.hand, room.okey);
+      if (!current.hasOpened && total >= room.minOpenScore && sets.length > 0) {
+        const usedIds = new Set(sets.flat().map(t => t.id));
+        if (current.hand.length - usedIds.size >= 1) {
+          sets.forEach(grp => {
+            const v = validateSet(grp, room.okey, false);
+            if (v.valid) room.openedSets.push({ owner: current.name, type: v.type, tiles: v.orderedTiles, resolved: v.resolved });
+          });
+          current.hand = current.hand.filter(t => !usedIds.has(t.id));
+          current.hasOpened = true;
+          room.openedThisTurn = true;
+          if (room.katlamali) room.minOpenScore = total + 1;
+          sendToast(roomCode, `🔥 ${current.name} ${total} puan ile el açtı!`, 'success');
+        }
+      }
+
+      // Bot mümkünse okey olmayan ve işlek olmayan bir taş atsın
+      let discardIdx = current.hand.findIndex(t => !isOkey(t, room.okey) && !isTileIslek(t, room.openedSets, room.okey));
+      if (discardIdx === -1) discardIdx = current.hand.findIndex(t => !isOkey(t, room.okey));
+      if (discardIdx === -1) discardIdx = 0;
+
+      const [discarded] = current.hand.splice(discardIdx, 1);
+      room.discards[room.turn].push(discarded);
+
+      if (current.hand.length === 0) {
+        const fType = isOkey(discarded, room.okey) ? 'okey' : (room.openedThisTurn ? 'elden' : 'normal');
+        return finishRound(room, room.turn, fType);
+      }
+
+      room.turn = (room.turn + 1) % 4;
+      room.phase = 'draw';
+      room.drawnFromDiscard = null;
+      room.openedThisTurn = false;
+      broadcastRoom(roomCode);
+      handleBotTurn(roomCode);
+    }, 850);
+  }, 750);
+}
+
+io.on('connection', (socket) => {
+  socket.on('createRoom', ({ playerName, katlamali, maxRounds }) => {
+    const code = generateRoomCode();
+    rooms[code] = {
+      code,
+      started: false,
+      katlamali: !!katlamali,
+      maxRounds: [3, 5, 7].includes(Number(maxRounds)) ? Number(maxRounds) : 5,
+      round: 1,
+      minOpenScore: 101,
+      minPairs: 5,
+      players: [{
+        id: socket.id,
+        name: playerName || 'Oyuncu 1',
+        isBot: false,
+        hand: [],
+        hasOpened: false,
+        openedByPairs: false,
+        totalScore: 0,
+        roundPenalty: 0
+      }],
+      deck: [],
+      discards: [[], [], [], []],
+      openedSets: [],
+      indicator: null,
+      okey: null,
+      turn: 0,
+      phase: 'discard',
+      drawnFromDiscard: null,
+      openedThisTurn: false,
+      roundSummary: null,
+      gameOver: false
+    };
+    socket.join(code);
+    socket.roomCode = code;
+    broadcastRoom(code);
+  });
+
+  socket.on('joinRoom', ({ code, playerName }) => {
+    const roomCode = (code || '').toUpperCase().trim();
+    const room = rooms[roomCode];
+    if (!room) return socket.emit('toast', { message: 'Oda bulunamadı!', type: 'error' });
+    if (room.started) return socket.emit('toast', { message: 'Bu oyun çoktan başladı!', type: 'error' });
+    if (room.players.length >= 4) return socket.emit('toast', { message: 'Oda dolu (4/4)!', type: 'error' });
+
+    room.players.push({
+      id: socket.id,
+      name: playerName || `Oyuncu ${room.players.length + 1}`,
+      isBot: false,
+      hand: [],
+      hasOpened: false,
+      openedByPairs: false,
+      totalScore: 0,
+      roundPenalty: 0
+    });
+    socket.join(roomCode);
+    socket.roomCode = roomCode;
+    broadcastRoom(roomCode);
+  });
+
+  socket.on('addBot', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.started || room.players.length >= 4) return;
+    room.players.push({
+      id: 'bot_' + Math.random().toString(36).substring(2, 7),
+      name: `Bot ${room.players.length + 1}`,
+      isBot: true,
+      hand: [],
+      hasOpened: false,
+      openedByPairs: false,
+      totalScore: 0,
+      roundPenalty: 0
+    });
+    broadcastRoom(room.code);
+  });
+
+  socket.on('startGame', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.started || room.players.length !== 4) return;
+    room.round = 1;
+    room.gameOver = false;
+    room.players.forEach(p => { p.totalScore = 0; });
+    startNewRound(room);
+  });
+
+  socket.on('nextRound', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.roundSummary) return;
+    if (room.gameOver) {
+      room.round = 1;
+      room.gameOver = false;
+      room.players.forEach(p => { p.totalScore = 0; });
+    } else {
+      room.round += 1;
+    }
+    startNewRound(room);
+  });
+
+  socket.on('drawFromDeck', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'draw') return;
+
+    if (room.deck.length === 0) return finishRound(room, null, 'deckEmpty');
+
+    room.players[pIdx].hand.push(room.deck.pop());
+    room.phase = 'discard';
+    room.drawnFromDiscard = null;
+    room.openedThisTurn = false;
+    broadcastRoom(room.code);
+  });
+
+  socket.on('drawFromDiscard', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'draw') return;
+
+    const prevIdx = (pIdx + 3) % 4;
+    if (room.discards[prevIdx].length === 0) return;
+
+    const tile = room.discards[prevIdx].pop();
+    room.players[pIdx].hand.push(tile);
+    room.phase = 'discard';
+    room.drawnFromDiscard = { tile, prevIdx, used: false };
+    room.openedThisTurn = false;
+    socket.emit('toast', { message: 'Yandan taş aldın! Bu el açmalı veya taşı işlemelisin (yoksa Geri Bırak).', type: 'info' });
+    broadcastRoom(room.code);
+  });
+
+  socket.on('returnDiscard', () => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'discard' || !room.drawnFromDiscard) return;
+    if (room.drawnFromDiscard.used || room.openedThisTurn) {
+      return socket.emit('toast', { message: 'El açtıktan sonra geri bırakamazsın!', type: 'error' });
+    }
+
+    const hand = room.players[pIdx].hand;
+    const tIdx = hand.findIndex(t => t.id === room.drawnFromDiscard.tile.id);
+    if (tIdx !== -1) {
+      const [returned] = hand.splice(tIdx, 1);
+      room.discards[room.drawnFromDiscard.prevIdx].push(returned);
+      room.drawnFromDiscard = null;
+      room.phase = 'draw';
+      broadcastRoom(room.code);
+    }
+  });
+
+  // SERİDEN EL AÇMA / YENİ PER İNDİRME
+  socket.on('openHand', ({ sets }) => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'discard') return;
+
+    const player = room.players[pIdx];
+    const handMap = new Map(player.hand.map(t => [t.id, t]));
+    const usedIds = new Set();
+    const validated = [];
+    let totalScore = 0;
+
+    for (const rawSet of sets) {
+      const realTiles = [];
+      for (const t of rawSet) {
+        if (!handMap.has(t.id) || usedIds.has(t.id)) {
+          return socket.emit('toast', { message: 'Geçersiz taş seçimi!', type: 'error' });
+        }
+        usedIds.add(t.id);
+        realTiles.push(handMap.get(t.id));
+      }
+      const res = validateSet(realTiles, room.okey, true);
+      if (!res.valid) {
+        return socket.emit('toast', { message: 'Istakadaki perlerden biri kurala uygun değil!', type: 'error' });
+      }
+      validated.push(res);
+      totalScore += res.score;
+    }
+
+    if (validated.length === 0) return;
+
+    if (!player.hasOpened) {
+      if (totalScore < room.minOpenScore) {
+        return socket.emit('toast', { message: `El açmak için en az ${room.minOpenScore} puan lazım! (Şu an: ${totalScore})`, type: 'error' });
+      }
+      player.hasOpened = true;
+      player.openedByPairs = false;
+      room.openedThisTurn = true;
+      if (room.katlamali) room.minOpenScore = totalScore + 1;
+      sendToast(room.code, `🔥 ${player.name} ${totalScore} puan ile el açtı!`, 'success');
+    } else {
+      if (player.openedByPairs) {
+        return socket.emit('toast', { message: 'Çiftten açtığın için seri per indiremezsin (sadece işlek atabilir veya çift açabilirsin)!', type: 'error' });
+      }
+      sendToast(room.code, `✨ ${player.name} yeni per indirdi (${totalScore}p)!`, 'info');
+    }
+
+    if (room.drawnFromDiscard) {
+      if (room.openedThisTurn || usedIds.has(room.drawnFromDiscard.tile.id)) {
+        room.drawnFromDiscard.used = true;
+      }
+    }
+
+    player.hand = player.hand.filter(t => !usedIds.has(t.id));
+    validated.forEach(v => {
+      room.openedSets.push({ owner: player.name, type: v.type, tiles: v.orderedTiles, resolved: v.resolved });
+    });
+
+    if (player.hand.length === 0) {
+      return finishRound(room, pIdx, room.openedThisTurn ? 'elden' : 'normal');
+    }
+    broadcastRoom(room.code);
+  });
+
+  // 5 ÇİFT AÇMA
+  socket.on('openPairs', ({ pairs }) => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'discard') return;
+
+    const player = room.players[pIdx];
+    const handMap = new Map(player.hand.map(t => [t.id, t]));
+    const usedIds = new Set();
+    const validated = [];
+
+    for (const pair of pairs) {
+      const realTiles = [];
+      for (const t of pair) {
+        if (!handMap.has(t.id) || usedIds.has(t.id)) return;
+        usedIds.add(t.id);
+        realTiles.push(handMap.get(t.id));
+      }
+      const res = validatePair(realTiles, room.okey);
+      if (!res.valid) return socket.emit('toast', { message: 'Geçersiz çift tespit edildi!', type: 'error' });
+      validated.push({ tiles: realTiles, resolved: res.resolved });
+    }
+
+    if (!player.hasOpened) {
+      if (validated.length < room.minPairs) {
+        return socket.emit('toast', { message: `Çift açmak için en az ${room.minPairs} çift gerekli! (Şu an: ${validated.length})`, type: 'error' });
+      }
+      player.hasOpened = true;
+      player.openedByPairs = true;
+      room.openedThisTurn = true;
+      if (room.katlamali) room.minPairs = validated.length + 1;
+      sendToast(room.code, `💎 ${player.name} ${validated.length} ÇİFT açtı!`, 'success');
+    } else if (!player.openedByPairs) {
+      return socket.emit('toast', { message: 'Seriden açtıktan sonra çift indiremezsin!', type: 'error' });
+    }
+
+    if (room.drawnFromDiscard) {
+      if (room.openedThisTurn || usedIds.has(room.drawnFromDiscard.tile.id)) {
+        room.drawnFromDiscard.used = true;
+      }
+    }
+
+    player.hand = player.hand.filter(t => !usedIds.has(t.id));
+    validated.forEach(v => {
+      room.openedSets.push({ owner: player.name, type: 'pair', tiles: v.tiles, resolved: v.resolved });
+    });
+
+    if (player.hand.length === 0) {
+      return finishRound(room, pIdx, 'cift');
+    }
+    broadcastRoom(room.code);
+  });
+
+  // İŞLEK TAŞ EKLEME VE YERDEKİ OKEY'İ ÇALMA
+  socket.on('addTileToSet', ({ tileId, setIndex }) => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'discard') return;
+
+    const player = room.players[pIdx];
+    if (!player.hasOpened) {
+      return socket.emit('toast', { message: 'Önce elini (101 veya 5 Çift) açmalısın!', type: 'error' });
+    }
+
+    const target = room.openedSets[setIndex];
+    if (!target) return;
+
+    const tIdx = player.hand.findIndex(t => t.id === tileId);
+    if (tIdx === -1) return;
+    const tile = player.hand[tIdx];
+    const eff = getEffective(tile, room.okey);
+
+    // 1. Önce Okey Çalma kontrolü
+    if (!eff.isWild && target.resolved) {
+      const canStealFromGroup = target.type === 'group' && target.tiles.length === 4;
+      const canStealFromRunOrPair = target.type === 'run' || target.type === 'pair';
+
+      if (canStealFromRunOrPair || canStealFromGroup) {
+        const wildPos = target.resolved.findIndex(r => r.isWild && r.color === eff.color && r.num === eff.num);
+        if (wildPos !== -1) {
+          const stolenOkey = target.tiles[wildPos];
+          target.tiles[wildPos] = tile;
+          target.resolved[wildPos].isWild = false;
+          player.hand.splice(tIdx, 1, stolenOkey);
+          if (room.drawnFromDiscard && room.drawnFromDiscard.tile.id === tile.id) {
+            room.drawnFromDiscard.used = true;
+          }
+          sendToast(room.code, `🌟 ${player.name} yerdeki OKEY'i çaldı!`, 'success');
+          return broadcastRoom(room.code);
+        }
+      }
+    }
+
+    if (target.type === 'pair') {
+      return socket.emit('toast', { message: 'Çiftlerin üzerine tek taş işlenemez (sadece Okey çalınabilir)!', type: 'error' });
+    }
+
+    // 2. Normal İşlek Taş Ekleme
+    const res = validateSet([...target.tiles, tile], room.okey, false);
+    if (!res.valid) {
+      return socket.emit('toast', { message: 'Bu taş bu pere uymuyor!', type: 'error' });
+    }
+
+    target.tiles = res.orderedTiles;
+    target.resolved = res.resolved;
+    player.hand.splice(tIdx, 1);
+
+    if (room.drawnFromDiscard && room.drawnFromDiscard.tile.id === tile.id) {
+      room.drawnFromDiscard.used = true;
+    }
+
+    if (player.hand.length === 0) {
+      const fType = player.openedByPairs ? 'cift' : (room.openedThisTurn ? 'elden' : 'normal');
+      return finishRound(room, pIdx, fType);
+    }
+
+    sendToast(room.code, `➕ ${player.name} işlek taş ekledi.`, 'info');
+    broadcastRoom(room.code);
+  });
+
+  // TAŞ ATMA VE İŞLEK TAŞ CEZASI
+  socket.on('discardTile', (tileId) => {
+    const room = rooms[socket.roomCode];
+    if (!room || !room.started || room.roundSummary) return;
+    const pIdx = room.players.findIndex(p => p.id === socket.id);
+    if (pIdx !== room.turn || room.phase !== 'discard') return;
+
+    const player = room.players[pIdx];
+
+    // Yandan taş aldıysa ama açmadıysa/kullanmadıysa atamaz
+    if (room.drawnFromDiscard && !room.drawnFromDiscard.used) {
+      return socket.emit('toast', { message: 'Yandan taş aldın! El açmadan/işlemeden taş atamazsın. (Geri Bırak kullan)', type: 'error' });
+    }
+    // Yandan aldığı taşı aynı el geri atamaz
+    if (room.drawnFromDiscard && room.drawnFromDiscard.tile.id === tileId && player.hand.length > 1) {
+      return socket.emit('toast', { message: 'Yandan aldığın taşın aynısını geri atamazsın!', type: 'error' });
+    }
+
+    const tIdx = player.hand.findIndex(t => t.id === tileId);
+    if (tIdx === -1) return;
+
+    const [discarded] = player.hand.splice(tIdx, 1);
+    room.discards[pIdx].push(discarded);
+
+    // Bitme kontrolü
+    if (player.hand.length === 0) {
+      let fType = 'normal';
+      if (isOkey(discarded, room.okey)) fType = 'okey';
+      else if (player.openedByPairs) fType = 'cift';
+      else if (room.openedThisTurn) fType = 'elden';
+      return finishRound(room, pIdx, fType);
+    }
+
+    // İşlek taş atma cezası (+101)
+    if (isTileIslek(discarded, room.openedSets, room.okey)) {
+      player.roundPenalty += 101;
+      sendToast(room.code, `⚠️ CEZA! ${player.name} işlek taş attı (+101 Ceza)!`, 'error');
+    } else if (isOkey(discarded, room.okey)) {
+      player.roundPenalty += 101;
+      sendToast(room.code, `⚠️ CEZA! ${player.name} bitmeden Okey attı (+101 Ceza)!`, 'error');
+    }
+
+    room.turn = (room.turn + 1) % 4;
+    room.phase = 'draw';
+    room.drawnFromDiscard = null;
+    room.openedThisTurn = false;
+    broadcastRoom(room.code);
+    handleBotTurn(room.code);
+  });
+
+  socket.on('disconnect', () => {
+    const code = socket.roomCode;
+    if (code && rooms[code]) {
+      const room = rooms[code];
+      const pIdx = room.players.findIndex(p => p.id === socket.id);
+      if (pIdx !== -1) {
+        if (!room.started) {
+          room.players.splice(pIdx, 1);
+          if (room.players.length === 0) delete rooms[code];
+          else broadcastRoom(code);
+        } else {
+          room.players[pIdx].isBot = true;
+          room.players[pIdx].name += ' (Bot)';
+          broadcastRoom(code);
+          handleBotTurn(code);
+        }
+      }
+    }
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log(`101 Okey Sunucusu ${PORT} portunda çalışıyor!`));
