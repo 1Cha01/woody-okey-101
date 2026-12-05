@@ -582,7 +582,7 @@ io.on('connection', (socket) => {
     const turnDuration = [30, 45, 60].includes(Number(data.turnDuration)) ? Number(data.turnDuration) : 45;
     const maxRounds = [3, 5, 7].includes(Number(data.maxRounds)) ? Number(data.maxRounds) : 5;
     const isPrivate = !!data.isPrivate;
-    const password = (data.password || '').toString().trim().slice(0, 16);
+    const password = isPrivate ? '' : (data.password || '').toString().trim().slice(0, 16);
 
     const code = generateRoomCode();
     rooms[code] = {
