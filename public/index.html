@@ -3692,9 +3692,10 @@
     });
   }
 
-  // 60-120FPS AKICI SÜRÜKLE-BIRAK (rAF + ÖNBELLEKLİ KOORDİNATLAR + ZERO REFLOW)
+  // 120Hz SIFIR GECİKMELİ SÜRÜKLE-BIRAK (DIRECT DOM + INLINE TRANSITION:NONE + TEK SEFERLİK HESAPLAMA)
   function startPointerDrag(e, tileIds, sourceEl, isGroup) {
     if (e.button !== 0) return;
+    e.preventDefault();
     const rect = sourceEl.getBoundingClientRect();
     const r1 = document.getElementById('row1');
     const r2 = document.getElementById('row2');
@@ -3710,6 +3711,7 @@
       grabOffsetX: e.clientX - rect.left,
       grabOffsetY: e.clientY - rect.top,
       width: rect.width,
+      height: rect.height,
       active: false,
       ghost: null,
       guideEl: null,
@@ -3745,11 +3747,6 @@
 
     const x = dragState.lastX;
     const y = dragState.lastY;
-    const gx = x - dragState.grabOffsetX;
-    const gy = y - dragState.grabOffsetY;
-
-    // Saf GPU translate3d (0 gecikme)
-    dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.07) rotate(-1.2deg)`;
 
     let targetLedge = null;
     let targetRect = null;
@@ -3768,7 +3765,7 @@
       }
       const rawX = x - targetRect.left - 6 - dragState.grabOffsetX;
       const guideX = Math.max(0, Math.min(rawX, Math.max(0, dragState.ledgeW - dragState.width)));
-      dragState.guideEl.style.transform = `translate3d(${guideX + 6}px, 0, 0)`;
+      dragState.guideEl.style.transform = 'translate3d(' + (guideX + 6) + 'px, 0, 0)';
     } else if (dragState.guideEl && dragState.guideParent) {
       dragState.guideEl.remove();
       dragState.guideParent = null;
@@ -3786,23 +3783,48 @@
     dragState.lastX = e.clientX;
     dragState.lastY = e.clientY;
 
-    if (!dragState.active && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 5) {
+    if (!dragState.active && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 4) {
       dragState.active = true;
       dragState.sourceEl.classList.add('dragging-source');
       const ghost = dragState.sourceEl.cloneNode(true);
       ghost.classList.remove('dragging-source', 'selected', 'selected-group', 'rack-abs');
       ghost.classList.add('drag-ghost');
-      const gx = e.clientX - dragState.grabOffsetX;
-      const gy = e.clientY - dragState.grabOffsetY;
-      ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.07) rotate(-1.2deg)`;
+      // Inline sıfır gecikme stilleri (klonlanan inline left/top değerlerini temizle)
+      ghost.style.position = 'fixed';
+      ghost.style.left = '0px';
+      ghost.style.top = '0px';
+      ghost.style.margin = '0px';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.zIndex = '9999';
+      ghost.style.willChange = 'transform';
+      ghost.style.setProperty('transition', 'none', 'important');
+      ghost.style.width = dragState.width + 'px';
+      ghost.style.height = dragState.height + 'px';
       document.body.appendChild(ghost);
       dragState.ghost = ghost;
     }
 
-    if (dragState.active && !dragState.rafId) {
-      dragState.rafId = requestAnimationFrame(renderDragFrame);
+    if (dragState.active && dragState.ghost) {
+      const gx = e.clientX - dragState.grabOffsetX;
+      const gy = e.clientY - dragState.grabOffsetY;
+      dragState.ghost.style.transform = 'translate3d(' + gx + 'px, ' + gy + 'px, 0)';
+      if (!dragState.rafId) {
+        dragState.rafId = requestAnimationFrame(renderDragFrame);
+      }
     }
   });
+
+  function cancelPointerDrag() {
+    if (!dragState) return;
+    const ds = dragState;
+    dragState = null;
+    if (ds.rafId) cancelAnimationFrame(ds.rafId);
+    clearDropHighlights();
+    if (ds.ghost) ds.ghost.remove();
+    if (ds.sourceEl) ds.sourceEl.classList.remove('dragging-source');
+  }
+
+  window.addEventListener('pointercancel', cancelPointerDrag);
 
   window.addEventListener('pointerup', (e) => {
     if (!dragState) return;
