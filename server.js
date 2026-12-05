@@ -167,6 +167,10 @@ function sendToast(roomCode, message, type = 'info') {
   io.to(roomCode).emit('toast', { message, type });
 }
 
+function sendTableEvent(roomCode, message, style = 'open') {
+  io.to(roomCode).emit('tableEvent', { message, style });
+}
+
 function clearTurnTimer(room) {
   if (room && room.turnTimer) {
     clearTimeout(room.turnTimer);
@@ -183,14 +187,15 @@ function clearNextRoundTimer(room) {
 
 function getLobbyList() {
   return Object.values(rooms)
-    .filter(r => !r.started && r.players.length < 4)
+    .filter(r => !r.started && !r.isPrivate && r.players.length < 4)
     .map(r => ({
       code: r.code,
       hostName: r.players[0] ? r.players[0].name : 'Oda',
       playerCount: r.players.length,
       katlamali: r.katlamali,
       maxRounds: r.maxRounds,
-      turnDuration: r.turnDuration
+      turnDuration: r.turnDuration,
+      hasPassword: !!r.password
     }));
 }
 
@@ -208,14 +213,18 @@ function removeOrBotPlayer(socket) {
   if (pIdx === -1) return;
 
   if (!room.started) {
-    const leavingName = room.players[pIdx].name;
+    const leaving = room.players[pIdx];
     room.players.splice(pIdx, 1);
     if (room.players.length === 0 || room.players.every(p => p.isBot)) {
       clearTurnTimer(room);
       clearNextRoundTimer(room);
       delete rooms[code];
     } else {
-      sendToast(code, `🚪 ${leavingName} odadan ayrıldı.`, 'info');
+      if (room.hostId === leaving.id) {
+        const nextHuman = room.players.find(p => !p.isBot);
+        room.hostId = nextHuman ? nextHuman.id : null;
+      }
+      sendToast(code, `🚪 ${leaving.name} odadan ayrıldı.`, 'info');
       broadcastRoom(code);
     }
   } else {
@@ -248,6 +257,9 @@ function broadcastRoom(roomCode) {
     io.to(player.id).emit('roomState', {
       code: room.code,
       started: room.started,
+      isPrivate: room.isPrivate,
+      hasPassword: !!room.password,
+      isHost: player.id === room.hostId,
       katlamali: room.katlamali,
       round: room.round,
       maxRounds: room.maxRounds,
@@ -275,6 +287,7 @@ function broadcastRoom(roomCode) {
         name: p.name,
         avatarId: p.avatarId,
         isBot: p.isBot,
+        isHost: p.id === room.hostId,
         tileCount: p.hand.length,
         hasOpened: p.hasOpened,
         openedByPairs: p.openedByPairs,
@@ -530,7 +543,7 @@ function handleBotTurn(roomCode) {
           current.hasOpened = true;
           room.openedThisTurn = true;
           if (room.katlamali) room.minOpenScore = total + 1;
-          sendToast(roomCode, `🔥 ${current.name} ${total} puan ile el açtı!`, 'success');
+          sendTableEvent(roomCode, `🔥 ${current.name} ${total} Puan ile El Açtı!`, 'open');
         }
       }
 
@@ -568,10 +581,15 @@ io.on('connection', (socket) => {
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : 0;
     const turnDuration = [30, 45, 60].includes(Number(data.turnDuration)) ? Number(data.turnDuration) : 45;
     const maxRounds = [3, 5, 7].includes(Number(data.maxRounds)) ? Number(data.maxRounds) : 5;
+    const isPrivate = !!data.isPrivate;
+    const password = (data.password || '').toString().trim().slice(0, 16);
 
     const code = generateRoomCode();
     rooms[code] = {
       code,
+      hostId: socket.id,
+      isPrivate,
+      password,
       started: false,
       katlamali: !!data.katlamali,
       maxRounds,
@@ -620,6 +638,11 @@ io.on('connection', (socket) => {
     if (!room) return socket.emit('toast', { message: 'Oda bulunamadı!', type: 'error' });
     if (room.started) return socket.emit('toast', { message: 'Bu oyun çoktan başladı!', type: 'error' });
     if (room.players.length >= 4) return socket.emit('toast', { message: 'Oda dolu (4/4)!', type: 'error' });
+    if (room.password) {
+      const enteredPwd = (data.password || '').toString().trim();
+      if (!enteredPwd) return socket.emit('needPassword', { code: roomCode });
+      if (enteredPwd !== room.password) return socket.emit('toast', { message: 'Hatalı oda şifresi!', type: 'error' });
+    }
 
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || `Oyuncu ${room.players.length + 1}`;
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : (room.players.length % 6);
@@ -669,6 +692,28 @@ io.on('connection', (socket) => {
     room.gameOver = false;
     room.players.forEach(p => { p.totalScore = 0; p.lastRoundScore = null; });
     startNewRound(room);
+    broadcastLobbyList();
+  });
+
+  socket.on('kickPlayer', ({ targetIndex }) => {
+    const room = rooms[socket.roomCode];
+    if (!room || room.started || socket.id !== room.hostId) return;
+    const idx = Number(targetIndex);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= room.players.length) return;
+    const target = room.players[idx];
+    if (!target || target.id === socket.id) return;
+
+    room.players.splice(idx, 1);
+    if (!target.isBot) {
+      const tSock = io.sockets.sockets.get(target.id);
+      if (tSock) {
+        tSock.leave(room.code);
+        tSock.roomCode = null;
+        tSock.emit('kicked', { message: 'Oda sahibi tarafından odadan çıkarıldın.' });
+      }
+    }
+    sendToast(room.code, `🚫 ${target.name} odadan çıkarıldı.`, 'info');
+    broadcastRoom(room.code);
     broadcastLobbyList();
   });
 
@@ -778,12 +823,12 @@ io.on('connection', (socket) => {
       player.openedByPairs = false;
       room.openedThisTurn = true;
       if (room.katlamali) room.minOpenScore = totalScore + 1;
-      sendToast(room.code, `🔥 ${player.name} ${totalScore} puan ile el açtı!`, 'success');
+      sendTableEvent(room.code, `🔥 ${player.name} ${totalScore} Puan ile El Açtı!`, 'open');
     } else {
       if (player.openedByPairs) {
         return socket.emit('toast', { message: 'Çiftten açtığın için seri indiremezsin (işlek atabilir veya çift açabilirsin)!', type: 'error' });
       }
-      sendToast(room.code, `✨ ${player.name} yeni per indirdi (${totalScore}p)!`, 'info');
+      sendTableEvent(room.code, `✨ ${player.name} Yeni Per İndirdi (${totalScore}p)!`, 'open');
     }
 
     if (room.drawnFromDiscard && (room.openedThisTurn || usedIds.has(room.drawnFromDiscard.tile.id))) {
@@ -833,11 +878,11 @@ io.on('connection', (socket) => {
       player.openedByPairs = true;
       room.openedThisTurn = true;
       if (room.katlamali) room.minPairs = validated.length + 1;
-      sendToast(room.code, `💎 ${player.name} ${validated.length} ÇİFT açtı!`, 'success');
+      sendTableEvent(room.code, `💎 ${player.name} ${validated.length} ÇİFT ile El Açtı!`, 'pairs');
     } else if (!player.openedByPairs) {
       return socket.emit('toast', { message: 'Seriden açtıktan sonra çift indiremezsin!', type: 'error' });
     } else {
-      sendToast(room.code, `💎 ${player.name} yeni çift indirdi!`, 'info');
+      sendTableEvent(room.code, `💎 ${player.name} Yeni Çift İndirdi!`, 'pairs');
     }
 
     if (room.drawnFromDiscard && (room.openedThisTurn || usedIds.has(room.drawnFromDiscard.tile.id))) {
@@ -881,7 +926,7 @@ io.on('connection', (socket) => {
           target.resolved[wildPos].isWild = false;
           player.hand.splice(tIdx, 1, stolenOkey);
           if (room.drawnFromDiscard && room.drawnFromDiscard.tile.id === tile.id) room.drawnFromDiscard.used = true;
-          sendToast(room.code, `🌟 ${player.name} yerdeki OKEY'i çaldı!`, 'success');
+          sendTableEvent(room.code, `🌟 ${player.name} Yerdeki OKEY'i Çaldı!`, 'okey');
           return broadcastRoom(room.code);
         }
       }
@@ -938,10 +983,10 @@ io.on('connection', (socket) => {
 
     if (isTileIslek(discarded, room.openedSets, room.okey)) {
       player.roundPenalty += 101;
-      sendToast(room.code, `⚠️ CEZA! ${player.name} işlek taş attı (+101)!`, 'error');
+      sendTableEvent(room.code, `⚠️ CEZA! ${player.name} işlek taş attı (+101)!`, 'penalty');
     } else if (isOkey(discarded, room.okey)) {
       player.roundPenalty += 101;
-      sendToast(room.code, `⚠️ CEZA! ${player.name} bitmeden Okey attı (+101)!`, 'error');
+      sendTableEvent(room.code, `⚠️ CEZA! ${player.name} bitmeden Okey attı (+101)!`, 'penalty');
     }
 
     room.turn = (room.turn + 1) % 4;
