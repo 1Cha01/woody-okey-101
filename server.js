@@ -28,10 +28,17 @@ function createDeck() {
   deck.push({ id: id++, color: 'joker', num: 0, isFakeJoker: true });
   deck.push({ id: id++, color: 'joker', num: 0, isFakeJoker: true });
 
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+  // 5 tam tur Fisher-Yates (Knuth) karıştırma
+  for (let pass = 0; pass < 5; pass++) {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
   }
+
+  // Desteyi rastgele bir noktadan kes (alt ve üst yarıyı yer değiştir)
+  const cutIdx = 1 + Math.floor(Math.random() * (deck.length - 1));
+  deck = [...deck.slice(cutIdx), ...deck.slice(0, cutIdx)];
   return deck;
 }
 
@@ -400,7 +407,12 @@ function startNewRound(room) {
   clearNextRoundTimer(room);
   room.nextRoundDeadline = null;
   const deck = createDeck();
-  const indIdx = deck.findIndex(t => !t.isFakeJoker);
+  // Sahte okey olmayan taşlar arasından rastgele gösterge seç
+  const validIndIndices = [];
+  for (let i = 0; i < deck.length; i++) {
+    if (!deck[i].isFakeJoker) validIndIndices.push(i);
+  }
+  const indIdx = validIndIndices[Math.floor(Math.random() * validIndIndices.length)];
   const indicator = deck.splice(indIdx, 1)[0];
   const okeyNum = indicator.num === 13 ? 1 : indicator.num + 1;
 
@@ -414,7 +426,14 @@ function startNewRound(room) {
   room.drawnFromDiscard = null;
   room.openedThisTurn = false;
   room.roundSummary = null;
-  room.turn = (room.round - 1) % 4;
+
+  // 1. elde rastgele başlayan oyuncu; sonraki ellerde sağdaki oyuncuya (saat yönünün tersine) geçer
+  if (room.round === 1 || typeof room.roundStarter !== 'number') {
+    room.roundStarter = Math.floor(Math.random() * 4);
+  } else {
+    room.roundStarter = (room.roundStarter + 1) % 4;
+  }
+  room.turn = room.roundStarter;
   room.phase = 'discard';
 
   room.players.forEach((p, idx) => {
