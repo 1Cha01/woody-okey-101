@@ -181,6 +181,62 @@ function clearNextRoundTimer(room) {
   }
 }
 
+function getLobbyList() {
+  return Object.values(rooms)
+    .filter(r => !r.started && r.players.length < 4)
+    .map(r => ({
+      code: r.code,
+      hostName: r.players[0] ? r.players[0].name : 'Oda',
+      playerCount: r.players.length,
+      katlamali: r.katlamali,
+      maxRounds: r.maxRounds,
+      turnDuration: r.turnDuration
+    }));
+}
+
+function broadcastLobbyList() {
+  io.emit('lobbyList', getLobbyList());
+}
+
+function removeOrBotPlayer(socket) {
+  const code = socket.roomCode;
+  if (!code || !rooms[code]) return;
+  const room = rooms[code];
+  const pIdx = room.players.findIndex(p => p.id === socket.id);
+  socket.leave(code);
+  socket.roomCode = null;
+  if (pIdx === -1) return;
+
+  if (!room.started) {
+    const leavingName = room.players[pIdx].name;
+    room.players.splice(pIdx, 1);
+    if (room.players.length === 0 || room.players.every(p => p.isBot)) {
+      clearTurnTimer(room);
+      clearNextRoundTimer(room);
+      delete rooms[code];
+    } else {
+      sendToast(code, `🚪 ${leavingName} odadan ayrıldı.`, 'info');
+      broadcastRoom(code);
+    }
+  } else {
+    const leavingName = room.players[pIdx].name;
+    room.players[pIdx].id = 'bot_' + Math.random().toString(36).substring(2, 7);
+    room.players[pIdx].isBot = true;
+    room.players[pIdx].avatarId = 99;
+    room.players[pIdx].name += ' (Bot)';
+    if (room.players.every(p => p.isBot)) {
+      clearTurnTimer(room);
+      clearNextRoundTimer(room);
+      delete rooms[code];
+    } else {
+      sendToast(code, `🤖 ${leavingName} ayrıldı, yerine bot geçti.`, 'info');
+      if (room.turn === pIdx && !room.roundSummary) proceedTurn(code);
+      else broadcastRoom(code);
+    }
+  }
+  broadcastLobbyList();
+}
+
 function broadcastRoom(roomCode) {
   const room = rooms[roomCode];
   if (!room) return;
@@ -500,6 +556,12 @@ function handleBotTurn(roomCode) {
 }
 
 io.on('connection', (socket) => {
+  socket.emit('lobbyList', getLobbyList());
+
+  socket.on('getLobbyList', () => {
+    socket.emit('lobbyList', getLobbyList());
+  });
+
   socket.on('createRoom', (payload) => {
     const data = typeof payload === 'string' ? { playerName: payload } : (payload || {});
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || 'Oyuncu 1';
@@ -548,6 +610,7 @@ io.on('connection', (socket) => {
     socket.join(code);
     socket.roomCode = code;
     broadcastRoom(code);
+    broadcastLobbyList();
   });
 
   socket.on('joinRoom', (payload) => {
@@ -576,6 +639,7 @@ io.on('connection', (socket) => {
     socket.join(roomCode);
     socket.roomCode = roomCode;
     broadcastRoom(roomCode);
+    broadcastLobbyList();
   });
 
   socket.on('addBot', () => {
@@ -595,6 +659,7 @@ io.on('connection', (socket) => {
       lastRoundScore: null
     });
     broadcastRoom(room.code);
+    broadcastLobbyList();
   });
 
   socket.on('startGame', () => {
@@ -604,6 +669,12 @@ io.on('connection', (socket) => {
     room.gameOver = false;
     room.players.forEach(p => { p.totalScore = 0; p.lastRoundScore = null; });
     startNewRound(room);
+    broadcastLobbyList();
+  });
+
+  socket.on('leaveRoom', () => {
+    removeOrBotPlayer(socket);
+    socket.emit('leftRoom');
   });
 
   socket.on('nextRound', () => {
@@ -881,36 +952,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    const code = socket.roomCode;
-    if (code && rooms[code]) {
-      const room = rooms[code];
-      const pIdx = room.players.findIndex(p => p.id === socket.id);
-      if (pIdx !== -1) {
-        if (!room.started) {
-          room.players.splice(pIdx, 1);
-          if (room.players.length === 0) {
-            clearTurnTimer(room);
-            clearNextRoundTimer(room);
-            delete rooms[code];
-          } else {
-            broadcastRoom(code);
-          }
-        } else {
-          room.players[pIdx].isBot = true;
-          room.players[pIdx].avatarId = 99;
-          room.players[pIdx].name += ' (Bot)';
-          if (room.players.every(p => p.isBot)) {
-            clearTurnTimer(room);
-            clearNextRoundTimer(room);
-            delete rooms[code];
-          } else if (room.turn === pIdx && !room.roundSummary) {
-            proceedTurn(code);
-          } else {
-            broadcastRoom(code);
-          }
-        }
-      }
-    }
+    removeOrBotPlayer(socket);
   });
 });
 
