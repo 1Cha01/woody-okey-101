@@ -1727,6 +1727,120 @@
 
     /* Derinlik hissi (depth-of-field) için arka plan hafif yumuşatma */
     .lounge-bg svg { filter: blur(1.3px); transform: scale(1.02); opacity: 0.82 !important; }
+
+    /* =====================================================================
+       60-120FPS SÜRÜKLEME, AMBIENT MESH LOBİ, CEVİZ-PİRİNÇ ISTAKA & AKRİLİK TAŞ
+       ===================================================================== */
+
+    /* 2. Ana Menü & Bekleme Odası: Ambient Mesh Gradient + VIP Glassmorphism */
+    body {
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 22%, rgba(20, 48, 84, 0.72) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 48% at 82% 20%, rgba(168, 102, 28, 0.34) 0%, transparent 62%),
+        radial-gradient(ellipse 58% 52% at 50% 88%, rgba(16, 78, 58, 0.42) 0%, transparent 65%),
+        linear-gradient(145deg, #090d16 0%, #11151d 52%, #0c1016 100%) !important;
+      background-size: 130% 130% !important;
+      animation: ambientMeshFlow 18s ease-in-out infinite alternate;
+    }
+    @keyframes ambientMeshFlow {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 60% 40%; }
+      100% { background-position: 100% 100%; }
+    }
+    .card-box, #waiting.card-box {
+      background: linear-gradient(165deg, rgba(24, 28, 36, 0.86) 0%, rgba(13, 15, 20, 0.94) 100%) !important;
+      border: 1px solid rgba(216, 178, 99, 0.32) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.82),
+        0 8px 24px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+      backdrop-filter: blur(18px) !important;
+    }
+
+    /* 3. Lüks Koyu Ceviz Istaka + Fırçalanmış Altın/Pirinç Kenarlar */
+    .wooden-rack {
+      background:
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(179deg, rgba(255, 210, 150, 0.04) 0 2px, transparent 2px 14px),
+        linear-gradient(180deg, #563218 0%, #3d220f 48%, #281508 100%) !important;
+      border-top: 1.5px solid rgba(240, 207, 123, 0.42) !important;
+      box-shadow:
+        0 22px 40px rgba(0,0,0,0.88),
+        0 6px 0 #1b0d04,
+        inset 0 1px 0 rgba(255, 224, 160, 0.32),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.45) !important;
+    }
+    .wooden-rack::before, .wooden-rack::after {
+      background: linear-gradient(90deg, #6b4e1e 0%, #f3d78a 38%, #c79a44 68%, #543b14 100%) !important;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,250,220,0.65) !important;
+    }
+    .rack-ledge {
+      background:
+        repeating-linear-gradient(180deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, #2b170a 0%, #3e2311 32%, #472814 70%, #2f190b 100%) !important;
+      box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(240, 207, 123, 0.16) !important;
+    }
+    .rack-ledge::after {
+      background: linear-gradient(180deg, #7a4b25 0%, #4e2d14 55%, #2b1608 100%) !important;
+      border-top: 1px solid rgba(240, 207, 123, 0.3) !important;
+    }
+
+    /* 3D Akrilik Fildişi Taşlar: Keskin Tipografi & Kenar Yansıması */
+    .tile {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.2) 34%, transparent 55%),
+        linear-gradient(180deg, #fffefb 0%, #f8f0dc 56%, #e7d8b8 100%) !important;
+      box-shadow:
+        0 5px 0 #c5b089,
+        0 7px 0 #957e58,
+        0 11px 16px rgba(0,0,0,0.64),
+        inset 0 1.5px 0 rgba(255,255,255,1),
+        inset 1px 0 0 rgba(255,255,255,0.85),
+        inset -1px 0 0 rgba(160, 130, 82, 0.4),
+        inset 0 -2px 3px rgba(135, 102, 55, 0.28) !important;
+    }
+    .tile-num {
+      font-weight: 900 !important;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.95), 0 -0.6px 0 rgba(0,0,0,0.16) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 4. Soldan Al & Buraya At Boş Yuva Netliği + HUD & Buton Gradyanları */
+    #discard-left, #discard-me {
+      border: 1.5px dashed rgba(240, 207, 123, 0.48) !important;
+      background: linear-gradient(180deg, rgba(240, 207, 123, 0.09), rgba(20, 15, 10, 0.55)) !important;
+      color: rgba(248, 236, 206, 0.85) !important;
+      font-weight: 800;
+      box-shadow: inset 0 3px 10px rgba(0,0,0,0.65), 0 0 10px rgba(240, 207, 123, 0.1) !important;
+    }
+    .hud-pill {
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)) !important;
+      border: 1px solid rgba(240, 207, 123, 0.24) !important;
+      border-top-color: rgba(255,255,255,0.2) !important;
+    }
+    .toolbar-center button, .side-action-btn {
+      background: linear-gradient(180deg, #32281f 0%, #1c150f 100%) !important;
+      border-top: 1px solid rgba(255, 240, 200, 0.22) !important;
+      transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .toolbar-center #openRunBtn {
+      background: linear-gradient(180deg, #f3d27a 0%, #c99738 100%) !important;
+    }
+    .toolbar-center button:active, .side-action-btn:active, .hud-bar button:active {
+      transform: scale(0.95) !important;
+    }
+
+    /* Parlayan Hedef Yuva Göstergesi (rAF translate3d) */
+    .drop-guide {
+      left: 0 !important;
+      top: 4px !important;
+      transition: none !important;
+      will-change: transform;
+      border: 2px solid #f0cf7b !important;
+      background: rgba(240, 207, 123, 0.22) !important;
+      box-shadow: 0 0 14px rgba(240, 207, 123, 0.65), inset 0 0 10px rgba(240, 207, 123, 0.25) !important;
+    }
   </style>
 </head>
 <body>
@@ -3578,21 +3692,40 @@
     });
   }
 
-  // MOUSE SÜRÜKLE-BIRAK (TEKLİ TAŞ VEYA KİLİTLİ SERİ/ÇİFT GRUBU)
+  // 60-120FPS AKICI SÜRÜKLE-BIRAK (rAF + ÖNBELLEKLİ KOORDİNATLAR + ZERO REFLOW)
   function startPointerDrag(e, tileIds, sourceEl, isGroup) {
     if (e.button !== 0) return;
     const rect = sourceEl.getBoundingClientRect();
+    const r1 = document.getElementById('row1');
+    const r2 = document.getElementById('row2');
+    const dMe = document.getElementById('discard-me');
+    const dLeft = document.getElementById('discard-left');
     dragState = {
       tileIds: [...tileIds],
       isGroup,
       startX: e.clientX,
       startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
       grabOffsetX: e.clientX - rect.left,
       grabOffsetY: e.clientY - rect.top,
       width: rect.width,
       active: false,
       ghost: null,
-      sourceEl
+      guideEl: null,
+      guideParent: null,
+      rafId: null,
+      sourceEl,
+      r1El: r1,
+      r2El: r2,
+      r1Rect: r1 ? r1.getBoundingClientRect() : null,
+      r2Rect: r2 ? r2.getBoundingClientRect() : null,
+      ledgeW: getLedgeInnerWidth(),
+      dMeEl: dMe,
+      dMeRect: dMe ? dMe.getBoundingClientRect() : null,
+      dLeftEl: dLeft,
+      dLeftRect: dLeft ? dLeft.getBoundingClientRect() : null,
+      lastOpenedEl: null
     };
   }
 
@@ -3601,17 +3734,57 @@
     document.querySelectorAll('.drop-guide').forEach(el => el.remove());
   }
 
-  function getDropXForLedge(ledgeEl, clientX) {
-    const rect = ledgeEl.getBoundingClientRect();
-    const ledgeW = getLedgeInnerWidth();
-    const rawX = clientX - rect.left - 6 - dragState.grabOffsetX;
-    return Math.max(0, Math.min(rawX, Math.max(0, ledgeW - dragState.width)));
+  function ptInRect(x, y, r) {
+    return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+
+  function renderDragFrame() {
+    if (!dragState) return;
+    dragState.rafId = null;
+    if (!dragState.active || !dragState.ghost) return;
+
+    const x = dragState.lastX;
+    const y = dragState.lastY;
+    const gx = x - dragState.grabOffsetX;
+    const gy = y - dragState.grabOffsetY;
+
+    // Saf GPU translate3d (0 gecikme)
+    dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.07) rotate(-1.2deg)`;
+
+    let targetLedge = null;
+    let targetRect = null;
+    if (ptInRect(x, y, dragState.r1Rect)) { targetLedge = dragState.r1El; targetRect = dragState.r1Rect; }
+    else if (ptInRect(x, y, dragState.r2Rect)) { targetLedge = dragState.r2El; targetRect = dragState.r2Rect; }
+
+    if (targetLedge && targetRect) {
+      if (!dragState.guideEl) {
+        dragState.guideEl = document.createElement('div');
+        dragState.guideEl.className = 'drop-guide';
+        dragState.guideEl.style.width = dragState.width + 'px';
+      }
+      if (dragState.guideParent !== targetLedge) {
+        targetLedge.appendChild(dragState.guideEl);
+        dragState.guideParent = targetLedge;
+      }
+      const rawX = x - targetRect.left - 6 - dragState.grabOffsetX;
+      const guideX = Math.max(0, Math.min(rawX, Math.max(0, dragState.ledgeW - dragState.width)));
+      dragState.guideEl.style.transform = `translate3d(${guideX + 6}px, 0, 0)`;
+    } else if (dragState.guideEl && dragState.guideParent) {
+      dragState.guideEl.remove();
+      dragState.guideParent = null;
+    }
+
+    if (dragState.dMeEl) dragState.dMeEl.classList.toggle('drop-target', ptInRect(x, y, dragState.dMeRect));
+    if (dragState.dLeftEl) {
+      const canRet = !dragState.isGroup && state && state.drawnFromDiscard && state.drawnFromDiscard.canReturn && dragState.tileIds[0] === state.drawnFromDiscard.tileId;
+      dragState.dLeftEl.classList.toggle('return-target', canRet && ptInRect(x, y, dragState.dLeftRect));
+    }
   }
 
   window.addEventListener('pointermove', (e) => {
     if (!dragState) return;
-    const gx = e.clientX - dragState.grabOffsetX;
-    const gy = e.clientY - dragState.grabOffsetY;
+    dragState.lastX = e.clientX;
+    dragState.lastY = e.clientY;
 
     if (!dragState.active && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 5) {
       dragState.active = true;
@@ -3619,36 +3792,15 @@
       const ghost = dragState.sourceEl.cloneNode(true);
       ghost.classList.remove('dragging-source', 'selected', 'selected-group', 'rack-abs');
       ghost.classList.add('drag-ghost');
-      ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.08) rotate(-1.5deg)`;
+      const gx = e.clientX - dragState.grabOffsetX;
+      const gy = e.clientY - dragState.grabOffsetY;
+      ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.07) rotate(-1.2deg)`;
       document.body.appendChild(ghost);
       dragState.ghost = ghost;
     }
 
-    if (dragState.active && dragState.ghost) {
-      dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.08) rotate(-1.5deg)`;
-
-      clearDropHighlights();
-      const under = document.elementFromPoint(e.clientX, e.clientY);
-      if (under) {
-        const ledge = under.closest('.rack-ledge');
-        const oTarget = under.closest('.opened-set');
-        const dTarget = under.closest('#discard-me');
-        const lTarget = under.closest('#discard-left');
-        if (ledge) {
-          const guideX = getDropXForLedge(ledge, e.clientX);
-          const guide = document.createElement('div');
-          guide.className = 'drop-guide';
-          guide.style.left = (guideX + 6) + 'px';
-          guide.style.width = dragState.width + 'px';
-          ledge.appendChild(guide);
-        } else if (oTarget) {
-          oTarget.classList.add('drag-over');
-        } else if (dTarget) {
-          dTarget.classList.add('drop-target');
-        } else if (lTarget && !dragState.isGroup && state && state.drawnFromDiscard && state.drawnFromDiscard.canReturn && dragState.tileIds[0] === state.drawnFromDiscard.tileId) {
-          lTarget.classList.add('return-target');
-        }
-      }
+    if (dragState.active && !dragState.rafId) {
+      dragState.rafId = requestAnimationFrame(renderDragFrame);
     }
   });
 
@@ -3656,6 +3808,7 @@
     if (!dragState) return;
     const ds = dragState;
     dragState = null;
+    if (ds.rafId) cancelAnimationFrame(ds.rafId);
 
     clearDropHighlights();
     if (ds.ghost) ds.ghost.remove();
