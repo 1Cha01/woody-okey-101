@@ -1585,6 +1585,133 @@
       padding: 0;
     }
     .av-upload-btn:hover { border-color: #f0cf7b; background: rgba(240, 207, 123, 0.2); transform: scale(1.08); }
+
+    /* =====================================================================
+       YENİ NESİL 4 KOLTUKLU BEKLEME ODASI, TEPE IŞIĞI, KOMPAKT KARTLAR & SES
+       ===================================================================== */
+
+    /* 1. 4 Koltuklu Glassmorphism Bekleme Odası */
+    #waiting.card-box {
+      width: 520px;
+      max-width: 95vw;
+      padding: 22px 24px 20px;
+      border-color: rgba(216, 178, 99, 0.55);
+      background: linear-gradient(180deg, rgba(28, 20, 14, 0.92) 0%, rgba(12, 9, 6, 0.96) 100%);
+      backdrop-filter: blur(14px);
+    }
+    .waiting-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 6px 0 12px;
+    }
+    .w-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(216, 178, 99, 0.12);
+      border: 1px solid rgba(216, 178, 99, 0.34);
+      color: #f0cf7b;
+    }
+    .waiting-seats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .seat-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      min-height: 68px;
+      text-align: left;
+      transition: 0.18s;
+    }
+    .seat-slot.filled {
+      background: linear-gradient(180deg, rgba(40, 30, 20, 0.85), rgba(18, 13, 9, 0.92));
+      border: 1.5px solid rgba(216, 178, 99, 0.42);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,228,175,0.12);
+    }
+    .seat-slot.empty {
+      background: rgba(16, 12, 8, 0.45);
+      border: 1.5px dashed rgba(216, 178, 99, 0.32);
+    }
+    .seat-slot.empty:hover { border-color: rgba(240, 207, 123, 0.7); background: rgba(240, 207, 123, 0.06); }
+    .seat-slot.team-a { border-color: rgba(240, 207, 123, 0.65); }
+    .seat-slot.team-b { border-color: rgba(93, 173, 226, 0.6); }
+    .seat-slot-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .seat-slot-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .seat-slot-name { font-size: 12.5px; font-weight: 800; color: #f8f1e2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; }
+    .seat-slot-meta { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #b5a48a; }
+    .ready-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(46, 204, 113, 0.2);
+      color: #58d68d;
+      border: 1px solid rgba(46, 204, 113, 0.48);
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.28);
+    }
+
+    /* 2. Masa İçi Sıcak Lounge Atmosferi + Tepe Işığı (Radial Spotlight) */
+    #game {
+      background:
+        radial-gradient(ellipse 65% 50% at 50% 34%, rgba(255, 198, 118, 0.26) 0%, rgba(190, 120, 48, 0.08) 52%, transparent 78%),
+        radial-gradient(ellipse at 50% 110%, rgba(12, 8, 4, 0.2) 0%, rgba(8, 5, 3, 0.78) 76%),
+        linear-gradient(180deg, #2e1e12 0%, #3d2a19 42%, #1d120a 100%) !important;
+    }
+    .table-surface-3d {
+      background:
+        radial-gradient(ellipse 58% 48% at 50% 42%, rgba(255, 218, 152, 0.22) 0%, rgba(255, 195, 115, 0.06) 48%, rgba(0, 0, 0, 0.28) 100%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 96px),
+        repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.035) 0 1px, transparent 1px 7px),
+        linear-gradient(180deg, #523119 0%, #3c2211 55%, #29160a 100%) !important;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 215, 155, 0.24),
+        inset 0 0 72px rgba(0,0,0,0.68),
+        0 34px 52px rgba(0,0,0,0.72) !important;
+    }
+
+    /* 3. Sol ve Sağ Oyuncu Kartları: Yatay, Kompakt Kapsül */
+    #card-left, #card-right {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 9px !important;
+      padding: 6px 11px !important;
+      min-width: 148px !important;
+      border-radius: 13px !important;
+    }
+    #card-left .avatar-circle, #card-right .avatar-circle {
+      width: 40px !important;
+      height: 40px !important;
+    }
+    #card-left .p-info, #card-right .p-info { align-items: flex-start !important; }
+
+    /* Taş Çekme / Atma Akıcı Kayma Animasyonu */
+    @keyframes tileSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .discard-slot .tile { animation: tileSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tile { transition: left 0.16s ease, transform 0.14s ease, box-shadow 0.14s ease; }
+
+    .btn-sound {
+      padding: 6px 10px;
+      border: 1px solid rgba(216,178,99,0.4);
+      color: #f0cf7b;
+      background: #1c150f;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-sound.muted { color: #8c7e6a; border-color: rgba(255,255,255,0.16); opacity: 0.72; }
   </style>
 </head>
 <body>
@@ -1656,19 +1783,20 @@
     </div>
   </div>
 
-  <!-- BEKLEME ODASI -->
+  <!-- YENİ NESİL 4 KOLTUKLU BEKLEME ODASI -->
   <div id="waiting" class="card-box">
-    <h2>Oda Kodu</h2>
+    <div style="font-size:11px; color:#b5a48a; letter-spacing:1px; text-transform:uppercase; font-weight:700;">Bekleme Odası</div>
     <div class="room-code" id="displayCode">----</div>
-    <div id="roomModeInfo" style="font-size:11px; color:#ccc; margin-bottom:10px;"></div>
+    <div class="waiting-badges" id="waitingBadges"></div>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:4px;">
       <button class="btn-blue btn-ic" id="copyCodeBtn" onclick="copyCode(this)"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kodu Kopyala</button>
       <button class="btn-blue btn-ic" id="copyInviteBtn" onclick="copyInviteLink(this)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Davet Linki Kopyala</button>
     </div>
-    <ul class="player-list" id="waitingPlayers"></ul>
-    <button class="btn-gold btn-full" onclick="socket.emit('addBot')">+ Bot Ekle (4 Kişiye Tamamla)</button>
-    <button class="btn-green btn-full" id="startBtn" onclick="socket.emit('startGame')" style="display:none;">Oyunu Başlat (4/4)</button>
-    <button class="btn-red btn-full btn-ic" onclick="confirmLeaveRoom()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Odadan Ayrıl</button>
+    <div class="waiting-seats-grid" id="waitingPlayers"></div>
+    <div style="display:flex; gap:8px; margin-top:4px;">
+      <button class="btn-red btn-ic" style="flex:1; padding:10px;" onclick="confirmLeaveRoom()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Odadan Ayrıl</button>
+      <button class="btn-gold" id="startBtn" onclick="socket.emit('startGame')" style="flex:1.4; padding:10px; font-size:13px; display:none;">Oyunu Başlat (4/4)</button>
+    </div>
   </div>
 
   <!-- OYUN EKRANI -->
@@ -1719,6 +1847,8 @@
         <button class="btn-leaderboard btn-ic" id="leaderboardToggleBtn" style="padding:5px 11px; font-size:11.5px;" onclick="toggleLeaderboard()"><svg class="ic" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liderlik</button>
       </div>
       <div class="hud-group">
+        <button class="btn-dark btn-ic" style="padding:5px 10px; font-size:11.5px; border:1px solid rgba(216,178,99,0.35); color:#f0cf7b; background:#1c150f;" onclick="copyInviteLink(this)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Davet Linki Kopyala</button>
+        <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
         <button class="btn-dark btn-ic" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</button>
       </div>
     </div>
@@ -2173,9 +2303,29 @@
     localStorage.setItem('okey101_token', playerToken);
   }
 
-  // WEB AUDIO API: Harici dosya gerektirmeyen hafif taş sesi & sıra uyarısı
+  // WEB AUDIO API: Gerçekçi taş şakırtısı, hafif tık, el açma akoru ve son 5sn tik-tak
   let audioCtx = null;
+  let soundMuted = localStorage.getItem('okey101_muted') === '1';
+  let lastTickSec = -1;
+
+  function updateSoundBtn() {
+    const btn = document.getElementById('soundToggleBtn');
+    if (!btn) return;
+    btn.classList.toggle('muted', soundMuted);
+    btn.innerHTML = soundMuted
+      ? '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+      : '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+  }
+
+  function toggleSound() {
+    soundMuted = !soundMuted;
+    localStorage.setItem('okey101_muted', soundMuted ? '1' : '0');
+    updateSoundBtn();
+    if (!soundMuted) playTileTick();
+  }
+
   function getAudioCtx() {
+    if (soundMuted) return null;
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
@@ -2183,6 +2333,7 @@
     return audioCtx;
   }
 
+  // Tok ahşap/plastik taş şakırtısı (çekme & atma)
   function playTileSound() {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -2190,14 +2341,86 @@
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.055);
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.055);
+    osc.stop(now + 0.07);
+
+    // Kısa tok vurgu gürültüsü
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.025), ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800;
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.12, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  // Istakada hafif taş dizme tık sesi
+  function playTileTick() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(840, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.028);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.035);
+  }
+
+  // El açma başarı akoru
+  function playOpenChord() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.065);
+      gain.gain.setValueAtTime(0.001, now + i * 0.065);
+      gain.gain.linearRampToValueAtTime(0.11, now + i * 0.065 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.32);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.065);
+      osc.stop(now + i * 0.065 + 0.34);
+    });
+  }
+
+  // Son 5 saniye hafif tik-tak uyarısı
+  function playCountdownTick(high) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(high ? 980 : 740, now);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
   }
 
   function playTurnSound() {
@@ -2218,6 +2441,7 @@
       osc.stop(now + i * 0.11 + 0.19);
     });
   }
+  updateSoundBtn();
 
   // Render sunucusunu uyanık tutma (10 dakikada bir /ping)
   setInterval(() => { fetch('/ping').catch(() => {}); }, 10 * 60 * 1000);
@@ -2239,6 +2463,7 @@
   socket.on('tableEvent', ({ message, style }) => {
     const wrap = document.getElementById('tableEventWrap');
     if (!wrap) return;
+    if (style === 'open' || style === 'pairs' || style === 'okey') playOpenChord();
     if (tableEventTimer) clearTimeout(tableEventTimer);
     wrap.innerHTML = `<div class="table-event-banner ${style || 'open'}">${message}</div>`;
     tableEventTimer = setTimeout(() => { wrap.innerHTML = ''; }, 3200);
@@ -2474,6 +2699,12 @@
     const sec = Math.ceil(remMs / 1000);
     const pct = Math.min(100, Math.max(0, (remMs / (state.turnDuration * 1000)) * 100));
     const isMyTurn = state.turn === state.myIndex;
+    if (isMyTurn && sec <= 5 && sec >= 1 && sec !== lastTickSec) {
+      lastTickSec = sec;
+      playCountdownTick(sec % 2 === 1);
+    } else if (!isMyTurn || sec > 5) {
+      lastTickSec = -1;
+    }
 
     const hudBox = document.getElementById('turnHudBox');
     if (hudBox) {
@@ -2522,19 +2753,51 @@
       document.getElementById('lobby').style.display = 'none';
       document.getElementById('waiting').style.display = 'block';
       document.getElementById('displayCode').innerText = state.code;
-      const privTxt = state.isPrivate ? 'Gizli' : 'Herkese Açık';
-      const pwdTxt = state.hasPassword ? 'Şifreli' : 'Şifresiz';
-      const teamTxt = state.esli ? 'Eşli (2v2)' : 'Tekli';
-      document.getElementById('roomModeInfo').innerText = `${privTxt} • ${pwdTxt} • ${teamTxt} • ${state.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${state.maxRounds} El • ${state.turnDuration}sn`;
-      document.getElementById('waitingPlayers').innerHTML = state.players.map((p, idx) => `
-        <li>
-          <div class="player-list-left">
-            <div class="avatar-circle" style="width:24px;height:24px;">${renderAvatarHTML(p.avatarId, p.customAvatar)}</div>
-            <span>${p.name}${p.isHost ? ' (Kurucu)' : ''}${state.esli ? ` • Takım ${idx % 2 === 0 ? 'A' : 'B'}` : ''}</span>
-          </div>
-          ${state.isHost && idx !== state.myIndex ? `<button class="btn-kick" onclick="socket.emit('kickPlayer', { targetIndex: ${idx} })">At</button>` : ''}
-        </li>
-      `).join('');
+      const badges = [
+        state.isPrivate ? 'Özel Oda' : 'Herkese Açık',
+        state.hasPassword ? 'Şifreli' : 'Şifresiz',
+        state.esli ? 'Eşli (2v2)' : 'Tekli',
+        state.katlamali ? 'Katlamalı' : 'Katlamasız',
+        `${state.maxRounds} El`,
+        `${state.turnDuration} sn`
+      ];
+      const badgeEl = document.getElementById('waitingBadges');
+      if (badgeEl) badgeEl.innerHTML = badges.map(b => `<span class="w-pill">${b}</span>`).join('');
+
+      let seatsHtml = '';
+      for (let idx = 0; idx < 4; idx++) {
+        const p = state.players[idx];
+        const teamClass = state.esli ? (idx % 2 === 0 ? 'team-a' : 'team-b') : '';
+        const teamBadge = state.esli ? `<span class="team-tag t${idx % 2}">${idx % 2 === 0 ? 'A Takımı' : 'B Takımı'}</span>` : '';
+        if (p) {
+          seatsHtml += `
+            <div class="seat-slot filled ${teamClass}">
+              <div class="seat-slot-main">
+                <div class="avatar-circle" style="width:36px;height:36px;">${renderAvatarHTML(p.avatarId, p.customAvatar)}</div>
+                <div class="seat-slot-info">
+                  <span class="seat-slot-name">${p.name}${p.isHost ? ' (Kurucu)' : ''}</span>
+                  <div class="seat-slot-meta">
+                    <span class="ready-pill">Hazır</span>
+                    ${teamBadge}
+                  </div>
+                </div>
+              </div>
+              ${state.isHost && idx !== state.myIndex ? `<button class="btn-kick" onclick="socket.emit('kickPlayer', { targetIndex: ${idx} })">Çıkar</button>` : ''}
+            </div>
+          `;
+        } else {
+          seatsHtml += `
+            <div class="seat-slot empty ${teamClass}">
+              <div class="seat-slot-info">
+                <span style="font-size:11.5px; color:#8f816d; font-weight:700;">Koltuk ${idx + 1}</span>
+                <div class="seat-slot-meta">${teamBadge || 'Boş Koltuk'}</div>
+              </div>
+              ${state.isHost ? `<button class="btn-blue" style="padding:5px 9px; font-size:11px;" onclick="socket.emit('addBot')">+ Bot Ekle</button>` : `<span style="font-size:10px; color:#777;">Bekleniyor...</span>`}
+            </div>
+          `;
+        }
+      }
+      document.getElementById('waitingPlayers').innerHTML = seatsHtml;
       document.getElementById('startBtn').style.display = state.players.length === 4 ? 'block' : 'none';
     } else {
       document.getElementById('lobby').style.display = 'none';
@@ -2609,7 +2872,7 @@
     }
     resolveAllRows();
     renderRack();
-    playTileSound();
+    playTileTick();
   }
 
   function syncRackWithHand(hand) {
@@ -3451,7 +3714,7 @@
 
     resolveAllRows();
     renderRack();
-    playTileSound();
+    playTileTick();
   }
 
   function onTileClick(tileId) {
@@ -3667,7 +3930,7 @@
     selectedGroupIds = null;
     resolveAllRows();
     renderRack();
-    playTileSound();
+    playTileTick();
   }
 
   window.addEventListener('resize', () => {
