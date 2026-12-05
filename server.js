@@ -252,7 +252,8 @@ function removeOrBotPlayer(socket, intentional = false) {
     target.disconnected = !intentional;
     if (intentional) {
       target.token = null;
-      target.avatarId = 99;
+      target.customAvatar = null;
+      target.avatarId = Math.floor(Math.random() * 6);
       target.name = `${leavingName} (Bot)`;
     } else {
       target.originalName = leavingName;
@@ -775,10 +776,14 @@ io.on('connection', (socket) => {
     const room = rooms[socket.roomCode];
     if (!room || room.started || room.players.length >= 4) return;
     const botIdx = room.players.filter(p => p.isBot).length;
+    const usedAvatars = new Set(room.players.map(p => p.avatarId));
+    const available = [0, 1, 2, 3, 4, 5].filter(i => !usedAvatars.has(i));
+    const pool = available.length > 0 ? available : [0, 1, 2, 3, 4, 5];
+    const randomBotAvatar = pool[Math.floor(Math.random() * pool.length)];
     room.players.push({
       id: 'bot_' + Math.random().toString(36).substring(2, 7),
       name: BOT_NAMES[botIdx % BOT_NAMES.length],
-      avatarId: 99, // Robot yüzü
+      avatarId: randomBotAvatar,
       isBot: true,
       hand: [],
       hasOpened: false,
