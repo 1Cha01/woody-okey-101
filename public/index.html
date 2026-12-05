@@ -419,30 +419,45 @@
 
     .rack-group {
       position: absolute;
-      top: 1px;
+      top: 3px;
       display: flex;
       align-items: center;
       gap: 1px;
-      padding: 3px;
+      padding: 0;
       border-radius: 7px;
-      border: 2px solid transparent;
+      border: 0;
       z-index: 3;
       transition: box-shadow 0.15s, border-color 0.15s;
     }
+    .rack-group::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      pointer-events: none;
+      z-index: 4;
+    }
     .rack-group.set-group {
-      background: rgba(46, 204, 113, 0.2);
+      background: rgba(46, 204, 113, 0.16);
+    }
+    .rack-group.set-group::after {
       border-color: #2ecc71;
       box-shadow: 0 0 8px rgba(46, 204, 113, 0.32);
     }
     .rack-group.pair-group {
-      background: rgba(155, 89, 182, 0.3);
+      background: rgba(155, 89, 182, 0.24);
+    }
+    .rack-group.pair-group::after {
       border-color: #c39bd3;
       box-shadow: 0 0 10px rgba(187, 143, 206, 0.45);
     }
     .rack-group.locked {
+      cursor: grab;
+    }
+    .rack-group.locked::after {
       border-color: #f1c40f;
       box-shadow: 0 0 12px rgba(241, 196, 15, 0.55), inset 0 0 8px rgba(241, 196, 15, 0.18);
-      cursor: grab;
     }
     .rack-group.locked .tile { cursor: grab; }
     .rack-group.selected-group {
@@ -2457,6 +2472,32 @@
       will-change: transform !important;
       transition: none !important;
     }
+    /* 15 Yuva Sabit Grid Çizgileri ve Android Yazı Tipi Ölçek İzolasyonu */
+    .rack-ledge {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    .rack-slot-grid {
+      position: absolute;
+      inset: 0 6px;
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      pointer-events: none;
+      z-index: 0;
+    }
+    .rack-slot-cell {
+      border-right: 1px solid rgba(255, 232, 185, 0.07);
+      height: 100%;
+    }
+    .rack-slot-cell:last-child { border-right: none; }
+    .rack-group {
+      top: 3px !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    .rack-group::after {
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body>
@@ -2912,7 +2953,7 @@
   const COLORS = ['red', 'black', 'blue', 'yellow'];
   const TILE_W = 36;
   const GROUP_TILE_GAP = 1;
-  const GROUP_PAD_X = 5; // 3px padding + 2px border each side
+  const GROUP_PAD_X = 0; // Grup çerçevesi ::after ile izole edildi (taş genişliğini itmez)
   const ITEM_MIN_GAP = 3;
   const CLUSTER_GAP = 14;
 
@@ -4346,8 +4387,9 @@
   function renderRack() {
     const row1 = document.getElementById('row1');
     const row2 = document.getElementById('row2');
-    row1.innerHTML = '';
-    row2.innerHTML = '';
+    const slotGridHtml = '<div class="rack-slot-grid">' + '<div class="rack-slot-cell"></div>'.repeat(15) + '</div>';
+    row1.innerHTML = slotGridHtml;
+    row2.innerHTML = slotGridHtml;
 
     const { row0, row1: row1Segs, segments, pairs: rackPairs, totalPoints } = analyzeRack();
     const handPairCount = state ? findAllPairsInHand().pairs.length : 0;
@@ -4899,54 +4941,114 @@
   }
 
   function placeGroupsOnRack(groups, leftovers) {
+    const SLOTS_PER_ROW = 15;
+    const TOTAL_SLOTS = 30;
     const ledgeW = getLedgeInnerWidth();
-    const GROUP_GAP = CLUSTER_GAP + 4; // Gruplar arası net boşluk
-    const newItems = [];
+    const slotStep = ledgeW / SLOTS_PER_ROW;
     lockedGroups = [];
 
-    let row = 0;
-    let x = 0;
+    // 2 sıra x 15 yuva = 30 yuva sığma simülasyonu (önce 1 boşluklu, taşarsa 0 boşluklu sıkıştır)
+    function tryLayoutWithGap(gapSlots) {
+      const placed = [];
+      let row = 0;
+      let col = 0;
 
-    groups.forEach(g => {
-      const gw = getGroupWidth(g.length);
-      if (x > 0 && x + gw > ledgeW) {
-        if (row === 0) {
+      for (const g of groups) {
+        if (col > 0 && col + g.length > SLOTS_PER_ROW) {
+          if (row === 0) {
+            row = 1;
+            col = 0;
+          } else {
+            return null; // 2. sırada taşma oldu -> 0 boşluk moduna düş
+          }
+        }
+        if (col + g.length > SLOTS_PER_ROW) return null;
+
+        for (let idx = 0; idx < g.length; idx++) {
+          placed.push({ tile: g[idx], row, col: col + idx, groupRef: g });
+        }
+        col += g.length + gapSlots;
+        if (col >= SLOTS_PER_ROW && row === 0) {
           row = 1;
-          x = 0;
+          col = 0;
         }
       }
-      g.forEach((t, idx) => {
-        newItems.push({ tile: t, row, x: x + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP) });
+
+      if (leftovers.length > 0) {
+        // Kalan taşlar 1. sıraya sığmıyorsa ve 1. sırada gruplar varsa 2. sıraya geç
+        if (row === 0 && groups.length > 0 && col + leftovers.length > SLOTS_PER_ROW) {
+          row = 1;
+          col = 0;
+        }
+        for (const t of leftovers) {
+          if (col >= SLOTS_PER_ROW) {
+            if (row === 0) {
+              row = 1;
+              col = 0;
+            } else {
+              return null;
+            }
+          }
+          placed.push({ tile: t, row, col, groupRef: null });
+          col += 1;
+        }
+      }
+      return placed;
+    }
+
+    // 1. Deneme: Gruplar arası 1 yuva boşluk
+    let placed = tryLayoutWithGap(1);
+    // 2. Deneme: 30 yuvayı aşıyorsa gruplar arası boşluğu 0 yuvaya düşürerek sıkıştır
+    if (!placed) {
+      placed = tryLayoutWithGap(0);
+    }
+    // 3. Güvenli Yedek: Her koşulda 0..29 ardışık benzersiz yuvalara yerleştir
+    if (!placed) {
+      placed = [];
+      const flat = [...groups.flat(), ...leftovers];
+      flat.forEach((t, i) => {
+        const s = Math.min(i, TOTAL_SLOTS - 1);
+        placed.push({ tile: t, row: Math.floor(s / SLOTS_PER_ROW), col: s % SLOTS_PER_ROW, groupRef: null });
       });
-      if (globalLock) {
-        lockedGroups.push({ tileIds: g.map(t => t.id) });
-      }
-      x += gw + GROUP_GAP;
-    });
+    }
 
-    if (leftovers.length > 0) {
-      const totalLeftW = leftovers.length * TILE_W + (leftovers.length - 1) * (ITEM_MIN_GAP + 1);
-      if (row === 0 && groups.length > 0 && (x + totalLeftW > ledgeW || x > ledgeW * 0.45)) {
-        row = 1;
-        x = 0;
-      } else if (x > 0) {
-        x += 4; // Gruplar ile tek taşlar arasında ekstra nefes payı
-      }
-
-      leftovers.forEach(t => {
-        if (x + TILE_W > ledgeW && row === 0) {
-          row = 1;
-          x = 0;
+    // Benzersiz Yuva Doğrulama (Slot Çakışması Kontrolü: hiçbir iki taş aynı slotIndex'te olamaz)
+    const usedSlots = new Set();
+    const newItems = [];
+    for (const p of placed) {
+      let slotIdx = p.row * SLOTS_PER_ROW + p.col;
+      if (slotIdx < 0 || slotIdx >= TOTAL_SLOTS || usedSlots.has(slotIdx)) {
+        // Boş olan ilk yuvaya kaydır
+        slotIdx = -1;
+        for (let s = 0; s < TOTAL_SLOTS; s++) {
+          if (!usedSlots.has(s)) { slotIdx = s; break; }
         }
-        newItems.push({ tile: t, row, x });
-        x += TILE_W + ITEM_MIN_GAP + 1;
+        if (slotIdx === -1) slotIdx = TOTAL_SLOTS - 1;
+      }
+      usedSlots.add(slotIdx);
+      const finalRow = Math.floor(slotIdx / SLOTS_PER_ROW);
+      const finalCol = slotIdx % SLOTS_PER_ROW;
+      newItems.push({
+        tile: p.tile,
+        row: finalRow,
+        slotIndex: slotIdx,
+        x: Math.round(finalCol * slotStep)
+      });
+    }
+
+    if (globalLock) {
+      groups.forEach(g => {
+        const gItems = g.map(t => newItems.find(it => it.tile.id === t.id)).filter(Boolean);
+        if (gItems.length === g.length && gItems.every(it => it.row === gItems[0].row)) {
+          lockedGroups.push({ tileIds: g.map(t => t.id) });
+        }
       });
     }
 
     rackItems = newItems;
     selectedTileId = null;
     selectedGroupIds = null;
-    resolveAllRows();
+    pruneLockedGroups();
     renderRack();
     playTileTick();
   }
