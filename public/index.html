@@ -1305,13 +1305,185 @@
       .tile-pip { width: 10px; height: 10px; }
       .rack-stats-box { display: none; }
     }
+
+    /* =====================================================================
+       3D KÖŞEBENT DÜZELTMESİ, SİMETRİ, YAN BUTONLAR, MOBİL ÖLÇEK & SEKMELİ LOBİ
+       ===================================================================== */
+
+    /* 3D Perspektifli Masa Yüzeyi + Köşebentler Aynı Düzlemde */
+    .okey-table::before { display: none !important; }
+    .table-surface-3d {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.30) 0 2px, transparent 2px 96px),
+        repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.035) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(91deg, rgba(0,0,0,0.10) 0 3px, transparent 3px 19px),
+        radial-gradient(ellipse at 50% 30%, rgba(255, 190, 120, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, #4a2c17 0%, #3a2111 55%, #2c180b 100%);
+      border: 2px solid #1b0d04;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 200, 140, 0.18),
+        inset 0 0 60px rgba(0,0,0,0.55),
+        0 30px 40px rgba(0,0,0,0.55);
+      transform: perspective(1100px) rotateX(10deg);
+      transform-origin: 50% 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .table-surface-3d .tb-tl { top: 0; left: 0; border-radius: 14px 0 8px 0; }
+    .table-surface-3d .tb-tr { top: 0; right: 0; border-radius: 0 14px 0 8px; }
+    .table-surface-3d .tb-bl { bottom: 0; left: 0; border-radius: 0 8px 0 14px; }
+    .table-surface-3d .tb-br { bottom: 0; right: 0; border-radius: 8px 0 14px 0; }
+
+    /* Istaka Orta Sütun: SIRA SENDE barı + Istaka + Orta Butonlar Birebir Eşit Genişlikte */
+    .rack-center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rack-center-col .turn-hud-box {
+      width: 100% !important;
+      margin: 0;
+    }
+    .toolbar-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.94), rgba(12, 9, 6, 0.96));
+      border: 1px solid rgba(216, 178, 99, 0.28);
+      border-radius: 12px;
+      padding: 6px 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255, 225, 165, 0.08);
+    }
+    .toolbar-center button, .side-action-btn {
+      background: linear-gradient(180deg, #2b2219 0%, #1a140e 100%);
+      color: #f3e6cc;
+      border: 1px solid rgba(216, 178, 99, 0.34);
+      border-bottom: 3px solid #0b0805;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 9px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255, 228, 175, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .toolbar-center button:hover, .side-action-btn:hover {
+      border-color: #f0cf7b;
+      color: #fff;
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #3a2d1f 0%, #241b12 100%);
+    }
+    .toolbar-center #openRunBtn {
+      background: linear-gradient(180deg, #e5bf68 0%, #be9138 100%);
+      color: #1c1306;
+      border-color: #f8dfa0;
+      border-bottom-color: #7c5b19;
+      font-weight: 900;
+    }
+    .side-action-btn.btn-discard {
+      border-color: rgba(210, 90, 80, 0.52);
+      color: #f5b7b1;
+      width: 100%;
+    }
+    .side-action-btn.btn-discard:hover {
+      background: linear-gradient(180deg, #4b201c 0%, #2c110f 100%);
+      border-color: #e74c3c;
+      color: #fff;
+    }
+    .rack-side-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Banka içi taşma önleyici hizalama */
+    .bank-box { padding: 7px 10px 8px !important; }
+    .bank-row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+    .bank-box .deck-pile { width: 38px; height: 50px; margin-bottom: 3px; }
+    .bank-box #indicatorSlot { display: flex; align-items: center; justify-content: center; width: 38px; height: 50px; margin-bottom: 3px; }
+    .bank-box #indicatorSlot .tile { margin: 0; }
+
+    /* Oyuncu kartlarında üst üste binen küçük zamanlayıcı hapını gizle (avatar halkası yeterli) */
+    .p-card .timer-pill { display: none !important; }
+
+    /* İki Sekmeli Glassmorphism Ana Menü */
+    .lobby-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(8, 6, 4, 0.65);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid rgba(216, 178, 99, 0.22);
+      margin: 10px 0 12px;
+    }
+    .lobby-tab-btn {
+      background: transparent;
+      color: #b5a48a;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+    .lobby-tab-btn.active {
+      background: linear-gradient(180deg, rgba(216, 178, 99, 0.24), rgba(180, 138, 56, 0.14));
+      color: #f0cf7b;
+      border-color: rgba(240, 207, 123, 0.45);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .lobby-pane { display: none; }
+    .lobby-pane.active { display: block; animation: fadeSlide 0.18s ease; }
+
+    /* Mobil Dikey Ekran Uyarısı & 100dvh Ölçekleme */
+    body { height: 100dvh; }
+    #game { height: 100dvh; transform-origin: top center; }
+    #portraitWarning {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20000;
+      background: radial-gradient(circle at center, #231810 0%, #0d0906 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+      color: #f0cf7b;
+    }
+    #portraitWarning svg { width: 56px; height: 56px; stroke: #f0cf7b; fill: none; stroke-width: 1.8; animation: rotatePhone 2s ease-in-out infinite; }
+    #portraitWarning h2 { margin: 0; font-size: 20px; }
+    #portraitWarning p { margin: 0; font-size: 13px; color: #cfc3af; max-width: 280px; }
+    @keyframes rotatePhone { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #portraitWarning { display: flex; }
+    }
   </style>
 </head>
 <body>
 
   <div id="toast-container"></div>
 
-  <!-- LOBİ -->
+  <!-- MOBİL DİKEY EKRAN UYARISI -->
+  <div id="portraitWarning">
+    <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    <h2>Lütfen telefonunuzu yan çevirin</h2>
+    <p>101 Okey masası ve ıstakası yatay (landscape) ekranda en rahat şekilde oynanır.</p>
+  </div>
+
+  <!-- YENİ NESİL İKİ SEKMELİ GLASSMORPHISM LOBİ -->
   <div id="lobby" class="card-box">
     <h1>101 OKEY</h1>
     <div class="lobby-tagline">4 Kişilik Online Masa • Yeni Nesil Lounge</div>
@@ -1319,38 +1491,47 @@
     <div style="font-size:11px; color:#b5a48a; margin-top:6px;">Karakterini Seç:</div>
     <div class="avatar-picker" id="avatarPicker"></div>
 
-    <div class="row-opts">
-      <select id="maxRoundsSel" title="El Sayısı">
-        <option value="3">3 El</option>
-        <option value="5" selected>5 El</option>
-        <option value="7">7 El</option>
-      </select>
-      <select id="turnTimeSel" title="Tur Süresi">
-        <option value="30" selected>30 sn Süre</option>
-        <option value="45">45 sn Süre</option>
-        <option value="60">60 sn Süre</option>
-      </select>
-    </div>
-    <div style="display:flex; justify-content:center; gap:16px; margin:4px 0;">
-      <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
-      <label class="chk-row"><input type="checkbox" id="esliChk"> Eşli (2v2)</label>
+    <div class="lobby-tabs">
+      <button class="lobby-tab-btn active" id="tabBtnCreate" onclick="switchLobbyTab('create')">Oda Kur</button>
+      <button class="lobby-tab-btn" id="tabBtnJoin" onclick="switchLobbyTab('join')">Odaya Katıl / Açık Lobiler</button>
     </div>
 
-    <div class="row-opts" style="margin-top:4px;">
-      <select id="roomPrivacySel" title="Oda Görünürlüğü" onchange="onPrivacyChange()">
-        <option value="public" selected>Herkese Açık (Public)</option>
-        <option value="private">Gizli Lobi (Private)</option>
-      </select>
-      <input id="roomPasswordInput" type="password" placeholder="Şifre (isteğe bağlı)" maxlength="16">
+    <div class="lobby-pane active" id="tabPaneCreate">
+      <div class="row-opts">
+        <select id="maxRoundsSel" title="El Sayısı">
+          <option value="3">3 El</option>
+          <option value="5" selected>5 El</option>
+          <option value="7">7 El</option>
+        </select>
+        <select id="turnTimeSel" title="Tur Süresi">
+          <option value="30" selected>30 sn Süre</option>
+          <option value="45">45 sn Süre</option>
+          <option value="60">60 sn Süre</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:center; gap:16px; margin:6px 0;">
+        <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
+        <label class="chk-row"><input type="checkbox" id="esliChk"> Eşli (2v2)</label>
+      </div>
+      <div class="row-opts" style="margin-top:4px;">
+        <select id="roomPrivacySel" title="Oda Görünürlüğü" onchange="onPrivacyChange()">
+          <option value="public" selected>Herkese Açık (Public)</option>
+          <option value="private">Gizli Lobi (Private)</option>
+        </select>
+        <input id="roomPasswordInput" type="password" placeholder="Şifre (isteğe bağlı)" maxlength="16">
+      </div>
+      <div class="pwd-note" id="pwdNoteText">Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.</div>
+      <button class="btn-gold btn-full" onclick="createRoom()">Yeni Oda Kur</button>
     </div>
-    <div class="pwd-note" id="pwdNoteText">Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.</div>
 
-    <button class="btn-gold btn-full" onclick="createRoom()">Yeni Oda Kur</button>
-    <hr style="border-color: rgba(255,255,255,0.14); margin: 12px 0;">
-    <input id="roomCodeInput" type="text" placeholder="Oda Kodu (Örn: A1B2)" maxlength="6">
-    <button class="btn-green btn-full" onclick="joinRoom()">Odaya Katıl</button>
-    <div style="font-size:11px; color:#f1c40f; font-weight:700; margin-top:12px; text-align:left;">Açık Lobiler:</div>
-    <div class="lobby-rooms" id="lobbyRooms"><div class="lobby-room-empty">Şu an açık oda yok</div></div>
+    <div class="lobby-pane" id="tabPaneJoin">
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input id="roomCodeInput" type="text" placeholder="Oda Kodu (Örn: A1B2)" maxlength="6" style="margin:0;">
+        <button class="btn-gold" style="padding:9px 14px; white-space:nowrap;" onclick="joinRoom()">Katıl</button>
+      </div>
+      <div style="font-size:11px; color:#f0cf7b; font-weight:700; margin-top:10px; text-align:left;">Açık Lobiler:</div>
+      <div class="lobby-rooms" id="lobbyRooms"><div class="lobby-room-empty">Şu an açık oda yok</div></div>
+    </div>
   </div>
 
   <!-- BEKLEME ODASI -->
@@ -1469,12 +1650,14 @@
         </div>
       </div>
 
-      <!-- KOYU CEVİZ AHŞAP & METAL KÖŞEBENTLİ MASA -->
+      <!-- KOYU CEVİZ AHŞAP & METAL KÖŞEBENTLİ 3D MASA -->
       <div class="okey-table">
-        <div class="table-bracket tb-tl"></div>
-        <div class="table-bracket tb-tr"></div>
-        <div class="table-bracket tb-bl"></div>
-        <div class="table-bracket tb-br"></div>
+        <div class="table-surface-3d">
+          <div class="table-bracket tb-tl"></div>
+          <div class="table-bracket tb-tr"></div>
+          <div class="table-bracket tb-bl"></div>
+          <div class="table-bracket tb-br"></div>
+        </div>
         <div id="tableEventWrap"></div>
         <!-- SOL ÜST KÖŞE: ÜST OYUNCUNUN ATTIĞI TAŞ -->
         <div class="corner-tl">
@@ -1511,16 +1694,8 @@
       </div>
     </div>
 
-    <!-- ALT KISIM: SIRA/SÜRE SİNYALİ + SOLDAN AL / ISTAKA / BANKA KUTUSU & BURAYA AT -->
+    <!-- ALT KISIM: SOL (SOLDAN AL + PROFİL + GERİ AL) | ORTA (SIRA BARI + ISTAKA + ORTA BUTONLAR) | SAĞ (BANKA/AT + TAŞ AT) -->
     <div class="bottom-dock">
-      <div class="turn-hud-box" id="turnHudBox">
-        <div id="turn-banner">Oyun Başladı</div>
-        <div class="turn-timer-group">
-          <span class="turn-timer-badge" id="turnTimerPill">45s</span>
-          <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
-        </div>
-      </div>
-
       <div class="player-rack-row">
         <div class="rack-side-left">
           <div class="slot-col">
@@ -1540,6 +1715,7 @@
               </div>
             </div>
           </div>
+          <button class="side-action-btn" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none; width:100%;"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Geri Al</button>
         </div>
 
         <!-- SERİLER / ÇİFTLER BİLGİ KUTUSU -->
@@ -1554,47 +1730,53 @@
           </div>
         </div>
 
-        <!-- AHŞAP ISTAKA (TABLA) -->
-        <div class="wooden-rack">
-          <div class="rack-ledge" id="row1"></div>
-          <div class="rack-ledge" id="row2"></div>
-        </div>
-
-        <!-- YEŞİL ÇUHA BANKA (KALAN TAŞ + AÇIK GÖSTERGE) & TAŞ ATMA -->
-        <div class="rack-side-right">
-          <div class="bank-box" id="bankBox">
-            <span class="bank-title">Banka</span>
-            <div class="bank-row">
-              <div class="bank-col">
-                <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Bankadan Taş Çek">
-                  <span style="font-size:16px; font-weight:900; color:#1c150f;" id="deckCount">0</span>
-                </div>
-                <span class="bank-sub">Kalan</span>
-              </div>
-              <div class="bank-col">
-                <div id="indicatorSlot" title="Açık Gösterge Taşı"></div>
-                <span class="bank-sub">Gösterge</span>
-              </div>
+        <!-- ORTA SÜTUN: SIRA BARI + AHŞAP ISTAKA + ORTA AKSİYONLAR -->
+        <div class="rack-center-col">
+          <div class="turn-hud-box" id="turnHudBox">
+            <div id="turn-banner">Oyun Başladı</div>
+            <div class="turn-timer-group">
+              <span class="turn-timer-badge" id="turnTimerPill">30s</span>
+              <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
             </div>
           </div>
-          <div class="slot-col">
-            <div class="discard-slot" id="discard-me" onclick="discardSelected()" title="Atacağın taşı buraya sürükle veya tıkla">At</div>
-            <span class="slot-col-label">Buraya At</span>
+
+          <div class="wooden-rack">
+            <div class="rack-ledge" id="row1"></div>
+            <div class="rack-ledge" id="row2"></div>
+          </div>
+
+          <div class="toolbar-center">
+            <button onclick="autoSortRuns()"><svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>Seri Diz</button>
+            <button onclick="autoSortPairs()"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>Çift Diz</button>
+            <button id="openRunBtn" onclick="openRackRuns()"><svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>El Aç (0p)</button>
+            <button id="openPairBtn" onclick="openRackPairs()"><svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>5 Çift (0/5)</button>
           </div>
         </div>
-      </div>
 
-      <!-- AYRIK ALT AKSİYON BUTONLARI (SOL: DÜZENLEME/GERİ AL | SAĞ: EL AÇ & TAŞ AT) -->
-      <div class="toolbar-split">
-        <div class="toolbar-group">
-          <button onclick="autoSortRuns()"><svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>Seri Diz</button>
-          <button onclick="autoSortPairs()"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>Çift Diz</button>
-          <button id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none;"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Geri Al</button>
-        </div>
-        <div class="toolbar-group">
-          <button id="openRunBtn" onclick="openRackRuns()"><svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>El Aç (0p)</button>
-          <button id="openPairBtn" onclick="openRackPairs()"><svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>5 Çift (0/5)</button>
-          <button class="btn-discard" onclick="discardSelected()"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>Taş At</button>
+        <!-- SAĞ ALAN: YEŞİL ÇUHA BANKA + BURAYA AT + TAŞ AT BUTONU -->
+        <div class="rack-side-right-col">
+          <div class="rack-side-right">
+            <div class="bank-box" id="bankBox">
+              <span class="bank-title">Banka</span>
+              <div class="bank-row">
+                <div class="bank-col">
+                  <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Bankadan Taş Çek">
+                    <span style="font-size:16px; font-weight:900; color:#1c150f;" id="deckCount">0</span>
+                  </div>
+                  <span class="bank-sub">Kalan</span>
+                </div>
+                <div class="bank-col">
+                  <div id="indicatorSlot" title="Açık Gösterge Taşı"></div>
+                  <span class="bank-sub">Gösterge</span>
+                </div>
+              </div>
+            </div>
+            <div class="slot-col">
+              <div class="discard-slot" id="discard-me" onclick="discardSelected()" title="Atacağın taşı buraya sürükle veya tıkla">At</div>
+              <span class="slot-col-label">Buraya At</span>
+            </div>
+          </div>
+          <button class="side-action-btn btn-discard" onclick="discardSelected()"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>Taş At</button>
         </div>
       </div>
     </div>
@@ -1734,10 +1916,40 @@
     </svg>`;
   }
 
-  // Lobide avatar seçici ve isim hatırlama
+  // Lobide avatar seçici, isim ve avatarı localStorage'da saklama + sekme geçişi
+  function switchLobbyTab(tab) {
+    document.getElementById('tabBtnCreate').classList.toggle('active', tab === 'create');
+    document.getElementById('tabBtnJoin').classList.toggle('active', tab === 'join');
+    document.getElementById('tabPaneCreate').classList.toggle('active', tab === 'create');
+    document.getElementById('tabPaneJoin').classList.toggle('active', tab === 'join');
+  }
+
+  function applyMobileScale() {
+    const gameEl = document.getElementById('game');
+    if (!gameEl) return;
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    if (vh < 660 && vw > vh) {
+      const scale = Math.max(0.54, Math.min(1, vh / 700, vw / 1160));
+      gameEl.style.transform = `scale(${scale})`;
+      gameEl.style.width = `${(100 / scale).toFixed(2)}vw`;
+      gameEl.style.height = `${(100 / scale).toFixed(2)}dvh`;
+      gameEl.style.marginLeft = `${((vw - vw / scale) / 2).toFixed(1)}px`;
+    } else {
+      gameEl.style.transform = '';
+      gameEl.style.width = '';
+      gameEl.style.height = '';
+      gameEl.style.marginLeft = '';
+    }
+  }
+  window.addEventListener('resize', applyMobileScale);
+  window.addEventListener('orientationchange', () => setTimeout(applyMobileScale, 150));
+
   (function initLobby() {
     const savedName = localStorage.getItem('okey101_name');
     if (savedName) document.getElementById('playerName').value = savedName;
+    const savedAv = Number(localStorage.getItem('okey101_avatar'));
+    if (Number.isInteger(savedAv) && savedAv >= 0 && savedAv < 6) selectedAvatar = savedAv;
 
     const picker = document.getElementById('avatarPicker');
     for (let i = 0; i < 6; i++) {
@@ -1746,10 +1958,12 @@
       div.innerHTML = getAvatarSVG(i);
       div.onclick = () => {
         selectedAvatar = i;
+        localStorage.setItem('okey101_avatar', String(i));
         document.querySelectorAll('.av-opt').forEach((el, idx) => el.classList.toggle('picked', idx === i));
       };
       picker.appendChild(div);
     }
+    applyMobileScale();
   })();
 
   let playerToken = localStorage.getItem('okey101_token');
