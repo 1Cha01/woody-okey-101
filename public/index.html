@@ -1470,6 +1470,121 @@
     @media (orientation: portrait) and (max-width: 900px) {
       #portraitWarning { display: flex; }
     }
+
+    /* =====================================================================
+       SON UI DÜZELTMELERİ: SOL ÜST LİDERLİK, SOLDAN AL YUVASI, %10 KOMPAKT ISTAKA,
+       BÜYÜK BUTONLAR, PARLAYAN SÜRE SAYACI & YENİ NESİL LOBİ KARTLARI
+       ===================================================================== */
+
+    /* 1. Liderlik Tablosu sol üstteki butonun hemen altında açılsın */
+    .lb-drawer:not(.round-end) {
+      left: 12px !important;
+      right: auto !important;
+      top: 48px !important;
+    }
+
+    /* 2. Soldan Al & Buraya At taş yuvaları tam çerçeve içinde */
+    .discard-slot {
+      width: 44px !important;
+      height: 58px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .discard-slot .tile.discard-size {
+      width: 34px !important;
+      height: 47px !important;
+      margin: 0 !important;
+      box-shadow: 0 3px 0 #c5ae84, 0 5px 7px rgba(0,0,0,0.5), inset 0 1px 0 #fff !important;
+    }
+    .discard-slot .tile.discard-size .tile-num { font-size: 17px !important; }
+
+    /* 3. Istaka & Taşlar ~%10 daha kompakt, alt butonlar daha büyük ve rahat */
+    .rack-ledge {
+      width: min(676px, calc(100vw - 300px)) !important;
+      height: 62px !important;
+    }
+    .drop-guide { height: 54px !important; }
+    .tile {
+      width: 36px !important;
+      height: 50px !important;
+    }
+    .tile-num { font-size: 19px !important; }
+    .tile-pip { width: 11.5px !important; height: 11.5px !important; }
+    .tile.mini { width: 24px !important; height: 34px !important; }
+    .tile.mini .tile-num { font-size: 12.5px !important; }
+
+    .toolbar-center { padding: 8px 14px !important; gap: 10px !important; }
+    .toolbar-center button, .side-action-btn.btn-discard {
+      padding: 11px 18px !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      min-height: 44px;
+      border-radius: 10px !important;
+    }
+
+    /* 4. Daha büyük & dikkat çekici süre sayacı */
+    .turn-timer-badge {
+      font-size: 15px !important;
+      padding: 4px 12px !important;
+      min-width: 58px !important;
+      border-radius: 9px !important;
+      letter-spacing: 0.3px;
+    }
+    .timer-bar-wrap { width: 120px !important; height: 13px !important; }
+    .turn-hud-box.urgent-signal .turn-timer-badge {
+      background: linear-gradient(180deg, #ff5e3a, #d92626) !important;
+      box-shadow: 0 0 14px rgba(255, 75, 50, 0.9) !important;
+    }
+
+    /* 5. Lobi: Sayı Girişleri, Modern Toggle Kartları ve '+' Fotoğraf Yükleme */
+    .num-field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; text-align: left; }
+    .num-field { display: flex; flex-direction: column; gap: 3px; }
+    .num-field label { font-size: 10.5px; color: #b5a48a; font-weight: 700; padding-left: 2px; }
+    .num-field input { margin: 0 !important; font-weight: 800; text-align: center; }
+
+    .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
+    .mode-card {
+      background: rgba(14, 10, 7, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.16s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mode-card:hover { border-color: rgba(240, 207, 123, 0.5); }
+    .mode-card.active {
+      background: linear-gradient(180deg, rgba(216, 178, 99, 0.24), rgba(168, 124, 42, 0.14));
+      border-color: #f0cf7b;
+      box-shadow: 0 0 14px rgba(240, 207, 123, 0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    .mode-card-title { font-size: 12.5px; font-weight: 800; color: #f5ebd6; }
+    .mode-card.active .mode-card-title { color: #f0cf7b; }
+    .mode-card-sub { font-size: 10px; color: #9c8f7a; }
+
+    .av-upload-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px dashed rgba(240, 207, 123, 0.55);
+      background: rgba(240, 207, 123, 0.08);
+      color: #f0cf7b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 0;
+    }
+    .av-upload-btn:hover { border-color: #f0cf7b; background: rgba(240, 207, 123, 0.2); transform: scale(1.08); }
   </style>
 </head>
 <body>
@@ -1488,8 +1603,9 @@
     <h1>101 OKEY</h1>
     <div class="lobby-tagline">4 Kişilik Online Masa • Yeni Nesil Lounge</div>
     <input id="playerName" type="text" placeholder="Adını yaz (Örn: Woody)" maxlength="14">
-    <div style="font-size:11px; color:#b5a48a; margin-top:6px;">Karakterini Seç:</div>
+    <div style="font-size:11px; color:#b5a48a; margin-top:6px;">Karakterini Seç veya Fotoğraf Yükle:</div>
     <div class="avatar-picker" id="avatarPicker"></div>
+    <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="onAvatarFileSelected(event)">
 
     <div class="lobby-tabs">
       <button class="lobby-tab-btn active" id="tabBtnCreate" onclick="switchLobbyTab('create')">Oda Kur</button>
@@ -1497,30 +1613,36 @@
     </div>
 
     <div class="lobby-pane active" id="tabPaneCreate">
-      <div class="row-opts">
-        <select id="maxRoundsSel" title="El Sayısı">
-          <option value="3">3 El</option>
-          <option value="5" selected>5 El</option>
-          <option value="7">7 El</option>
-        </select>
-        <select id="turnTimeSel" title="Tur Süresi">
-          <option value="30" selected>30 sn Süre</option>
-          <option value="45">45 sn Süre</option>
-          <option value="60">60 sn Süre</option>
-        </select>
+      <div class="num-field-group">
+        <div class="num-field">
+          <label for="maxRoundsInput">El Sayısı (en az 1)</label>
+          <input id="maxRoundsInput" type="number" min="1" max="20" value="5">
+        </div>
+        <div class="num-field">
+          <label for="turnTimeInput">Tur Süresi / sn (en az 10)</label>
+          <input id="turnTimeInput" type="number" min="10" max="180" value="30">
+        </div>
       </div>
-      <div style="display:flex; justify-content:center; gap:16px; margin:6px 0;">
-        <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
-        <label class="chk-row"><input type="checkbox" id="esliChk"> Eşli (2v2)</label>
+
+      <div class="mode-cards">
+        <div class="mode-card" id="cardKatlamali" onclick="toggleModeCard('katlamali')">
+          <span class="mode-card-title">Katlamalı 101</span>
+          <span class="mode-card-sub">Baraj her açışta artar</span>
+        </div>
+        <div class="mode-card" id="cardEsli" onclick="toggleModeCard('esli')">
+          <span class="mode-card-title">Eşli (2v2)</span>
+          <span class="mode-card-sub">Karşılıklı takım oyunu</span>
+        </div>
       </div>
+
       <div class="row-opts" style="margin-top:4px;">
         <select id="roomPrivacySel" title="Oda Görünürlüğü" onchange="onPrivacyChange()">
           <option value="public" selected>Herkese Açık (Public)</option>
-          <option value="private">Gizli Lobi (Private)</option>
+          <option value="private">Özel / Şifreli Oda</option>
         </select>
         <input id="roomPasswordInput" type="password" placeholder="Şifre (isteğe bağlı)" maxlength="16">
       </div>
-      <div class="pwd-note" id="pwdNoteText">Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.</div>
+      <div class="pwd-note" id="pwdNoteText">Herkese açık odalar şifresizdir ve açık lobilerde görünür.</div>
       <button class="btn-gold btn-full" onclick="createRoom()">Yeni Oda Kur</button>
     </div>
 
@@ -1702,6 +1824,7 @@
             <div class="discard-slot" id="discard-left" onclick="drawFromDiscard()" title="Soldan Taş Al veya Aldığın Taşı Buraya Sürükleyip Geri Bırak">Boş</div>
             <span class="slot-col-label">Soldan Al</span>
           </div>
+          <button class="side-action-btn" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none; width:100%;"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Geri Al</button>
           <!-- SENİN KARTIN -->
           <div class="p-card" id="card-me" style="min-width:120px;">
             <span class="timer-pill" id="timer-me">30s</span>
@@ -1715,7 +1838,6 @@
               </div>
             </div>
           </div>
-          <button class="side-action-btn" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none; width:100%;"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Geri Al</button>
         </div>
 
         <!-- SERİLER / ÇİFTLER BİLGİ KUTUSU -->
@@ -1833,7 +1955,7 @@
 <script>
   const socket = io();
   const COLORS = ['red', 'black', 'blue', 'yellow'];
-  const TILE_W = 40;
+  const TILE_W = 36;
   const GROUP_TILE_GAP = 1;
   const GROUP_PAD_X = 5; // 3px padding + 2px border each side
   const ITEM_MIN_GAP = 3;
@@ -1847,6 +1969,95 @@
   let selectedTileId = null;
   let selectedGroupIds = null;
   let selectedAvatar = 0;
+  let customAvatarData = localStorage.getItem('okey101_custom_avatar') || null;
+  let useCustomAvatar = localStorage.getItem('okey101_use_custom') === '1' && !!customAvatarData;
+  let optKatlamali = false;
+  let optEsli = false;
+
+  function renderAvatarHTML(avatarId, customAvatar) {
+    if (customAvatar && typeof customAvatar === 'string' && customAvatar.startsWith('data:image/')) {
+      return `<img src="${customAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;display:block;">`;
+    }
+    return getAvatarSVG(avatarId);
+  }
+
+  function toggleModeCard(mode) {
+    if (mode === 'katlamali') {
+      optKatlamali = !optKatlamali;
+      document.getElementById('cardKatlamali').classList.toggle('active', optKatlamali);
+    } else if (mode === 'esli') {
+      optEsli = !optEsli;
+      document.getElementById('cardEsli').classList.toggle('active', optEsli);
+    }
+  }
+
+  function renderAvatarPicker() {
+    const picker = document.getElementById('avatarPicker');
+    if (!picker) return;
+    picker.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const div = document.createElement('div');
+      div.className = `av-opt ${!useCustomAvatar && i === selectedAvatar ? 'picked' : ''}`;
+      div.innerHTML = getAvatarSVG(i);
+      div.onclick = () => {
+        selectedAvatar = i;
+        useCustomAvatar = false;
+        localStorage.setItem('okey101_avatar', String(i));
+        localStorage.setItem('okey101_use_custom', '0');
+        renderAvatarPicker();
+      };
+      picker.appendChild(div);
+    }
+    if (customAvatarData) {
+      const cDiv = document.createElement('div');
+      cDiv.className = `av-opt ${useCustomAvatar ? 'picked' : ''}`;
+      cDiv.title = 'Yüklediğin Fotoğraf';
+      cDiv.innerHTML = renderAvatarHTML(0, customAvatarData);
+      cDiv.onclick = () => {
+        useCustomAvatar = true;
+        localStorage.setItem('okey101_use_custom', '1');
+        renderAvatarPicker();
+      };
+      picker.appendChild(cDiv);
+    }
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'av-upload-btn';
+    upBtn.title = 'Özel Profil Fotoğrafı Yükle (PNG/JPG)';
+    upBtn.innerText = '+';
+    upBtn.onclick = () => document.getElementById('avatarFileInput').click();
+    picker.appendChild(upBtn);
+  }
+
+  function onAvatarFileSelected(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const size = Math.min(img.width, img.height);
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
+        customAvatarData = canvas.toDataURL('image/jpeg', 0.78);
+        useCustomAvatar = true;
+        try {
+          localStorage.setItem('okey101_custom_avatar', customAvatarData);
+          localStorage.setItem('okey101_use_custom', '1');
+        } catch (err) {}
+        renderAvatarPicker();
+        showToast('Profil fotoğrafın yüklendi.', 'success');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
   let dragState = null;
   let localDeadline = 0;
   let nextRoundDeadline = 0;
@@ -1951,18 +2162,8 @@
     const savedAv = Number(localStorage.getItem('okey101_avatar'));
     if (Number.isInteger(savedAv) && savedAv >= 0 && savedAv < 6) selectedAvatar = savedAv;
 
-    const picker = document.getElementById('avatarPicker');
-    for (let i = 0; i < 6; i++) {
-      const div = document.createElement('div');
-      div.className = `av-opt ${i === selectedAvatar ? 'picked' : ''}`;
-      div.innerHTML = getAvatarSVG(i);
-      div.onclick = () => {
-        selectedAvatar = i;
-        localStorage.setItem('okey101_avatar', String(i));
-        document.querySelectorAll('.av-opt').forEach((el, idx) => el.classList.toggle('picked', idx === i));
-      };
-      picker.appendChild(div);
-    }
+    renderAvatarPicker();
+    onPrivacyChange();
     applyMobileScale();
   })();
 
@@ -2053,32 +2254,45 @@
     const isPrivate = document.getElementById('roomPrivacySel').value === 'private';
     const pwdInput = document.getElementById('roomPasswordInput');
     const note = document.getElementById('pwdNoteText');
-    if (isPrivate) {
+    if (!isPrivate) {
       pwdInput.value = '';
+      pwdInput.disabled = true;
       pwdInput.style.display = 'none';
-      note.innerText = 'Gizli odalar listede görünmez ve şifresizdir (sadece oda koduyla girilir).';
+      note.innerText = 'Herkese açık odalar şifresizdir ve açık lobilerde görünür.';
     } else {
+      pwdInput.disabled = false;
       pwdInput.style.display = '';
-      note.innerText = 'Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.';
+      note.innerText = 'Özel odalar listede görünmez; şifre boş bırakılırsa sadece oda koduyla girilir.';
     }
   }
 
   function createRoom() {
     const playerName = getEnteredName();
-    const katlamali = document.getElementById('katlamaliChk').checked;
-    const esli = document.getElementById('esliChk').checked;
-    const maxRounds = Number(document.getElementById('maxRoundsSel').value);
-    const turnDuration = Number(document.getElementById('turnTimeSel').value);
+    const maxRounds = Math.max(1, parseInt(document.getElementById('maxRoundsInput').value, 10) || 5);
+    const turnDuration = Math.max(10, parseInt(document.getElementById('turnTimeInput').value, 10) || 30);
     const isPrivate = document.getElementById('roomPrivacySel').value === 'private';
-    const password = isPrivate ? '' : document.getElementById('roomPasswordInput').value.trim();
-    socket.emit('createRoom', { playerName, avatarId: selectedAvatar, katlamali, esli, maxRounds, turnDuration, isPrivate, password, token: playerToken });
+    const password = isPrivate ? document.getElementById('roomPasswordInput').value.trim() : '';
+    const customAvatar = useCustomAvatar ? customAvatarData : null;
+    socket.emit('createRoom', {
+      playerName,
+      avatarId: selectedAvatar,
+      customAvatar,
+      katlamali: optKatlamali,
+      esli: optEsli,
+      maxRounds,
+      turnDuration,
+      isPrivate,
+      password,
+      token: playerToken
+    });
   }
 
   function joinRoom(codeOverride, passwordOverride) {
     const playerName = getEnteredName();
     const code = (codeOverride || document.getElementById('roomCodeInput').value).trim();
     if (!code) return showToast('Oda kodunu gir!', 'error');
-    socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar, password: passwordOverride || '', token: playerToken });
+    const customAvatar = useCustomAvatar ? customAvatarData : null;
+    socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar, customAvatar, password: passwordOverride || '', token: playerToken });
   }
 
   socket.on('connect', () => {
@@ -2264,8 +2478,8 @@
     const hudBox = document.getElementById('turnHudBox');
     if (hudBox) {
       hudBox.classList.toggle('my-turn', isMyTurn);
-      hudBox.classList.toggle('warn-signal', sec <= 15 && sec > 8);
-      hudBox.classList.toggle('urgent-signal', sec <= 8);
+      hudBox.classList.toggle('warn-signal', sec <= 15 && sec > 10);
+      hudBox.classList.toggle('urgent-signal', sec <= 10);
     }
 
     const timerBadge = document.getElementById('turnTimerPill');
@@ -2274,19 +2488,19 @@
     const fill = document.getElementById('timerBarFill');
     if (fill) {
       fill.style.width = pct + '%';
-      fill.style.background = sec <= 8 ? '#ff3b30' : (sec <= 15 ? '#f1c40f' : '#2ecc71');
+      fill.style.background = sec <= 10 ? '#ff4b32' : (sec <= 15 ? '#f1c40f' : '#2ecc71');
     }
 
     ['me', 'right', 'top', 'left'].forEach(pos => {
       const pill = document.getElementById(`timer-${pos}`);
       if (pill) {
         pill.innerText = sec + 's';
-        pill.className = `timer-pill ${sec <= 8 ? 'low' : ''}`;
+        pill.className = `timer-pill ${sec <= 10 ? 'low' : ''}`;
       }
       const ring = document.getElementById(`ring-${pos}`);
       if (ring) ring.style.setProperty('--turn-pct', pct.toFixed(1));
       const card = document.getElementById(`card-${pos}`);
-      if (card) card.classList.toggle('low-time', sec <= 8);
+      if (card) card.classList.toggle('low-time', sec <= 10);
     });
   }, 200);
 
@@ -2315,7 +2529,7 @@
       document.getElementById('waitingPlayers').innerHTML = state.players.map((p, idx) => `
         <li>
           <div class="player-list-left">
-            <div class="avatar-circle" style="width:24px;height:24px;">${getAvatarSVG(p.avatarId)}</div>
+            <div class="avatar-circle" style="width:24px;height:24px;">${renderAvatarHTML(p.avatarId, p.customAvatar)}</div>
             <span>${p.name}${p.isHost ? ' (Kurucu)' : ''}${state.esli ? ` • Takım ${idx % 2 === 0 ? 'A' : 'B'}` : ''}</span>
           </div>
           ${state.isHost && idx !== state.myIndex ? `<button class="btn-kick" onclick="socket.emit('kickPlayer', { targetIndex: ${idx} })">At</button>` : ''}
@@ -2542,7 +2756,7 @@
 
       const card = document.getElementById(`card-${pos}`);
       card.className = `p-card ${state.turn === pIdx ? 'active' : ''}`;
-      document.getElementById(`av-${pos}`).innerHTML = getAvatarSVG(p.avatarId);
+      document.getElementById(`av-${pos}`).innerHTML = renderAvatarHTML(p.avatarId, p.customAvatar);
       const nameEl = document.getElementById(`name-${pos}`);
       nameEl.innerHTML = state.esli
         ? `${p.name} <span class="team-tag t${p.team}">T${p.team === 0 ? 'A' : 'B'}</span>`
