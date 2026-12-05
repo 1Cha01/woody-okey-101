@@ -2555,11 +2555,102 @@
     html[data-graphics="ultra"] #turnHudBox.my-turn.urgent-signal {
       animation: myTurnUrgentPulse 0.85s ease-in-out infinite !important;
     }
+    /* Davet Linki Zorunlu Profil Seçim Modalı */
+    .invite-profile-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 19000;
+      background: rgba(5, 8, 14, 0.84);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .invite-profile-backdrop.open { display: flex; }
+    .invite-profile-modal {
+      width: 440px;
+      max-width: 90vw;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: rgba(14, 18, 28, 0.96);
+      border: 1px solid rgba(216, 178, 99, 0.42);
+      border-top: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 18px;
+      padding: 18px 20px;
+      color: #f8fafc;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .invite-profile-modal h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f0cf7b;
+    }
+    .invite-profile-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+    .invite-room-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+    }
+    .invite-field-label {
+      display: block;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #d8b263;
+      margin: 10px 0 5px;
+    }
+    .invite-join-btn.locked-btn {
+      opacity: 0.52;
+      filter: grayscale(0.25);
+      cursor: not-allowed;
+    }
+
+    /* Masaya Taş İşleme: Seçili Taşın Eklenebileceği Geçerli Per Vurgusu */
+    .opened-set.can-add-highlight {
+      border: 2px solid #facc15 !important;
+      background: rgba(250, 204, 21, 0.24) !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.62), inset 0 0 8px rgba(254, 240, 138, 0.28) !important;
+      cursor: pointer !important;
+      transform: translateY(-2px);
+    }
+    html[data-graphics="very-low"] .opened-set.can-add-highlight {
+      border: 2px solid #facc15 !important;
+      background: #473a10 !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
   </style>
 </head>
 <body>
 
   <div id="toast-container"></div>
+
+  <!-- DAVET LİNKİ ZORUNLU PROFİL SEÇİM MODALI -->
+  <div id="inviteProfileBackdrop" class="invite-profile-backdrop">
+    <div class="invite-profile-modal" role="dialog" aria-modal="true" aria-label="Profilini Oluştur">
+      <h2>Profilini Oluştur</h2>
+      <div class="invite-profile-sub">
+        <span class="invite-room-pill" id="inviteRoomBadge">#----</span> kodlu odaya katılmadan önce adını yaz ve avatarını seç.
+      </div>
+      <label class="invite-field-label" for="inviteNameInput">Oyuncu Adın</label>
+      <input id="inviteNameInput" type="text" placeholder="Adını yaz..." maxlength="14" autocomplete="off" oninput="updateInviteJoinBtnState()" onkeydown="if(event.key==='Enter') submitInviteProfile()">
+      <div class="invite-field-label" style="margin-top:12px;">Avatarını Seç veya Fotoğraf Yükle (+)</div>
+      <div class="avatar-picker" id="inviteAvatarPicker"></div>
+      <button type="button" id="inviteJoinSubmitBtn" class="btn-gold btn-full invite-join-btn locked-btn" style="margin-top:14px; padding:11px;" onclick="submitInviteProfile()">Odaya Katıl</button>
+    </div>
+  </div>
 
   <!-- AYARLAR MODALI (SES & 5 KADEMELİ GRAFİK KALİTESİ) -->
   <div id="settingsModalBackdrop" class="settings-backdrop" onclick="if(event.target===this) toggleSettingsModal(false)">
@@ -3124,6 +3215,11 @@
           localStorage.setItem('okey101_use_custom', '1');
         } catch (err) {}
         renderAvatarPicker();
+        if (typeof renderInviteAvatarPicker === 'function') {
+          inviteHasPickedAvatar = true;
+          renderInviteAvatarPicker();
+          updateInviteJoinBtnState();
+        }
         showToast('Profil fotoğrafın yüklendi.', 'success');
       };
       img.src = reader.result;
@@ -3437,6 +3533,53 @@
     osc.stop(now + 0.05);
   }
 
+  // Cezalarda komik dalga geçme melodisi ('Sad Trombone' - dı-dı-dı-dııııı, Web Audio API + masterGain)
+  function playSadTrombone() {
+    const ctx = getAudioCtx();
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 233.08, start: 0.00, dur: 0.24, slideTo: null },   // Bb3
+      { freq: 220.00, start: 0.26, dur: 0.24, slideTo: null },   // A3
+      { freq: 207.65, start: 0.52, dur: 0.24, slideTo: null },   // Ab3
+      { freq: 196.00, start: 0.78, dur: 0.72, slideTo: 164.81 }  // G3 -> E3 komik iniş
+    ];
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(n.freq, now + n.start);
+      osc2.frequency.setValueAtTime(n.freq * 0.5, now + n.start);
+      if (n.slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(n.slideTo, now + n.start + n.dur);
+        osc2.frequency.exponentialRampToValueAtTime(n.slideTo * 0.5, now + n.start + n.dur);
+      }
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(980, now + n.start);
+      filter.Q.value = 3.2;
+
+      gain.gain.setValueAtTime(0.001, now + n.start);
+      gain.gain.linearRampToValueAtTime(0.18, now + n.start + 0.03);
+      gain.gain.setValueAtTime(0.16, now + n.start + n.dur * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+      osc.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now + n.start);
+      osc2.start(now + n.start);
+      osc.stop(now + n.start + n.dur + 0.03);
+      osc2.stop(now + n.start + n.dur + 0.03);
+    });
+  }
+
   function playTurnSound() {
     const ctx = getAudioCtx();
     if (!ctx || !masterGain) return;
@@ -3472,12 +3615,16 @@
     c.appendChild(el);
     setTimeout(() => el.remove(), 3200);
   }
-  socket.on('toast', ({ message, type }) => showToast(message, type));
+  socket.on('toast', ({ message, type }) => {
+    showToast(message, type);
+    if (/ceza/i.test(String(message || ''))) playSadTrombone();
+  });
 
   socket.on('tableEvent', ({ message, style }) => {
     const wrap = document.getElementById('tableEventWrap');
     if (!wrap) return;
     if (style === 'open' || style === 'pairs' || style === 'okey') playOpenChord();
+    if (style === 'penalty' || /ceza/i.test(String(message || ''))) playSadTrombone();
     if (tableEventTimer) clearTimeout(tableEventTimer);
     wrap.innerHTML = `<div class="table-event-banner ${style || 'open'}">${message}</div>`;
     tableEventTimer = setTimeout(() => { wrap.innerHTML = ''; }, 3200);
@@ -3534,6 +3681,109 @@
     socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar, customAvatar, password: passwordOverride || '', token: playerToken });
   }
 
+  let invitePendingCode = null;
+  let inviteHasPickedAvatar = false;
+
+  function renderInviteAvatarPicker() {
+    const picker = document.getElementById('inviteAvatarPicker');
+    if (!picker) return;
+    picker.innerHTML = '';
+    for (let i = 0; i < DEFAULT_AVATARS.length; i++) {
+      const div = document.createElement('div');
+      div.className = `av-opt ${inviteHasPickedAvatar && !useCustomAvatar && i === selectedAvatar ? 'picked' : ''}`;
+      div.innerHTML = getAvatarSVG(i);
+      div.onclick = () => {
+        selectedAvatar = i;
+        useCustomAvatar = false;
+        inviteHasPickedAvatar = true;
+        localStorage.setItem('okey101_avatar', String(i));
+        localStorage.setItem('okey101_use_custom', '0');
+        renderAvatarPicker();
+        renderInviteAvatarPicker();
+        updateInviteJoinBtnState();
+      };
+      picker.appendChild(div);
+    }
+    if (customAvatarData) {
+      const cDiv = document.createElement('div');
+      cDiv.className = `av-opt ${inviteHasPickedAvatar && useCustomAvatar ? 'picked' : ''}`;
+      cDiv.title = 'Yüklediğin Fotoğraf';
+      cDiv.innerHTML = renderAvatarHTML(0, customAvatarData);
+      cDiv.onclick = () => {
+        useCustomAvatar = true;
+        inviteHasPickedAvatar = true;
+        localStorage.setItem('okey101_use_custom', '1');
+        renderAvatarPicker();
+        renderInviteAvatarPicker();
+        updateInviteJoinBtnState();
+      };
+      picker.appendChild(cDiv);
+    }
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'av-upload-btn';
+    upBtn.title = 'Özel Profil Fotoğrafı Yükle (PNG/JPG)';
+    upBtn.innerText = '+';
+    upBtn.onclick = () => document.getElementById('avatarFileInput').click();
+    picker.appendChild(upBtn);
+  }
+
+  function isInviteProfileValid() {
+    const inp = document.getElementById('inviteNameInput');
+    const name = inp ? inp.value.trim() : '';
+    const validName = name.length >= 2 && name.toLocaleLowerCase('tr-TR') !== 'oyuncu';
+    return validName && inviteHasPickedAvatar;
+  }
+
+  function updateInviteJoinBtnState() {
+    const btn = document.getElementById('inviteJoinSubmitBtn');
+    if (!btn) return;
+    const ok = isInviteProfileValid();
+    btn.classList.toggle('locked-btn', !ok);
+    btn.setAttribute('aria-disabled', ok ? 'false' : 'true');
+  }
+
+  function openInviteProfileModal(code) {
+    invitePendingCode = code;
+    inviteHasPickedAvatar = false;
+    const badge = document.getElementById('inviteRoomBadge');
+    if (badge) badge.textContent = `#${code}`;
+    const inp = document.getElementById('inviteNameInput');
+    if (inp) inp.value = '';
+    renderInviteAvatarPicker();
+    updateInviteJoinBtnState();
+    const bd = document.getElementById('inviteProfileBackdrop');
+    if (bd) bd.classList.add('open');
+    setTimeout(() => { if (inp) inp.focus(); }, 60);
+  }
+
+  function closeInviteProfileModal() {
+    const bd = document.getElementById('inviteProfileBackdrop');
+    if (bd) bd.classList.remove('open');
+  }
+
+  function submitInviteProfile() {
+    if (!isInviteProfileValid()) {
+      showToast('Lütfen adını yaz ve bir avatar seç', 'error');
+      return;
+    }
+    const name = document.getElementById('inviteNameInput').value.trim();
+    const code = invitePendingCode;
+    document.getElementById('playerName').value = name;
+    localStorage.setItem('okey101_name', name);
+    localStorage.setItem('okey101_avatar', String(selectedAvatar));
+    localStorage.setItem('okey101_use_custom', useCustomAvatar ? '1' : '0');
+    renderAvatarPicker();
+    closeInviteProfileModal();
+    invitePendingCode = null;
+    if (code) joinRoom(code);
+  }
+
+  function getInviteCodeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get('oda') || params.get('invite') || params.get('room') || '').trim().toUpperCase();
+  }
+
   socket.on('connect', () => {
     try {
       const saved = JSON.parse(localStorage.getItem('okey101_session') || 'null');
@@ -3543,21 +3793,19 @@
       }
     } catch (e) {}
 
-    const params = new URLSearchParams(window.location.search);
-    const urlCode = (params.get('oda') || '').trim().toUpperCase();
+    const urlCode = getInviteCodeFromUrl();
     if (urlCode) {
       document.getElementById('roomCodeInput').value = urlCode;
-      joinRoom(urlCode);
+      openInviteProfileModal(urlCode);
     }
   });
 
   socket.on('reconnectFailed', () => {
     localStorage.removeItem('okey101_session');
-    const params = new URLSearchParams(window.location.search);
-    const urlCode = (params.get('oda') || '').trim().toUpperCase();
+    const urlCode = getInviteCodeFromUrl();
     if (urlCode) {
       document.getElementById('roomCodeInput').value = urlCode;
-      joinRoom(urlCode);
+      openInviteProfileModal(urlCode);
     }
   });
 
@@ -4128,9 +4376,11 @@
         grp.title = `${item.owner} — İşlek eklemek veya Okey çalmak için taşı sürükle/tıkla`;
         grp.onclick = () => {
           if (selectedTileId !== null) {
+            playTileSound();
             socket.emit('addTileToSet', { tileId: selectedTileId, setIndex: sIdx });
             selectedTileId = null;
             renderRack();
+            updateEligibleSetHighlights();
           } else if (selectedGroupIds !== null) {
             showToast('İşlek taş eklemek için önce grubun kilidini açıp tek taş seç!', 'info');
           }
@@ -4143,6 +4393,7 @@
     }
 
     renderRack();
+    updateEligibleSetHighlights();
   }
 
   function validateGroupClient(group) {
@@ -4831,6 +5082,38 @@
     playTileTick();
   }
 
+  function canTileAddToSetClient(tile, openedSet) {
+    if (!tile || !openedSet || !openedSet.tiles) return false;
+    const eff = getEff(tile);
+    // 1) Masadaki perden Okey çalma kontrolü
+    if (!eff.isWild && Array.isArray(openedSet.resolved)) {
+      const canSteal = (openedSet.type === 'run' || openedSet.type === 'pair') || (openedSet.type === 'group' && openedSet.tiles.length === 4);
+      if (canSteal && openedSet.resolved.some(r => r.isWild && r.color === eff.color && r.num === eff.num)) {
+        return true;
+      }
+    }
+    if (openedSet.type === 'pair') return false;
+    return validateGroupClient([...openedSet.tiles, tile]) > 0;
+  }
+
+  function updateEligibleSetHighlights() {
+    const setsEls = document.querySelectorAll('#openedZone .opened-set');
+    if (!setsEls.length) return;
+    const me = state && state.players ? state.players[state.myIndex] : null;
+    const canProcess = !!(
+      state && state.started && !state.roundSummary &&
+      state.turn === state.myIndex && state.phase === 'discard' &&
+      me && me.hasOpened && selectedTileId !== null
+    );
+    const selItem = canProcess ? rackItems.find(it => it.tile.id === selectedTileId) : null;
+    setsEls.forEach(el => {
+      const idx = Number(el.dataset.setIndex);
+      const opened = state && state.openedSets ? state.openedSets[idx] : null;
+      const eligible = !!(selItem && opened && canTileAddToSetClient(selItem.tile, opened));
+      el.classList.toggle('can-add-highlight', eligible);
+    });
+  }
+
   function onTileClick(tileId) {
     selectedGroupIds = null;
     if (selectedTileId === null) {
@@ -4850,6 +5133,7 @@
       selectedTileId = null;
     }
     renderRack();
+    updateEligibleSetHighlights();
   }
 
   function onLockedGroupClick(tileIds) {
