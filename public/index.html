@@ -564,6 +564,367 @@
     .lb-wait-box { margin-top: 8px; background: rgba(241, 196, 15, 0.12); border: 1px solid rgba(241, 196, 15, 0.45); border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; color: #f1c40f; }
     .lb-wait-bar { width: 100%; height: 6px; background: rgba(0,0,0,0.45); border-radius: 4px; overflow: hidden; margin-top: 6px; }
     .lb-wait-fill { height: 100%; width: 100%; background: #f1c40f; transition: width 0.2s linear; }
+    /* =====================================================================
+       3D TEMA — Sıcak kahvehane ortamı, perspektifli ceviz masa,
+       kabartmalı meşe ıstaka, kalın fildişi taşlar, cam paneller
+       ===================================================================== */
+
+    /* Ortam: sıcak lamba ışığı + perspektifli taş zemin */
+    #game {
+      position: relative;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255, 186, 102, 0.20) 0%, rgba(255, 186, 102, 0) 70%),
+        radial-gradient(ellipse at 50% 120%, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.55) 70%),
+        linear-gradient(180deg, #2b1d12 0%, #3a2918 45%, #24180e 100%);
+    }
+    #game::before {
+      content: '';
+      position: absolute;
+      left: -30%; right: -30%; top: 34%; bottom: -25%;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.38) 2px, transparent 2px) 0 0 / 110px 110px,
+        linear-gradient(0deg, rgba(0,0,0,0.38) 2px, transparent 2px) 0 0 / 110px 110px,
+        linear-gradient(135deg, rgba(255,230,190,0.05) 25%, transparent 25%, transparent 50%, rgba(255,230,190,0.05) 50%, rgba(255,230,190,0.05) 75%, transparent 75%) 0 0 / 220px 220px,
+        #5a4530;
+      transform: perspective(700px) rotateX(58deg);
+      transform-origin: 50% 0%;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #game::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Üst bar: koyu cam + altın çizgi */
+    .hud-bar {
+      position: relative;
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(20, 14, 9, 0.96) 0%, rgba(10, 7, 4, 0.92) 100%);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(255, 215, 120, 0.08);
+    }
+    .hud-pill {
+      background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .btn-leaderboard {
+      background: linear-gradient(180deg, #f7d44c 0%, #e0a91c 55%, #b9820c 100%);
+      color: #2a1a00;
+      border: 1px solid #ffe58a;
+      border-bottom: 3px solid #7d5806;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+
+    .room-stage { z-index: 1; padding-bottom: 0; }
+
+    /* Oyuncu kartları: cam panel + büyük avatar */
+    .p-card {
+      background: linear-gradient(180deg, rgba(40, 30, 22, 0.88) 0%, rgba(16, 11, 7, 0.92) 100%);
+      border: 1px solid rgba(255, 215, 140, 0.22);
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+      backdrop-filter: blur(4px);
+    }
+    .p-card .avatar-circle {
+      width: 40px; height: 40px;
+      border: 2px solid rgba(255, 215, 140, 0.55);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+    }
+    #card-left, #card-right {
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 14px 8px;
+      min-width: 128px;
+    }
+    #card-left .avatar-circle, #card-right .avatar-circle { width: 56px; height: 56px; }
+    #card-left .p-info, #card-right .p-info { align-items: center; }
+    .p-name { font-size: 12px; max-width: 96px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    .p-card.active {
+      border-color: #f1c40f;
+      background: linear-gradient(180deg, rgba(74, 58, 18, 0.95) 0%, rgba(32, 24, 6, 0.95) 100%);
+      animation: activeSeatGlow 1.6s ease-in-out infinite;
+    }
+    @keyframes activeSeatGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(241, 196, 15, 0.45), 0 8px 20px rgba(0,0,0,0.6); }
+      50% { box-shadow: 0 0 24px rgba(241, 196, 15, 0.9), 0 8px 20px rgba(0,0,0,0.6); }
+    }
+    .mini-rack { background: linear-gradient(180deg, #c99a5c, #8a5f2c); border: 1px solid #5c3c17; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .mini-tile { background: linear-gradient(180deg, #fffaf0, #e6d6b2); }
+
+    /* Perspektifli ceviz masa */
+    .okey-table {
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 14px 18px 44px;
+      max-height: 380px;
+    }
+    .okey-table::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.30) 0 2px, transparent 2px 96px),
+        repeating-linear-gradient(90deg, rgba(255, 210, 160, 0.035) 0 1px, transparent 1px 7px),
+        repeating-linear-gradient(91deg, rgba(0,0,0,0.10) 0 3px, transparent 3px 19px),
+        radial-gradient(ellipse at 50% 30%, rgba(255, 190, 120, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, #4a2c17 0%, #3a2111 55%, #2c180b 100%);
+      border: 2px solid #1b0d04;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 200, 140, 0.18),
+        inset 0 0 60px rgba(0,0,0,0.55),
+        0 30px 40px rgba(0,0,0,0.55);
+      transform: perspective(1100px) rotateX(10deg);
+      transform-origin: 50% 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .okey-table::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0;
+      bottom: -16px;
+      height: 18px;
+      border-radius: 0 0 12px 12px;
+      background: linear-gradient(180deg, #2a1709 0%, #1a0d04 60%, #0f0702 100%);
+      box-shadow: 0 14px 22px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 190, 120, 0.15);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .corner-tl { top: 30px; left: 38px; }
+    .corner-tr { top: 30px; right: 38px; }
+
+    /* Masa ortasındaki koyu keçe alan (perspektifli) */
+    .center-board-tray {
+      position: relative;
+      z-index: 1;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 30px 70px 10px;
+    }
+    .center-board-tray::before {
+      content: '';
+      position: absolute;
+      inset: 18px 44px 0;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(60, 140, 110, 0.35) 0%, transparent 70%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 4px),
+        linear-gradient(180deg, #123b30 0%, #0c2b22 100%);
+      border: 2px solid rgba(212, 175, 55, 0.35);
+      box-shadow: inset 0 4px 18px rgba(0,0,0,0.7), inset 0 0 0 4px rgba(0,0,0,0.18), 0 1px 0 rgba(255, 210, 150, 0.12);
+      transform: perspective(1100px) rotateX(10deg);
+      transform-origin: 50% 100%;
+      pointer-events: none;
+    }
+    .opened-zone { position: relative; z-index: 1; gap: 8px; }
+    .opened-set {
+      background: linear-gradient(180deg, rgba(0,0,0,0.32), rgba(0,0,0,0.18));
+      border: 1px solid rgba(255, 215, 140, 0.18);
+      border-radius: 7px;
+      padding: 3px 4px 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    /* Iskarta yuvaları: gömülü */
+    .discard-slot {
+      width: 40px; height: 54px;
+      border: 1px solid rgba(0,0,0,0.6);
+      border-radius: 7px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.75), 0 1px 0 rgba(255, 220, 170, 0.12);
+      color: rgba(255,255,255,0.4);
+    }
+    .discard-slot.can-draw { border: 2px solid #2ecc71; animation: slotPulse 1.2s ease-in-out infinite; }
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 0 8px rgba(46, 204, 113, 0.5); }
+      50% { box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 0 20px rgba(46, 204, 113, 1); }
+    }
+
+    /* Alt bölge masanın ön kenarına oturur */
+    .bottom-dock { margin-top: -30px; gap: 8px; }
+
+    /* Sira / süre çubuğu: parlak cam */
+    .turn-hud-box {
+      background: linear-gradient(180deg, #1f1710 0%, #120c07 100%);
+      border: 1px solid rgba(241, 196, 15, 0.55);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255, 230, 160, 0.12);
+    }
+    .turn-hud-box.my-turn { background: linear-gradient(90deg, #3d3010 0%, #1d3a24 100%); }
+    .timer-bar-wrap { height: 12px; border-radius: 6px; background: linear-gradient(180deg, #0a0603, #241a10); box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); }
+    .timer-bar-fill { border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 0 8px currentColor; }
+
+    /* 3D Meşe Istaka */
+    .wooden-rack {
+      position: relative;
+      padding: 10px 16px 14px;
+      gap: 14px;
+      border: none;
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(180deg, rgba(120, 70, 25, 0.10) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(178deg, rgba(90, 50, 15, 0.08) 0 2px, transparent 2px 13px),
+        linear-gradient(180deg, #c98f4e 0%, #a86d33 40%, #8a5424 100%);
+      box-shadow:
+        0 18px 30px rgba(0,0,0,0.75),
+        0 6px 0 #4d2c10,
+        inset 0 2px 0 rgba(255, 225, 175, 0.55),
+        inset 0 -3px 0 rgba(0,0,0,0.25);
+    }
+    .wooden-rack::before, .wooden-rack::after {
+      content: '';
+      position: absolute;
+      top: 6px; bottom: 8px;
+      width: 10px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #3b3b3b 0%, #9a9a9a 35%, #5c5c5c 60%, #262626 100%);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .wooden-rack::before { left: 3px; }
+    .wooden-rack::after { right: 3px; }
+
+    .rack-ledge {
+      width: min(640px, calc(100vw - 340px));
+      height: 60px;
+      border: none;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(180deg, rgba(140, 90, 40, 0.10) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(179deg, rgba(160, 105, 50, 0.10) 0 2px, transparent 2px 17px),
+        linear-gradient(180deg, #b98a52 0%, #e3bf86 22%, #f0d29f 60%, #dcb57a 100%);
+      box-shadow: inset 0 6px 10px rgba(70, 35, 5, 0.45), inset 0 -1px 0 rgba(255,255,255,0.25);
+    }
+    .rack-ledge::after {
+      content: '';
+      position: absolute;
+      left: -6px; right: -6px;
+      bottom: -9px;
+      height: 11px;
+      border-radius: 3px 3px 5px 5px;
+      background: linear-gradient(180deg, #f3d6a4 0%, #c9955a 45%, #8b5a28 100%);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.55);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .drop-guide { top: 4px; height: 52px; }
+    .rack-group { top: -2px; }
+
+    /* Kalın 3D fildişi taşlar */
+    .tile {
+      width: 34px;
+      height: 48px;
+      border-radius: 6px;
+      background:
+        radial-gradient(ellipse at 30% 15%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(180deg, #fffdf7 0%, #f8eedb 55%, #ecdcbc 100%);
+      border: none;
+      box-shadow:
+        0 5px 0 #c7b088,
+        0 6px 0 #a48d63,
+        0 9px 10px rgba(0,0,0,0.55),
+        inset 0 1px 0 #ffffff,
+        inset 0 -2px 3px rgba(150, 120, 70, 0.25),
+        inset 1px 0 0 rgba(255,255,255,0.7),
+        inset -1px 0 0 rgba(160, 130, 80, 0.35);
+      font-family: 'Arial Rounded MT Bold', 'Segoe UI', system-ui, sans-serif;
+      gap: 2px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tile.rack-abs { top: 4px; }
+    .rack-ledge .tile:not(.selected):not(.dragging-source):hover { transform: translateY(-3px); }
+    .tile.selected {
+      transform: translateY(-8px);
+      outline: none;
+      box-shadow:
+        0 5px 0 #c7b088, 0 6px 0 #a48d63,
+        0 0 0 2px #f1c40f, 0 0 16px rgba(241, 196, 15, 0.85),
+        0 14px 14px rgba(0,0,0,0.5),
+        inset 0 1px 0 #ffffff;
+    }
+    .tile-num { font-size: 18px; letter-spacing: -0.5px; text-shadow: 0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.12); }
+    .tile.red { color: #dc1f2e; }
+    .tile.black { color: #1f1f1f; }
+    .tile.blue { color: #1490d4; }
+    .tile.yellow { color: #e2950f; }
+    .tile-pip {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: currentColor;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 1px 1px rgba(0,0,0,0.3);
+      opacity: 1;
+      font-size: 0;
+    }
+    .tile-pip::before { content: '★'; font-size: 8px; color: #fff; line-height: 1; }
+    .tile.mini { width: 24px; height: 33px; border-radius: 4px; box-shadow: 0 3px 0 #c7b088, 0 5px 6px rgba(0,0,0,0.5), inset 0 1px 0 #fff; }
+    .tile.mini .tile-num { font-size: 12px; }
+    .tile.discard-size { width: 34px; height: 48px; }
+    .tile.discard-size .tile-pip { width: 11px; height: 11px; }
+
+    /* Banka: yeşil 3D kutu */
+    .bank-box {
+      background: linear-gradient(180deg, #46e08c 0%, #22a95e 50%, #168247 100%);
+      border: 1px solid #0d5a30;
+      border-radius: 12px;
+      padding: 6px 12px 10px;
+      box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5);
+    }
+    .bank-box.can-draw { animation: bankPulse 1.2s ease-in-out infinite; }
+    @keyframes bankPulse {
+      0%, 100% { box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), 0 0 8px rgba(80, 255, 160, 0.4), inset 0 1px 0 rgba(255,255,255,0.5); }
+      50% { box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), 0 0 26px rgba(80, 255, 160, 0.95), inset 0 1px 0 rgba(255,255,255,0.5); }
+    }
+    .bank-title { color: #fff; font-style: italic; font-size: 12px; letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    .deck-pile {
+      width: 40px; height: 52px;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #fffdf7 0%, #efe2c6 100%);
+      box-shadow: 0 3px 0 #d3bf98, 0 6px 0 #bba57a, 0 9px 0 #a08a5f, 0 13px 10px rgba(0,0,0,0.45), inset 0 1px 0 #fff;
+    }
+    .deck-pile.can-draw { box-shadow: 0 3px 0 #d3bf98, 0 6px 0 #bba57a, 0 9px 0 #a08a5f, 0 0 16px #fff, inset 0 1px 0 #fff; }
+    .slot-col-label { text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+    /* Araç çubuğu: 3D butonlar */
+    .toolbar-under {
+      background: linear-gradient(180deg, rgba(22, 16, 11, 0.92), rgba(10, 7, 4, 0.92));
+      border: 1px solid rgba(255, 215, 140, 0.18);
+      border-radius: 14px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .toolbar-under button {
+      border: none;
+      border-bottom: 4px solid rgba(0,0,0,0.38);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+      text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .toolbar-under button:hover { transform: translateY(-2px); }
+    .toolbar-under button:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .toolbar-under .btn-gold { background: linear-gradient(180deg, #ffd95a, #e0a51a); color: #2a1a00; text-shadow: none; }
+
+    /* Lobi kartları */
+    .card-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(42, 30, 20, 0.96), rgba(18, 12, 8, 0.97));
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      box-shadow: 0 24px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255, 220, 160, 0.15);
+    }
   </style>
 </head>
 <body>
@@ -812,7 +1173,7 @@
 <script>
   const socket = io();
   const COLORS = ['red', 'black', 'blue', 'yellow'];
-  const TILE_W = 32;
+  const TILE_W = 34;
   const GROUP_TILE_GAP = 1;
   const GROUP_PAD_X = 5; // 3px padding + 2px border each side
   const ITEM_MIN_GAP = 3;
@@ -1264,7 +1625,8 @@
     const pipMap = { red: '♥', black: '♠', blue: '♦', yellow: '♣', joker: '✦' };
     const pipSpan = document.createElement('span');
     pipSpan.className = 'tile-pip';
-    pipSpan.innerText = pipMap[tile.color] || '•';
+    pipSpan.innerText = '';
+    pipSpan.dataset.pip = pipMap[tile.color] || '';
     div.appendChild(pipSpan);
     return div;
   }
