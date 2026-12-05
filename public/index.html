@@ -2126,64 +2126,352 @@
     }
 
     /* =====================================================================
-       DÜŞÜK/ORTA SEVİYE MOBİL GPU OPTİMİZASYONU (PowerVR / Mali - <=900px / <=550px)
+       AYARLAR MODALI (SES & 5 KADEMELİ GRAFİK KALİTESİ)
        ===================================================================== */
-    @media (max-width: 900px), (max-height: 550px) {
-      *, *::before, *::after {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        will-change: auto !important;
-      }
-      .drag-ghost {
-        will-change: transform !important;
-      }
-      .lounge-bg svg {
-        filter: none !important;
-      }
-      .card-box,
-      #waiting.card-box,
-      .player-card,
-      .hud-pill,
-      .sound-control-wrap,
-      .chat-panel,
-      .leaderboard-panel,
-      .waiting-seat,
-      .rack-summary-box,
-      .mode-card {
-        background: rgba(14, 18, 28, 0.94) !important;
-        box-shadow: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-      }
-      .turn-banner {
-        background: rgba(18, 24, 36, 0.95) !important;
-        box-shadow: none !important;
-        border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
-      }
-      .player-card.active-turn {
-        box-shadow: none !important;
-        border: 1.5px solid #facc15 !important;
-      }
-      .player-card.active-turn .p-avatar-wrap::before {
-        filter: none !important;
-      }
-      .toolbar-center button,
-      .side-action-btn,
-      #btnOpenHand:not(:disabled) {
-        box-shadow: none !important;
-      }
-      .tile {
-        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45) !important;
-      }
-      .drop-guide {
-        box-shadow: none !important;
-        border: 2px solid #facc15 !important;
-      }
+    .btn-settings {
+      padding: 6px 11px;
+      font-size: 12px;
+      border: 1px solid rgba(216, 178, 99, 0.42);
+      color: #f0cf7b;
+      background: #1c150f;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-settings:hover { border-color: rgba(250, 204, 21, 0.78); color: #fde68a; }
+
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 18000;
+      background: rgba(5, 8, 14, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .settings-backdrop.open { display: flex; }
+    .settings-modal {
+      width: 420px;
+      max-width: 90vw;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: rgba(14, 18, 28, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 16px 18px;
+      color: #f8fafc;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .settings-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #f0cf7b;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .settings-section {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .settings-section:last-child { margin-bottom: 0; }
+    .settings-sec-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #d8b263;
+      margin-bottom: 10px;
+    }
+    .settings-audio-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .settings-audio-row .sound-slider {
+      flex: 1;
+      width: auto;
+      height: 6px;
+    }
+    .settings-vol-pct {
+      min-width: 38px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .graphics-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .gfx-opt {
+      padding: 7px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+    .gfx-opt.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border-color: rgba(253, 230, 138, 0.75);
+      color: #140f08;
+    }
+    .gfx-desc {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    /* =====================================================================
+       5 KADEMELİ GRAFİK KALİTESİ PERFORMANS KURALLARI (data-graphics)
+       ===================================================================== */
+
+    /* 1) ÇOK DÜŞÜK (very-low): Maksimum FPS / Giriş Seviyesi Telefonlar */
+    html[data-graphics="very-low"] *,
+    html[data-graphics="very-low"] *::before,
+    html[data-graphics="very-low"] *::after {
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      animation: none !important;
+      transition: none !important;
+      will-change: auto !important;
+    }
+    html[data-graphics="very-low"] .drag-ghost {
+      will-change: transform !important;
+      transition: none !important;
+    }
+    html[data-graphics="very-low"] body,
+    html[data-graphics="very-low"] #game {
+      background: #11151e !important;
+      background-image: none !important;
+    }
+    html[data-graphics="very-low"] .lounge-bg,
+    html[data-graphics="very-low"] .lounge-bg svg {
+      display: none !important;
+    }
+    html[data-graphics="very-low"] .okey-table {
+      background: #221710 !important;
+      background-image: none !important;
+      border: 2px solid #4a3525 !important;
+    }
+    html[data-graphics="very-low"] .wooden-rack {
+      background: #2b1d14 !important;
+      background-image: none !important;
+      border: 2px solid #593e29 !important;
+    }
+    html[data-graphics="very-low"] .rack-ledge {
+      background: #1d140e !important;
+      background-image: none !important;
+    }
+    html[data-graphics="very-low"] .card-box,
+    html[data-graphics="very-low"] #waiting.card-box,
+    html[data-graphics="very-low"] .player-card,
+    html[data-graphics="very-low"] .hud-pill,
+    html[data-graphics="very-low"] .chat-panel,
+    html[data-graphics="very-low"] .leaderboard-panel,
+    html[data-graphics="very-low"] .waiting-seat,
+    html[data-graphics="very-low"] .turn-banner,
+    html[data-graphics="very-low"] .rack-summary-box,
+    html[data-graphics="very-low"] .mode-card,
+    html[data-graphics="very-low"] .settings-modal {
+      background: #141924 !important;
+      background-image: none !important;
+      border: 1px solid #334155 !important;
+    }
+    html[data-graphics="very-low"] .player-card.active-turn {
+      border: 2px solid #facc15 !important;
+    }
+    html[data-graphics="very-low"] .player-card.active-turn .p-avatar-wrap::before,
+    html[data-graphics="very-low"] .player-card.active-turn .p-avatar-wrap::after {
+      display: none !important;
+    }
+    html[data-graphics="very-low"] .tile {
+      background: #f5f1e6 !important;
+      background-image: none !important;
+      border: 1px solid #9e937d !important;
+      border-bottom: 1px solid #9e937d !important;
+      border-radius: 5px !important;
+    }
+    html[data-graphics="very-low"] .drop-guide {
+      background: rgba(250, 204, 21, 0.18) !important;
+      border: 2px solid #facc15 !important;
+    }
+
+    /* 2) DÜŞÜK (low): Parlama animasyonları, bulanıklık ve çok katmanlı gölgeler kapalı */
+    html[data-graphics="low"] *,
+    html[data-graphics="low"] *::before,
+    html[data-graphics="low"] *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      filter: none !important;
+      will-change: auto !important;
+    }
+    html[data-graphics="low"] .drag-ghost {
+      will-change: transform !important;
+      transition: none !important;
+    }
+    html[data-graphics="low"] body {
+      animation: none !important;
+    }
+    html[data-graphics="low"] .card-box,
+    html[data-graphics="low"] #waiting.card-box,
+    html[data-graphics="low"] .player-card,
+    html[data-graphics="low"] .hud-pill,
+    html[data-graphics="low"] .chat-panel,
+    html[data-graphics="low"] .leaderboard-panel,
+    html[data-graphics="low"] .waiting-seat,
+    html[data-graphics="low"] .rack-summary-box,
+    html[data-graphics="low"] .mode-card,
+    html[data-graphics="low"] .settings-modal {
+      background: rgba(14, 18, 28, 0.94) !important;
+      box-shadow: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    html[data-graphics="low"] .turn-banner {
+      background: rgba(18, 24, 36, 0.96) !important;
+      box-shadow: none !important;
+      border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
+    }
+    html[data-graphics="low"] .player-card.active-turn {
+      box-shadow: none !important;
+      border: 1.5px solid #facc15 !important;
+    }
+    html[data-graphics="low"] .player-card.active-turn .p-avatar-wrap::before,
+    html[data-graphics="low"] body.is-dragging-tile #discard-me {
+      animation: none !important;
+    }
+    html[data-graphics="low"] .toolbar-center button,
+    html[data-graphics="low"] .side-action-btn,
+    html[data-graphics="low"] #btnOpenHand:not(:disabled) {
+      box-shadow: none !important;
+    }
+    html[data-graphics="low"] .tile {
+      box-shadow: none !important;
+      border: 1px solid #b5a68a !important;
+      border-bottom: 2px solid #8f8065 !important;
+    }
+    html[data-graphics="low"] .drop-guide {
+      box-shadow: none !important;
+      border: 2px solid #facc15 !important;
+    }
+
+    /* 3) ORTA (medium): Standart gölgeler ve hızlı geçişler açık, sıra parlaması ve ağır bulanıklık kapalı */
+    html[data-graphics="medium"] *,
+    html[data-graphics="medium"] *::before,
+    html[data-graphics="medium"] *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html[data-graphics="medium"] body {
+      animation: none !important;
+    }
+    html[data-graphics="medium"] .lounge-bg svg {
+      filter: none !important;
+    }
+    html[data-graphics="medium"] .player-card.active-turn .p-avatar-wrap::before {
+      animation: none !important;
+      filter: none !important;
+    }
+    html[data-graphics="medium"] .tile {
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.48) !important;
+    }
+    html[data-graphics="medium"] .drag-ghost {
+      will-change: transform !important;
+      transition: none !important;
+    }
+
+    /* 4) YÜKSEK (high): Mevcut 3D taş gölgeleri, ahşap dokular ve yumuşak animasyonlar aktif */
+    html[data-graphics="high"] .drag-ghost {
+      will-change: transform !important;
+      transition: none !important;
+    }
+
+    /* 5) ÇOK YÜKSEK (ultra): Tüm derin çok katmanlı gölgeler, parlama ve tam detay görsel efektler */
+    html[data-graphics="ultra"] .okey-table {
+      box-shadow:
+        0 34px 72px rgba(0, 0, 0, 0.85),
+        0 0 42px rgba(245, 158, 11, 0.16),
+        inset 0 2px 18px rgba(255, 224, 160, 0.14) !important;
+    }
+    html[data-graphics="ultra"] .player-card.active-turn {
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.36), 0 14px 32px rgba(0, 0, 0, 0.65) !important;
+    }
+    html[data-graphics="ultra"] .tile {
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.58),
+        0 2px 3px rgba(0, 0, 0, 0.4),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -2px 4px rgba(138, 118, 86, 0.3) !important;
+    }
+    html[data-graphics="ultra"] .drag-ghost {
+      will-change: transform !important;
+      transition: none !important;
     }
   </style>
 </head>
 <body>
 
   <div id="toast-container"></div>
+
+  <!-- AYARLAR MODALI (SES & 5 KADEMELİ GRAFİK KALİTESİ) -->
+  <div id="settingsModalBackdrop" class="settings-backdrop" onclick="if(event.target===this) toggleSettingsModal(false)">
+    <div class="settings-modal" role="dialog" aria-modal="true" aria-label="Oyun Ayarları">
+      <div class="settings-head">
+        <h3>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Ayarlar
+        </h3>
+        <button class="lb-close-btn" onclick="toggleSettingsModal(false)" title="Kapat">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-sec-title">Ses Ayarları</div>
+        <div class="settings-audio-row">
+          <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+          <input type="range" id="soundVolumeSlider" class="sound-slider" min="0" max="100" value="80" oninput="onVolumeChange(this.value)" aria-label="Ses Seviyesi">
+          <span class="settings-vol-pct" id="soundVolumePct">80%</span>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-sec-title">Grafik Kalitesi</div>
+        <div class="graphics-grid" id="graphicsQualityGrid">
+          <button type="button" class="gfx-opt" data-gfx="very-low" onclick="setGraphicsQuality('very-low')">Çok Düşük</button>
+          <button type="button" class="gfx-opt" data-gfx="low" onclick="setGraphicsQuality('low')">Düşük</button>
+          <button type="button" class="gfx-opt" data-gfx="medium" onclick="setGraphicsQuality('medium')">Orta</button>
+          <button type="button" class="gfx-opt" data-gfx="high" onclick="setGraphicsQuality('high')">Yüksek</button>
+          <button type="button" class="gfx-opt" data-gfx="ultra" onclick="setGraphicsQuality('ultra')">Çok Yüksek</button>
+        </div>
+        <div class="gfx-desc" id="graphicsQualityDesc"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MOBİL DİKEY EKRAN UYARISI -->
   <div id="portraitWarning">
@@ -2358,10 +2646,10 @@
           <svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           <span>Tam Ekran</span>
         </button>
-        <div class="sound-control-wrap" title="Ses Seviyesi">
-          <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
-          <input type="range" id="soundVolumeSlider" class="sound-slider" min="0" max="100" value="80" oninput="onVolumeChange(this.value)" aria-label="Ses Seviyesi">
-        </div>
+        <button class="btn-settings" id="settingsToggleBtn" onclick="toggleSettingsModal()" title="Ses ve Grafik Ayarları">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Ayarlar</span>
+        </button>
         <button class="btn-dark btn-ic" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</button>
       </div>
     </div>
@@ -2864,15 +3152,56 @@
     }
   }
 
+  const GFX_DESCS = {
+    'very-low': 'Maksimum FPS: Tüm gölgeler, bulanıklık, dokular ve animasyonlar kapalı; düz 2D taşlar.',
+    'low': 'Düşük GPU Yükü: Parlama efektleri ve bulanıklık kapalı; taşlarda ince tek katmanlı kenarlık.',
+    'medium': 'Dengeli: Standart gölgeler açık; sıra parlama halkası ve arka plan bulanıklığı kapalı.',
+    'high': 'Yüksek Kalite: 3D taş gölgeleri, ahşap dokular ve yumuşak animasyonlar aktif.',
+    'ultra': 'Çok Yüksek: Çok katmanlı derin gölgeler, tam parlama efektleri ve tüm detaylar açık.'
+  };
+
+  function toggleSettingsModal(force) {
+    const bd = document.getElementById('settingsModalBackdrop');
+    if (!bd) return;
+    const open = typeof force === 'boolean' ? force : !bd.classList.contains('open');
+    bd.classList.toggle('open', open);
+    if (open) updateSoundBtn();
+  }
+
+  function setGraphicsQuality(level, save = true) {
+    const valid = ['very-low', 'low', 'medium', 'high', 'ultra'];
+    const q = valid.includes(level) ? level : 'high';
+    document.documentElement.setAttribute('data-graphics', q);
+    document.body.setAttribute('data-graphics', q);
+    if (save) localStorage.setItem('woody_graphics_quality', q);
+    document.querySelectorAll('#graphicsQualityGrid .gfx-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.gfx === q);
+    });
+    const descEl = document.getElementById('graphicsQualityDesc');
+    if (descEl) descEl.textContent = GFX_DESCS[q] || '';
+  }
+
+  (function initGraphicsQuality() {
+    const saved = localStorage.getItem('woody_graphics_quality');
+    if (saved) {
+      setGraphicsQuality(saved, false);
+    } else {
+      const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.innerWidth < 900;
+      setGraphicsQuality(isMobile ? 'low' : 'high', false);
+    }
+  })();
+
   function updateSoundBtn() {
     const btn = document.getElementById('soundToggleBtn');
     const slider = document.getElementById('soundVolumeSlider');
+    const pctEl = document.getElementById('soundVolumePct');
     const isMuted = soundMuted || soundVolume <= 0;
+    const pct = isMuted ? 0 : soundVolume;
     if (slider) {
-      slider.value = String(isMuted ? 0 : soundVolume);
-      const pct = isMuted ? 0 : soundVolume;
+      slider.value = String(pct);
       slider.style.background = `linear-gradient(90deg, #f59e0b 0%, #fde68a ${pct}%, rgba(240,207,123,0.22) ${pct}%)`;
     }
+    if (pctEl) pctEl.textContent = pct + '%';
     if (!btn) return;
     btn.classList.toggle('muted', isMuted);
     btn.innerHTML = isMuted
