@@ -631,6 +631,67 @@ function handleBotTurn(roomCode) {
         }
       }
 
+      // Elini açmış botun taş atmadan önce masadaki perlere uygun işlek taşlarını işlemesi
+      if (current.hasOpened && room.openedSets.length > 0 && current.hand.length > 1) {
+        let botAddedCount = 0;
+        let progress = true;
+        while (progress && current.hand.length > 1) {
+          progress = false;
+          for (let hIdx = 0; hIdx < current.hand.length; hIdx++) {
+            if (current.hand.length <= 1) break;
+            const cand = current.hand[hIdx];
+            const eff = getEffective(cand, room.okey);
+            let placedOnSet = false;
+
+            // 1) Masadaki perden Okey çalma kontrolü
+            if (!eff.isWild) {
+              for (const target of room.openedSets) {
+                if (!target.resolved) continue;
+                const canSteal = (target.type === 'run' || target.type === 'pair') || (target.type === 'group' && target.tiles.length === 4);
+                if (!canSteal) continue;
+                const wildPos = target.resolved.findIndex(r => r.isWild && r.color === eff.color && r.num === eff.num);
+                if (wildPos !== -1) {
+                  const stolenOkey = target.tiles[wildPos];
+                  target.tiles[wildPos] = cand;
+                  target.resolved[wildPos].isWild = false;
+                  current.hand.splice(hIdx, 1, stolenOkey);
+                  sendTableEvent(roomCode, `🌟 ${current.name} yerdeki Okey'i aldı!`, 'okey');
+                  placedOnSet = true;
+                  botAddedCount++;
+                  progress = true;
+                  break;
+                }
+              }
+            }
+            if (placedOnSet) break;
+
+            // 2) Uygun seri veya renk perine taş ekleme (Okey'i gereksiz harcama)
+            if (!eff.isWild) {
+              for (const target of room.openedSets) {
+                if (target.type === 'pair') continue;
+                const res = validateSet([...target.tiles, cand], room.okey, false);
+                if (res.valid) {
+                  target.tiles = res.orderedTiles;
+                  target.resolved = res.resolved;
+                  current.hand.splice(hIdx, 1);
+                  botAddedCount++;
+                  placedOnSet = true;
+                  progress = true;
+                  break;
+                }
+              }
+            }
+            if (placedOnSet) break;
+          }
+        }
+        if (botAddedCount > 0) {
+          const msg = `${current.name} masaya ${botAddedCount} işlek taş ekledi.`;
+          sendToast(roomCode, `➕ ${msg}`, 'info');
+          io.to(roomCode).emit('chatMessage', { sender: 'Sistem', text: msg, isSystem: true, time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) });
+          broadcastRoom(roomCode);
+        }
+      }
+
       let discardIdx = current.hand.findIndex(t => !isOkey(t, room.okey) && !isTileIslek(t, room.openedSets, room.okey));
       if (discardIdx === -1) discardIdx = current.hand.findIndex(t => !isOkey(t, room.okey));
       if (discardIdx === -1) discardIdx = 0;
