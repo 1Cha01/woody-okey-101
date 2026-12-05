@@ -265,6 +265,13 @@ function removeOrBotPlayer(socket, intentional = false) {
   broadcastLobbyList();
 }
 
+function sanitizeCustomAvatar(raw) {
+  if (typeof raw !== 'string') return null;
+  if (!raw.startsWith('data:image/')) return null;
+  if (raw.length > 60000) return null;
+  return raw;
+}
+
 function broadcastRoom(roomCode) {
   const room = rooms[roomCode];
   if (!room) return;
@@ -306,6 +313,7 @@ function broadcastRoom(roomCode) {
       players: room.players.map((p, idx) => ({
         name: p.name,
         avatarId: p.avatarId,
+        customAvatar: p.customAvatar || null,
         isBot: p.isBot,
         isHost: p.id === room.hostId,
         tileCount: p.hand.length,
@@ -613,11 +621,14 @@ io.on('connection', (socket) => {
     const data = typeof payload === 'string' ? { playerName: payload } : (payload || {});
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || 'Oyuncu 1';
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : 0;
-    const turnDuration = [30, 45, 60].includes(Number(data.turnDuration)) ? Number(data.turnDuration) : 30;
-    const maxRounds = [3, 5, 7].includes(Number(data.maxRounds)) ? Number(data.maxRounds) : 5;
+    const customAvatar = sanitizeCustomAvatar(data.customAvatar);
+    const parsedDur = parseInt(data.turnDuration, 10);
+    const turnDuration = Number.isFinite(parsedDur) ? Math.max(10, Math.min(180, parsedDur)) : 30;
+    const parsedRounds = parseInt(data.maxRounds, 10);
+    const maxRounds = Number.isFinite(parsedRounds) ? Math.max(1, Math.min(20, parsedRounds)) : 5;
     const isPrivate = !!data.isPrivate;
     const esli = !!data.esli;
-    const password = isPrivate ? '' : (data.password || '').toString().trim().slice(0, 16);
+    const password = isPrivate ? (data.password || '').toString().trim().slice(0, 16) : '';
     const token = (data.token || '').toString().trim().slice(0, 40) || ('tok_' + Math.random().toString(36).substring(2, 12));
 
     const code = generateRoomCode();
@@ -645,6 +656,8 @@ io.on('connection', (socket) => {
         originalName: cleanName,
         avatarId,
         originalAvatarId: avatarId,
+        customAvatar,
+        originalCustomAvatar: customAvatar,
         isBot: false,
         disconnected: false,
         hand: [],
@@ -689,6 +702,7 @@ io.on('connection', (socket) => {
 
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || `Oyuncu ${room.players.length + 1}`;
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : (room.players.length % 6);
+    const customAvatar = sanitizeCustomAvatar(data.customAvatar);
     const token = (data.token || '').toString().trim().slice(0, 40) || ('tok_' + Math.random().toString(36).substring(2, 12));
 
     room.players.push({
@@ -698,6 +712,8 @@ io.on('connection', (socket) => {
       originalName: cleanName,
       avatarId,
       originalAvatarId: avatarId,
+      customAvatar,
+      originalCustomAvatar: customAvatar,
       isBot: false,
       disconnected: false,
       hand: [],
@@ -728,6 +744,7 @@ io.on('connection', (socket) => {
     p.disconnected = false;
     if (p.originalName) p.name = p.originalName;
     if (p.originalAvatarId !== undefined) p.avatarId = p.originalAvatarId;
+    if (p.originalCustomAvatar !== undefined) p.customAvatar = p.originalCustomAvatar;
 
     socket.join(roomCode);
     socket.roomCode = roomCode;
