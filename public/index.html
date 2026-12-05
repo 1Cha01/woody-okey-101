@@ -2518,6 +2518,43 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* Yalnızca Sıra Sendeyken Kritik Süre Kırmızı Uyarısı (Tüm Grafik Modları + Medium/High/Ultra Pulse) */
+    @keyframes myTurnUrgentPulse {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.55), inset 0 0 10px rgba(239, 68, 68, 0.22);
+        border-color: #ef4444;
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(239, 68, 68, 0.92), inset 0 0 16px rgba(239, 68, 68, 0.42);
+        border-color: #fca5a5;
+      }
+    }
+    #turnHudBox.my-turn.urgent-signal {
+      border: 2px solid #ef4444 !important;
+      background: rgba(78, 15, 21, 0.94) !important;
+    }
+    #turnHudBox.my-turn.urgent-signal #turnTimerPill {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #fca5a5 !important;
+    }
+    #turnHudBox.my-turn.urgent-signal #timerBarFill {
+      background: #ef4444 !important;
+    }
+    html[data-graphics="very-low"] #turnHudBox.my-turn.urgent-signal {
+      border: 2px solid #ef4444 !important;
+      background: #4a1016 !important;
+    }
+    html[data-graphics="very-low"] #turnHudBox.my-turn.urgent-signal #turnTimerPill {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    html[data-graphics="medium"] #turnHudBox.my-turn.urgent-signal,
+    html[data-graphics="high"] #turnHudBox.my-turn.urgent-signal,
+    html[data-graphics="ultra"] #turnHudBox.my-turn.urgent-signal {
+      animation: myTurnUrgentPulse 0.85s ease-in-out infinite !important;
+    }
   </style>
 </head>
 <body>
@@ -3382,8 +3419,9 @@
     });
   }
 
-  // Son 5 saniye hafif tik-tak uyarısı
+  // Son 5 saniye geri sayım sesi ('dıt dıt dıt') - YALNIZCA SIRA SENDEYKEN
   function playCountdownTick(high) {
+    if (!state || !state.started || state.roundSummary || state.turn !== state.myIndex) return;
     const ctx = getAudioCtx();
     if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
@@ -3671,23 +3709,31 @@
       if (fillEl) fillEl.style.width = pct + '%';
     }
 
-    if (state.roundSummary || !localDeadline) return;
+    if (state.roundSummary || !localDeadline) {
+      lastTickSec = -1;
+      const hudBoxIdle = document.getElementById('turnHudBox');
+      if (hudBoxIdle) hudBoxIdle.classList.remove('warn-signal', 'urgent-signal');
+      return;
+    }
     const remMs = Math.max(0, localDeadline - Date.now());
     const sec = Math.ceil(remMs / 1000);
     const pct = Math.min(100, Math.max(0, (remMs / (state.turnDuration * 1000)) * 100));
-    const isMyTurn = state.turn === state.myIndex;
-    if (isMyTurn && sec <= 5 && sec >= 1 && sec !== lastTickSec) {
+    const isMyTurn = state.turn === state.myIndex && !state.roundSummary;
+    const isMyUrgent = isMyTurn && sec <= 7 && sec >= 0;
+    const isMyWarn = isMyTurn && sec <= 12 && sec > 7;
+
+    if (isMyTurn === true && sec <= 5 && sec >= 1 && sec !== lastTickSec) {
       lastTickSec = sec;
       playCountdownTick(sec % 2 === 1);
-    } else if (!isMyTurn || sec > 5) {
+    } else if (!isMyTurn || sec > 5 || sec <= 0) {
       lastTickSec = -1;
     }
 
     const hudBox = document.getElementById('turnHudBox');
     if (hudBox) {
       hudBox.classList.toggle('my-turn', isMyTurn);
-      hudBox.classList.toggle('warn-signal', sec <= 15 && sec > 10);
-      hudBox.classList.toggle('urgent-signal', sec <= 10);
+      hudBox.classList.toggle('warn-signal', isMyWarn);
+      hudBox.classList.toggle('urgent-signal', isMyUrgent);
     }
 
     const timerBadge = document.getElementById('turnTimerPill');
@@ -3696,19 +3742,25 @@
     const fill = document.getElementById('timerBarFill');
     if (fill) {
       fill.style.width = pct + '%';
-      fill.style.background = sec <= 10 ? '#ff4b32' : (sec <= 15 ? '#f1c40f' : '#2ecc71');
+      if (isMyUrgent) {
+        fill.style.background = '#ef4444';
+      } else if (isMyWarn) {
+        fill.style.background = '#f1c40f';
+      } else {
+        fill.style.background = '#2ecc71';
+      }
     }
 
     ['me', 'right', 'top', 'left'].forEach(pos => {
       const pill = document.getElementById(`timer-${pos}`);
       if (pill) {
         pill.innerText = sec + 's';
-        pill.className = `timer-pill ${sec <= 10 ? 'low' : ''}`;
+        pill.className = `timer-pill ${pos === 'me' && isMyUrgent ? 'low' : ''}`;
       }
       const ring = document.getElementById(`ring-${pos}`);
       if (ring) ring.style.setProperty('--turn-pct', pct.toFixed(1));
       const card = document.getElementById(`card-${pos}`);
-      if (card) card.classList.toggle('low-time', sec <= 10);
+      if (card) card.classList.toggle('low-time', pos === 'me' && isMyUrgent);
     });
   }, 200);
 
@@ -4042,7 +4094,18 @@
     const banner = document.getElementById('turn-banner');
     if (hudBox) {
       hudBox.classList.toggle('my-turn', isMyTurn);
-      if (state.roundSummary) hudBox.classList.remove('warn-signal', 'urgent-signal');
+      if (!isMyTurn || state.roundSummary) {
+        hudBox.classList.remove('warn-signal', 'urgent-signal');
+        lastTickSec = -1;
+        const fillReset = document.getElementById('timerBarFill');
+        if (fillReset) fillReset.style.background = '#2ecc71';
+        ['me', 'right', 'top', 'left'].forEach(pos => {
+          const card = document.getElementById(`card-${pos}`);
+          if (card) card.classList.remove('low-time');
+          const pill = document.getElementById(`timer-${pos}`);
+          if (pill) pill.classList.remove('low');
+        });
+      }
     }
     if (isMyTurn) {
       banner.innerText = state.phase === 'draw'
