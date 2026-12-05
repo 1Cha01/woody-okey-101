@@ -1189,6 +1189,122 @@
     .chat-form { display: flex; gap: 5px; padding: 6px 8px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.25); }
     .chat-form input { margin: 0; padding: 6px 8px; font-size: 11.5px; flex: 1; }
     .chat-form button { padding: 6px 10px; font-size: 11px; }
+
+    /* =====================================================================
+       SVG İKONLAR, AYRIK ALT BUTONLAR, AVATAR SÜRE HALKASI VE MOBİL UYUM
+       ===================================================================== */
+    .ic { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; flex-shrink: 0; }
+    .btn-ic { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+    /* Ayrık alt aksiyon butonları (Sol: Düzenleme/Geri Al | Sağ: El Aç & Taş At) */
+    .toolbar-split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(740px, calc(100vw - 300px));
+      padding: 4px 0;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.94), rgba(12, 9, 6, 0.96));
+      border: 1px solid rgba(216, 178, 99, 0.28);
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255, 225, 165, 0.08);
+    }
+    .toolbar-group button {
+      background: linear-gradient(180deg, #2b2219 0%, #1a140e 100%);
+      color: #f3e6cc;
+      border: 1px solid rgba(216, 178, 99, 0.34);
+      border-bottom: 3px solid #0b0805;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 9px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255, 228, 175, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-group button:hover {
+      border-color: #f0cf7b;
+      color: #fff;
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #3a2d1f 0%, #241b12 100%);
+    }
+    .toolbar-group button:active { transform: translateY(1px); }
+    .toolbar-group #openRunBtn {
+      background: linear-gradient(180deg, #e5bf68 0%, #be9138 100%);
+      color: #1c1306;
+      border-color: #f8dfa0;
+      border-bottom-color: #7c5b19;
+      font-weight: 900;
+    }
+    .toolbar-group .btn-discard {
+      border-color: rgba(210, 90, 80, 0.52);
+      color: #f5b7b1;
+    }
+    .toolbar-group .btn-discard:hover {
+      background: linear-gradient(180deg, #4b201c 0%, #2c110f 100%);
+      border-color: #e74c3c;
+      color: #fff;
+    }
+
+    /* Avatar Süre Halkası & Modern Profil Rozetleri */
+    .avatar-ring-wrap {
+      padding: 3px;
+      border-radius: 50%;
+      background: rgba(216, 178, 99, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.2s;
+      flex-shrink: 0;
+    }
+    .p-card.active .avatar-ring-wrap {
+      background: conic-gradient(#f0cf7b calc(var(--turn-pct, 100) * 1%), rgba(255,255,255,0.1) 0);
+      box-shadow: 0 0 16px rgba(240, 207, 123, 0.65);
+    }
+    .p-card.active.low-time .avatar-ring-wrap {
+      background: conic-gradient(#e74c3c calc(var(--turn-pct, 100) * 1%), rgba(255,255,255,0.1) 0);
+      box-shadow: 0 0 18px rgba(231, 76, 60, 0.85);
+    }
+    .p-card .avatar-circle { border: 2px solid #15100b !important; box-shadow: none !important; }
+    .p-sub-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .p-tiles-pill { font-size: 9.5px; color: #d6c8b0; background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 5px; font-weight: 700; }
+    .team-tag { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; letter-spacing: 0.4px; }
+    .team-tag.t0 { background: rgba(240, 207, 123, 0.22); color: #f0cf7b; border: 1px solid rgba(240, 207, 123, 0.45); }
+    .team-tag.t1 { background: rgba(93, 173, 226, 0.2); color: #85c1e9; border: 1px solid rgba(93, 173, 226, 0.45); }
+
+    /* Yatay Ekran & Mobil Uyum */
+    @media (max-width: 1020px) {
+      .rack-ledge { width: min(600px, calc(100vw - 260px)); height: 60px; }
+      .turn-hud-box, .toolbar-split { width: min(600px, calc(100vw - 260px)); }
+      .tile { width: 34px; height: 48px; }
+      .tile-num { font-size: 18px; }
+      .rack-stats-box { min-width: 68px; padding: 6px 7px; }
+      .toolbar-group button { padding: 7px 10px; font-size: 11.5px; }
+      #card-left, #card-right { min-width: 108px; padding: 8px 10px; }
+      #card-left .avatar-circle, #card-right .avatar-circle { width: 44px; height: 44px; }
+    }
+    @media (max-width: 760px) {
+      .hud-bar { height: 38px; padding: 0 6px; font-size: 10.5px; }
+      .room-stage { gap: 4px 6px; padding: 4px 6px 2px; grid-template-columns: auto minmax(260px, 1fr) auto; }
+      .okey-table { max-height: 220px; padding: 8px 10px 26px; }
+      .player-rack-row { gap: 6px; width: 100%; justify-content: center; overflow-x: auto; padding: 0 4px; }
+      .rack-ledge { width: min(480px, calc(100vw - 210px)); min-width: 280px; height: 54px; }
+      .turn-hud-box, .toolbar-split { width: 96vw; padding: 4px 8px; }
+      .toolbar-split { flex-wrap: wrap; justify-content: center; gap: 6px; }
+      .toolbar-group { padding: 4px 6px; gap: 5px; }
+      .toolbar-group button { padding: 6px 9px; font-size: 11px; }
+      .tile { width: 30px; height: 43px; }
+      .tile-num { font-size: 15px; }
+      .tile-pip { width: 10px; height: 10px; }
+      .rack-stats-box { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1210,17 +1326,20 @@
         <option value="7">7 El</option>
       </select>
       <select id="turnTimeSel" title="Tur Süresi">
-        <option value="30">30 sn Süre</option>
-        <option value="45" selected>45 sn Süre</option>
+        <option value="30" selected>30 sn Süre</option>
+        <option value="45">45 sn Süre</option>
         <option value="60">60 sn Süre</option>
       </select>
     </div>
-    <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
+    <div style="display:flex; justify-content:center; gap:16px; margin:4px 0;">
+      <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
+      <label class="chk-row"><input type="checkbox" id="esliChk"> Eşli (2v2)</label>
+    </div>
 
     <div class="row-opts" style="margin-top:4px;">
       <select id="roomPrivacySel" title="Oda Görünürlüğü" onchange="onPrivacyChange()">
-        <option value="public" selected>🌐 Herkese Açık (Public)</option>
-        <option value="private">🕵️ Gizli Lobi (Private)</option>
+        <option value="public" selected>Herkese Açık (Public)</option>
+        <option value="private">Gizli Lobi (Private)</option>
       </select>
       <input id="roomPasswordInput" type="password" placeholder="Şifre (isteğe bağlı)" maxlength="16">
     </div>
@@ -1238,12 +1357,15 @@
   <div id="waiting" class="card-box">
     <h2>Oda Kodu</h2>
     <div class="room-code" id="displayCode">----</div>
-    <div id="roomModeInfo" style="font-size:11px; color:#ccc; margin-bottom:8px;"></div>
-    <button class="btn-blue" id="copyCodeBtn" onclick="copyCode(this)">📋 Kodu Kopyala</button>
+    <div id="roomModeInfo" style="font-size:11px; color:#ccc; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-bottom:4px;">
+      <button class="btn-blue btn-ic" id="copyCodeBtn" onclick="copyCode(this)"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kodu Kopyala</button>
+      <button class="btn-blue btn-ic" id="copyInviteBtn" onclick="copyInviteLink(this)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Davet Linki Kopyala</button>
+    </div>
     <ul class="player-list" id="waitingPlayers"></ul>
     <button class="btn-gold btn-full" onclick="socket.emit('addBot')">+ Bot Ekle (4 Kişiye Tamamla)</button>
     <button class="btn-green btn-full" id="startBtn" onclick="socket.emit('startGame')" style="display:none;">Oyunu Başlat (4/4)</button>
-    <button class="btn-red btn-full" onclick="confirmLeaveRoom()">🚪 Odadan Ayrıl</button>
+    <button class="btn-red btn-full btn-ic" onclick="confirmLeaveRoom()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Odadan Ayrıl</button>
   </div>
 
   <!-- OYUN EKRANI -->
@@ -1288,20 +1410,20 @@
     <!-- ÜST HUD (SADELEŞTİRİLMİŞ: SOLDA ODA & EL, SAĞDA SOHBET) -->
     <div class="hud-bar">
       <div class="hud-group">
-        <button class="btn-red" style="padding:5px 10px; font-size:11.5px;" onclick="confirmLeaveRoom()">🚪 Ayrıl</button>
-        <span class="hud-pill" style="cursor:pointer;" onclick="copyCode()" title="Oda kodunu kopyalamak için tıkla">#<strong id="hudCode"></strong></span>
+        <button class="btn-red btn-ic" style="padding:5px 10px; font-size:11.5px;" onclick="confirmLeaveRoom()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Ayrıl</button>
+        <span class="hud-pill" style="cursor:pointer;" onclick="copyInviteLink()" title="Davet linkini kopyalamak için tıkla">#<strong id="hudCode"></strong></span>
         <span class="hud-pill" id="hudRound">1. El / 5</span>
-        <button class="btn-leaderboard" id="leaderboardToggleBtn" style="padding:5px 11px; font-size:11.5px;" onclick="toggleLeaderboard()">🏆 Liderlik ▾</button>
+        <button class="btn-leaderboard btn-ic" id="leaderboardToggleBtn" style="padding:5px 11px; font-size:11.5px;" onclick="toggleLeaderboard()"><svg class="ic" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liderlik</button>
       </div>
       <div class="hud-group">
-        <button class="btn-dark" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()">💬 Sohbet ▾</button>
+        <button class="btn-dark btn-ic" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</button>
       </div>
     </div>
 
     <!-- AÇILIR-KAPANIR SADE SOHBET KUTUSU -->
     <div class="chat-panel" id="chatPanel">
       <div class="chat-head">
-        <span>💬 Masa Sohbeti</span>
+        <span>Masa Sohbeti</span>
         <button class="lb-close-btn" onclick="toggleChat(false)">✕</button>
       </div>
       <div class="chat-messages" id="chatMessages">
@@ -1318,13 +1440,15 @@
       <!-- ÜST OYUNCU (MASA DIŞINDA) -->
       <div class="seat seat-top">
         <div class="p-card" id="card-top">
-          <span class="timer-pill" id="timer-top">45s</span>
-          <div class="avatar-circle" id="av-top"></div>
+          <span class="timer-pill" id="timer-top">30s</span>
+          <div class="avatar-ring-wrap" id="ring-top"><div class="avatar-circle" id="av-top"></div></div>
           <div class="p-info">
             <span class="p-name" id="name-top">Üst</span>
             <span class="p-status" id="status-top">Açmadı</span>
-            <span class="p-meta" id="meta-top"></span>
-            <div class="mini-rack" id="rack-top"></div>
+            <div class="p-sub-row">
+              <span class="p-meta" id="meta-top">0p</span>
+              <span class="p-tiles-pill" id="tiles-top">21 taş</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1332,13 +1456,15 @@
       <!-- SOL OYUNCU (MASA DIŞINDA) -->
       <div class="seat seat-left">
         <div class="p-card" id="card-left">
-          <span class="timer-pill" id="timer-left">45s</span>
-          <div class="avatar-circle" id="av-left"></div>
+          <span class="timer-pill" id="timer-left">30s</span>
+          <div class="avatar-ring-wrap" id="ring-left"><div class="avatar-circle" id="av-left"></div></div>
           <div class="p-info">
             <span class="p-name" id="name-left">Sol</span>
             <span class="p-status" id="status-left">Açmadı</span>
-            <span class="p-meta" id="meta-left"></span>
-            <div class="mini-rack" id="rack-left"></div>
+            <div class="p-sub-row">
+              <span class="p-meta" id="meta-left">0p</span>
+              <span class="p-tiles-pill" id="tiles-left">21 taş</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1371,13 +1497,15 @@
       <!-- SAĞ OYUNCU (MASA DIŞINDA) -->
       <div class="seat seat-right">
         <div class="p-card" id="card-right">
-          <span class="timer-pill" id="timer-right">45s</span>
-          <div class="avatar-circle" id="av-right"></div>
+          <span class="timer-pill" id="timer-right">30s</span>
+          <div class="avatar-ring-wrap" id="ring-right"><div class="avatar-circle" id="av-right"></div></div>
           <div class="p-info">
             <span class="p-name" id="name-right">Sağ</span>
             <span class="p-status" id="status-right">Açmadı</span>
-            <span class="p-meta" id="meta-right"></span>
-            <div class="mini-rack" id="rack-right"></div>
+            <div class="p-sub-row">
+              <span class="p-meta" id="meta-right">0p</span>
+              <span class="p-tiles-pill" id="tiles-right">21 taş</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1400,13 +1528,16 @@
             <span class="slot-col-label">Soldan Al</span>
           </div>
           <!-- SENİN KARTIN -->
-          <div class="p-card" id="card-me" style="min-width:112px;">
-            <span class="timer-pill" id="timer-me">45s</span>
-            <div class="avatar-circle" id="av-me"></div>
+          <div class="p-card" id="card-me" style="min-width:120px;">
+            <span class="timer-pill" id="timer-me">30s</span>
+            <div class="avatar-ring-wrap" id="ring-me"><div class="avatar-circle" id="av-me"></div></div>
             <div class="p-info">
               <span class="p-name" id="name-me">Sen</span>
               <span class="p-status" id="status-me">Açmadı</span>
-              <span class="p-meta" id="meta-me">0p</span>
+              <div class="p-sub-row">
+                <span class="p-meta" id="meta-me">0p</span>
+                <span class="p-tiles-pill" id="tiles-me">21 taş</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1453,14 +1584,18 @@
         </div>
       </div>
 
-      <!-- YARDIMCI ARAÇLAR (ISTAKANIN ALTINDA) -->
-      <div class="toolbar-under">
-        <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz</button>
-        <button class="btn-purple" onclick="autoSortPairs()">👯 Çift Diz</button>
-        <button class="btn-green" id="openRunBtn" onclick="openRackRuns()">🔥 101 Aç (0p)</button>
-        <button class="btn-purple" id="openPairBtn" onclick="openRackPairs()">💎 5 Çift Aç (0/5)</button>
-        <button class="btn-gold" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none;">↩️ Geri Bırak</button>
-        <button class="btn-red" onclick="discardSelected()">⬇️ Seçili Taşı At</button>
+      <!-- AYRIK ALT AKSİYON BUTONLARI (SOL: DÜZENLEME/GERİ AL | SAĞ: EL AÇ & TAŞ AT) -->
+      <div class="toolbar-split">
+        <div class="toolbar-group">
+          <button onclick="autoSortRuns()"><svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>Seri Diz</button>
+          <button onclick="autoSortPairs()"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg>Çift Diz</button>
+          <button id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none;"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Geri Al</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="openRunBtn" onclick="openRackRuns()"><svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>El Aç (0p)</button>
+          <button id="openPairBtn" onclick="openRackPairs()"><svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>5 Çift (0/5)</button>
+          <button class="btn-discard" onclick="discardSelected()"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>Taş At</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1469,7 +1604,7 @@
   <div class="lb-backdrop" id="leaderboardBackdrop"></div>
   <div class="lb-drawer" id="leaderboardDrawer">
     <div class="lb-header">
-      <h2 id="lbTitle">🏆 Liderlik Tablosu</h2>
+      <h2 id="lbTitle">Liderlik Tablosu</h2>
       <button class="lb-close-btn" id="lbCloseBtn" onclick="toggleLeaderboard(false)">✕</button>
     </div>
     <div class="lb-sub" id="lbSub">101 Okey’de en düşük toplam puan 1. sıradadır.</div>
@@ -1491,7 +1626,7 @@
   <!-- ŞİFRE GİRME MODALI -->
   <div class="confirm-backdrop" id="pwdModal">
     <div class="confirm-card" style="border-color:#f1c40f;">
-      <h3>🔐 Şifreli Oda</h3>
+      <h3>Şifreli Oda</h3>
       <p id="pwdModalMsg">Bu odaya katılmak için oda şifresini gir:</p>
       <input id="pwdPromptInput" type="password" placeholder="Oda şifresi" maxlength="16" style="margin-bottom:12px;" onkeydown="if(event.key==='Enter') submitPwdModal()">
       <div class="confirm-actions">
@@ -1504,7 +1639,7 @@
   <!-- ÇIKIŞ ONAY MODALI -->
   <div class="confirm-backdrop" id="confirmModal">
     <div class="confirm-card">
-      <h3>🚪 Odadan Ayrıl</h3>
+      <h3>Odadan Ayrıl</h3>
       <p id="confirmMsg">Çıkmak istiyor musun?</p>
       <div class="confirm-actions">
         <button class="btn-dark" onclick="closeConfirmModal()">Vazgeç</button>
@@ -1617,8 +1752,64 @@
     }
   })();
 
+  let playerToken = localStorage.getItem('okey101_token');
+  if (!playerToken) {
+    playerToken = 'tok_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+    localStorage.setItem('okey101_token', playerToken);
+  }
+
+  // WEB AUDIO API: Harici dosya gerektirmeyen hafif taş sesi & sıra uyarısı
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTileSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  }
+
+  function playTurnSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [587.33, 880].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      gain.gain.setValueAtTime(0.001, now + i * 0.11);
+      gain.gain.linearRampToValueAtTime(0.1, now + i * 0.11 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.19);
+    });
+  }
+
+  // Render sunucusunu uyanık tutma (10 dakikada bir /ping)
+  setInterval(() => { fetch('/ping').catch(() => {}); }, 10 * 60 * 1000);
+
   let pendingJoinCode = null;
   let tableEventTimer = null;
+  let lastTurnWasMine = false;
 
   function showToast(message, type = 'info') {
     const c = document.getElementById('toast-container');
@@ -1661,19 +1852,47 @@
   function createRoom() {
     const playerName = getEnteredName();
     const katlamali = document.getElementById('katlamaliChk').checked;
+    const esli = document.getElementById('esliChk').checked;
     const maxRounds = Number(document.getElementById('maxRoundsSel').value);
     const turnDuration = Number(document.getElementById('turnTimeSel').value);
     const isPrivate = document.getElementById('roomPrivacySel').value === 'private';
     const password = isPrivate ? '' : document.getElementById('roomPasswordInput').value.trim();
-    socket.emit('createRoom', { playerName, avatarId: selectedAvatar, katlamali, maxRounds, turnDuration, isPrivate, password });
+    socket.emit('createRoom', { playerName, avatarId: selectedAvatar, katlamali, esli, maxRounds, turnDuration, isPrivate, password, token: playerToken });
   }
 
   function joinRoom(codeOverride, passwordOverride) {
     const playerName = getEnteredName();
     const code = (codeOverride || document.getElementById('roomCodeInput').value).trim();
     if (!code) return showToast('Oda kodunu gir!', 'error');
-    socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar, password: passwordOverride || '' });
+    socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar, password: passwordOverride || '', token: playerToken });
   }
+
+  socket.on('connect', () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('okey101_session') || 'null');
+      if (saved && saved.code && saved.token) {
+        socket.emit('reconnectRoom', saved);
+        return;
+      }
+    } catch (e) {}
+
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = (params.get('oda') || '').trim().toUpperCase();
+    if (urlCode) {
+      document.getElementById('roomCodeInput').value = urlCode;
+      joinRoom(urlCode);
+    }
+  });
+
+  socket.on('reconnectFailed', () => {
+    localStorage.removeItem('okey101_session');
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = (params.get('oda') || '').trim().toUpperCase();
+    if (urlCode) {
+      document.getElementById('roomCodeInput').value = urlCode;
+      joinRoom(urlCode);
+    }
+  });
 
   function openPwdModal(code) {
     pendingJoinCode = code;
@@ -1711,6 +1930,9 @@
     leaderboardOpen = false;
     localDeadline = 0;
     nextRoundDeadline = 0;
+    lastTurnWasMine = false;
+    localStorage.removeItem('okey101_session');
+    try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     document.getElementById('game').style.display = 'none';
     document.getElementById('waiting').style.display = 'none';
     document.getElementById('lobby').style.display = 'block';
@@ -1736,8 +1958,8 @@
     el.innerHTML = list.map(r => `
       <div class="lobby-room-item">
         <div>
-          <strong style="color:#f1c40f;">${r.code}</strong> • ${r.hostName} ${r.hasPassword ? '🔐' : ''}
-          <div style="color:#aaa; font-size:10px;">${r.playerCount}/4 • ${r.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${r.maxRounds} El</div>
+          <strong style="color:#f1c40f;">${r.code}</strong> • ${r.hostName} ${r.hasPassword ? '(Şifreli)' : ''}
+          <div style="color:#aaa; font-size:10px;">${r.playerCount}/4 • ${r.esli ? 'Eşli 2v2' : 'Tekli'} • ${r.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${r.maxRounds} El</div>
         </div>
         <button class="btn-green" onclick="${r.hasPassword ? `openPwdModal('${r.code}')` : `joinRoom('${r.code}')`}">Katıl</button>
       </div>
@@ -1766,16 +1988,13 @@
     showToast('Odadan ayrıldın.', 'info');
   });
 
-  // KESİN ÇALIŞAN KOPYALAMA SİSTEMİ
-  function copyCode(btnEl) {
-    if (!state || !state.code) return;
-    const text = state.code;
+  function copyTextToClipboard(text, okMsg, btnEl) {
     const onOk = () => {
-      showToast('Oda kodu kopyalandı: ' + text, 'success');
+      showToast(okMsg, 'success');
       if (btnEl) {
-        const oldText = btnEl.innerText;
-        btnEl.innerText = '✅ Kopyalandı!';
-        setTimeout(() => { btnEl.innerText = oldText; }, 1600);
+        const oldHtml = btnEl.innerHTML;
+        btnEl.innerText = 'Kopyalandı';
+        setTimeout(() => { btnEl.innerHTML = oldHtml; }, 1600);
       }
     };
     const fallback = () => {
@@ -1787,20 +2006,25 @@
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
-      try {
-        document.execCommand('copy');
-        onOk();
-      } catch (e) {
-        window.prompt('Oda kodunu kopyalamak için Ctrl+C yap:', text);
-      }
+      try { document.execCommand('copy'); onOk(); } catch (e) { window.prompt('Kopyalamak için Ctrl+C yap:', text); }
       document.body.removeChild(ta);
     };
-
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(onOk).catch(fallback);
     } else {
       fallback();
     }
+  }
+
+  function copyCode(btnEl) {
+    if (!state || !state.code) return;
+    copyTextToClipboard(state.code, 'Oda kodu kopyalandı: ' + state.code, btnEl);
+  }
+
+  function copyInviteLink(btnEl) {
+    if (!state || !state.code) return;
+    const url = `${window.location.origin}${window.location.pathname}?oda=${state.code}`;
+    copyTextToClipboard(url, 'Davet linki kopyalandı!', btnEl);
   }
 
   // CANLI GERİ SAYIM ZAMANLAYICISI
@@ -1813,7 +2037,7 @@
       const pct = Math.min(100, Math.max(0, (remMs / 15000) * 100));
       const txtEl = document.getElementById('lbWaitText');
       const fillEl = document.getElementById('lbWaitFill');
-      if (txtEl) txtEl.innerText = `⏳ ${state.round + 1}. El ${sec} sn içinde başlıyor...`;
+      if (txtEl) txtEl.innerText = `${state.round + 1}. El ${sec} sn içinde başlıyor...`;
       if (fillEl) fillEl.style.width = pct + '%';
     }
 
@@ -1831,7 +2055,7 @@
     }
 
     const timerBadge = document.getElementById('turnTimerPill');
-    if (timerBadge) timerBadge.innerText = `⏱️ ${sec}s`;
+    if (timerBadge) timerBadge.innerText = `${sec}s`;
 
     const fill = document.getElementById('timerBarFill');
     if (fill) {
@@ -1845,6 +2069,10 @@
         pill.innerText = sec + 's';
         pill.className = `timer-pill ${sec <= 8 ? 'low' : ''}`;
       }
+      const ring = document.getElementById(`ring-${pos}`);
+      if (ring) ring.style.setProperty('--turn-pct', pct.toFixed(1));
+      const card = document.getElementById(`card-${pos}`);
+      if (card) card.classList.toggle('low-time', sec <= 8);
     });
   }, 200);
 
@@ -1854,18 +2082,27 @@
     localDeadline = Date.now() + (state.turnRemainingMs || 0);
     nextRoundDeadline = state.nextRoundRemainingMs ? (Date.now() + state.nextRoundRemainingMs) : 0;
 
+    if (state.code) {
+      localStorage.setItem('okey101_session', JSON.stringify({ code: state.code, token: playerToken }));
+      try {
+        const expected = `?oda=${state.code}`;
+        if (window.location.search !== expected) history.replaceState(null, '', expected);
+      } catch (e) {}
+    }
+
     if (!state.started) {
       document.getElementById('lobby').style.display = 'none';
       document.getElementById('waiting').style.display = 'block';
       document.getElementById('displayCode').innerText = state.code;
-      const privTxt = state.isPrivate ? '🕵️ Gizli' : '🌐 Açık';
-      const pwdTxt = state.hasPassword ? '🔐 Şifreli' : '🔓 Şifresiz';
-      document.getElementById('roomModeInfo').innerText = `${privTxt} • ${pwdTxt} • ${state.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${state.maxRounds} El • ${state.turnDuration}sn`;
+      const privTxt = state.isPrivate ? 'Gizli' : 'Herkese Açık';
+      const pwdTxt = state.hasPassword ? 'Şifreli' : 'Şifresiz';
+      const teamTxt = state.esli ? 'Eşli (2v2)' : 'Tekli';
+      document.getElementById('roomModeInfo').innerText = `${privTxt} • ${pwdTxt} • ${teamTxt} • ${state.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${state.maxRounds} El • ${state.turnDuration}sn`;
       document.getElementById('waitingPlayers').innerHTML = state.players.map((p, idx) => `
         <li>
           <div class="player-list-left">
             <div class="avatar-circle" style="width:24px;height:24px;">${getAvatarSVG(p.avatarId)}</div>
-            <span>${p.isHost ? '👑 ' : ''}${p.name}</span>
+            <span>${p.name}${p.isHost ? ' (Kurucu)' : ''}${state.esli ? ` • Takım ${idx % 2 === 0 ? 'A' : 'B'}` : ''}</span>
           </div>
           ${state.isHost && idx !== state.myIndex ? `<button class="btn-kick" onclick="socket.emit('kickPlayer', { targetIndex: ${idx} })">At</button>` : ''}
         </li>
@@ -1884,6 +2121,10 @@
         sortMode = 'runs';
         leaderboardOpen = false;
       }
+      const isMyTurnNow = state.turn === state.myIndex && !state.roundSummary;
+      if (isMyTurnNow && !lastTurnWasMine) playTurnSound();
+      lastTurnWasMine = isMyTurnNow;
+
       syncRackWithHand(state.myHand);
       renderGame();
       renderLeaderboard();
@@ -1940,6 +2181,7 @@
     }
     resolveAllRows();
     renderRack();
+    playTileSound();
   }
 
   function syncRackWithHand(hand) {
@@ -2022,7 +2264,7 @@
     const panel = document.getElementById('chatPanel');
     const btn = document.getElementById('chatToggleBtn');
     if (panel) panel.className = `chat-panel ${chatOpen ? 'open' : ''}`;
-    if (btn) btn.innerText = chatOpen ? '💬 Sohbet ▴' : '💬 Sohbet ▾';
+    if (btn) btn.innerHTML = `<svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${chatOpen ? 'Sohbet (Açık)' : 'Sohbet'}`;
     if (chatOpen) {
       const inp = document.getElementById('chatInput');
       if (inp) setTimeout(() => inp.focus(), 40);
@@ -2087,27 +2329,30 @@
       const card = document.getElementById(`card-${pos}`);
       card.className = `p-card ${state.turn === pIdx ? 'active' : ''}`;
       document.getElementById(`av-${pos}`).innerHTML = getAvatarSVG(p.avatarId);
-      document.getElementById(`name-${pos}`).innerText = p.name;
+      const nameEl = document.getElementById(`name-${pos}`);
+      nameEl.innerHTML = state.esli
+        ? `${p.name} <span class="team-tag t${p.team}">T${p.team === 0 ? 'A' : 'B'}</span>`
+        : p.name;
 
       const stEl = document.getElementById(`status-${pos}`);
       if (stEl) {
-        stEl.innerText = p.hasOpened ? (p.openedByPairs ? 'Açtı (Çift)' : 'Açtı') : 'Açmadı';
-        stEl.className = `p-status ${p.hasOpened ? 'opened' : ''}`;
+        if (p.hasOpened) {
+          stEl.innerText = p.openedByPairs
+            ? `Açtı (${p.openedPairCount || 5} Çift)`
+            : `Açtı (${p.openedScore || 101}p)`;
+          stEl.className = 'p-status opened';
+        } else {
+          stEl.innerText = 'Açmadı';
+          stEl.className = 'p-status';
+        }
       }
 
       const metaEl = document.getElementById(`meta-${pos}`);
       metaEl.style.display = '';
-      metaEl.innerText = `Toplam: ${p.totalScore}p`;
+      metaEl.innerText = `${p.totalScore}p`;
 
-      if (pos !== 'me') {
-        const mRack = document.getElementById(`rack-${pos}`);
-        mRack.innerHTML = '';
-        for (let i = 0; i < 10; i++) {
-          const mt = document.createElement('div');
-          mt.className = 'mini-tile';
-          mRack.appendChild(mt);
-        }
-      }
+      const tilesEl = document.getElementById(`tiles-${pos}`);
+      if (tilesEl) tilesEl.innerText = `${p.tileCount} taş`;
 
       const dSlot = document.getElementById(`discard-${pos}`);
       dSlot.innerHTML = '';
@@ -2131,13 +2376,13 @@
     }
     if (isMyTurn) {
       banner.innerText = state.phase === 'draw'
-        ? '👉 SIRA SENDE: Sağdaki Banka’dan veya Soldan taş çek!'
+        ? 'SIRA SENDE: Sağdaki Banka’dan veya Soldan taş çek'
         : (state.drawnFromDiscard && state.drawnFromDiscard.canReturn
-          ? '👉 SIRA SENDE: El aç / taşı işle veya soldan aldığın taşı geri sürükle!'
-          : '👉 SIRA SENDE: Seri/Çift diz, el aç ya da sağ alta 1 taş at!');
+          ? 'SIRA SENDE: El aç / taşı işle veya soldan aldığın taşı geri sürükle'
+          : 'SIRA SENDE: Seri/Çift diz, el aç ya da sağ alta 1 taş at');
     } else {
       const activeP = state.players[state.turn];
-      banner.innerText = `⏳ Sıra: ${activeP.name} (${state.phase === 'draw' ? 'taş çekiyor...' : 'hamle düşünüyor...'})`;
+      banner.innerText = `Sıra: ${activeP.name} (${state.phase === 'draw' ? 'taş çekiyor...' : 'hamle düşünüyor...'})`;
     }
 
     const openedZone = document.getElementById('openedZone');
@@ -2473,13 +2718,15 @@
     const minP = state ? state.minPairs : 5;
 
     const minScore = state ? state.minOpenScore : 101;
-    document.getElementById('openRunBtn').innerText = me && me.hasOpened
-      ? `⬇️ Per İndir (${totalPoints}p)`
-      : `🔥 ${minScore} Aç (${totalPoints}p)`;
+    const runIcon = '<svg class="ic" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+    const pairIcon = '<svg class="ic" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>';
+    document.getElementById('openRunBtn').innerHTML = me && me.hasOpened
+      ? `${runIcon}Per İndir (${totalPoints}p)`
+      : `${runIcon}El Aç (${totalPoints}/${minScore})`;
 
-    document.getElementById('openPairBtn').innerText = me && me.hasOpened && me.openedByPairs
-      ? `💎 Çift İndir (${shownPairs})`
-      : `💎 ${minP} Çift Aç (${shownPairs}/${minP})`;
+    document.getElementById('openPairBtn').innerHTML = me && me.hasOpened && me.openedByPairs
+      ? `${pairIcon}Çift İndir (${shownPairs})`
+      : `${pairIcon}${minP} Çift (${shownPairs}/${minP})`;
 
     const statRuns = document.getElementById('statRuns');
     if (statRuns) {
@@ -2776,6 +3023,7 @@
 
     resolveAllRows();
     renderRack();
+    playTileSound();
   }
 
   function onTileClick(tileId) {
@@ -2830,8 +3078,9 @@
     selectedTileId = null;
   }
 
-  function drawFromDeck() { socket.emit('drawFromDeck'); }
+  function drawFromDeck() { playTileSound(); socket.emit('drawFromDeck'); }
   function drawFromDiscard() {
+    playTileSound();
     if (state && state.turn === state.myIndex && state.phase === 'discard' && state.drawnFromDiscard && state.drawnFromDiscard.canReturn && selectedTileId === state.drawnFromDiscard.tileId) {
       socket.emit('returnDiscard');
       selectedTileId = null;
@@ -2850,6 +3099,7 @@
     if (findLockedGroupByTile(selectedTileId)) {
       return showToast('Bu taş kilitli bir grupta! Önce kilidi aç.', 'error');
     }
+    playTileSound();
     socket.emit('discardTile', selectedTileId);
     selectedTileId = null;
   }
@@ -2989,6 +3239,7 @@
     selectedGroupIds = null;
     resolveAllRows();
     renderRack();
+    playTileSound();
   }
 
   window.addEventListener('resize', () => {
@@ -3001,6 +3252,7 @@
   function openRackRuns() {
     const { sets } = analyzeRack();
     if (sets.length === 0) return showToast('Istakada geçerli bir per yok!', 'error');
+    playTileSound();
     socket.emit('openHand', { sets });
   }
 
@@ -3013,6 +3265,7 @@
       : (rackPairs.length > 0 ? rackPairs : handPairs);
 
     if (chosen.length === 0) return showToast('Elinde açılacak geçerli bir çift yok!', 'error');
+    playTileSound();
     socket.emit('openPairs', { pairs: chosen });
   }
 
