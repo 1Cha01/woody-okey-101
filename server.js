@@ -8,6 +8,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/ping', (req, res) => res.status(200).send('ok'));
 
 const rooms = {};
 const COLORS = ['red', 'black', 'blue', 'yellow'];
@@ -201,6 +202,7 @@ function getLobbyList() {
       hostName: r.players[0] ? r.players[0].name : 'Oda',
       playerCount: r.players.length,
       katlamali: r.katlamali,
+      esli: !!r.esli,
       maxRounds: r.maxRounds,
       turnDuration: r.turnDuration,
       hasPassword: !!r.password
@@ -211,7 +213,7 @@ function broadcastLobbyList() {
   io.emit('lobbyList', getLobbyList());
 }
 
-function removeOrBotPlayer(socket) {
+function removeOrBotPlayer(socket, intentional = false) {
   const code = socket.roomCode;
   if (!code || !rooms[code]) return;
   const room = rooms[code];
@@ -232,21 +234,30 @@ function removeOrBotPlayer(socket) {
         const nextHuman = room.players.find(p => !p.isBot);
         room.hostId = nextHuman ? nextHuman.id : null;
       }
-      sendToast(code, `🚪 ${leaving.name} odadan ayrıldı.`, 'info');
+      sendToast(code, `${leaving.name} odadan ayrıldı.`, 'info');
       broadcastRoom(code);
     }
   } else {
-    const leavingName = room.players[pIdx].name;
-    room.players[pIdx].id = 'bot_' + Math.random().toString(36).substring(2, 7);
-    room.players[pIdx].isBot = true;
-    room.players[pIdx].avatarId = 99;
-    room.players[pIdx].name += ' (Bot)';
-    if (room.players.every(p => p.isBot)) {
+    const target = room.players[pIdx];
+    const leavingName = target.originalName || target.name;
+    target.id = 'bot_' + Math.random().toString(36).substring(2, 7);
+    target.isBot = true;
+    target.disconnected = !intentional;
+    if (intentional) {
+      target.token = null;
+      target.avatarId = 99;
+      target.name = `${leavingName} (Bot)`;
+    } else {
+      target.originalName = leavingName;
+      target.originalAvatarId = target.originalAvatarId ?? target.avatarId;
+      target.name = `${leavingName} (Bağlantı Koptu)`;
+    }
+    if (room.players.every(p => p.isBot && !p.token)) {
       clearTurnTimer(room);
       clearNextRoundTimer(room);
       delete rooms[code];
     } else {
-      sendToast(code, `🤖 ${leavingName} ayrıldı, yerine bot geçti.`, 'info');
+      sendToast(code, intentional ? `${leavingName} ayrıldı, yerine bot geçti.` : `${leavingName} bağlantısı koptu, geçici bot devrede.`, 'info');
       if (room.turn === pIdx && !room.roundSummary) proceedTurn(code);
       else broadcastRoom(code);
     }
@@ -269,6 +280,7 @@ function broadcastRoom(roomCode) {
       hasPassword: !!room.password,
       isHost: player.id === room.hostId,
       katlamali: room.katlamali,
+      esli: !!room.esli,
       round: room.round,
       maxRounds: room.maxRounds,
       turnDuration: room.turnDuration,
@@ -299,6 +311,9 @@ function broadcastRoom(roomCode) {
         tileCount: p.hand.length,
         hasOpened: p.hasOpened,
         openedByPairs: p.openedByPairs,
+        openedScore: p.openedScore || 0,
+        openedPairCount: p.openedPairCount || 0,
+        team: idx % 2,
         totalScore: p.totalScore,
         roundPenalty: p.roundPenalty,
         lastRoundScore: p.lastRoundScore ?? null,
@@ -397,6 +412,8 @@ function startNewRound(room) {
   room.players.forEach((p, idx) => {
     p.hasOpened = false;
     p.openedByPairs = false;
+    p.openedScore = 0;
+    p.openedPairCount = 0;
     p.roundPenalty = 0;
     const count = idx === room.turn ? 22 : 21;
     p.hand = room.deck.splice(0, count);
@@ -549,9 +566,10 @@ function handleBotTurn(roomCode) {
           });
           current.hand = current.hand.filter(t => !usedIds.has(t.id));
           current.hasOpened = true;
+          current.openedScore = total;
           room.openedThisTurn = true;
           if (room.katlamali) room.minOpenScore = total + 1;
-          sendTableEvent(roomCode, `🔥 ${current.name} ${total} Puan ile El Açtı!`, 'open');
+          sendTableEvent(roomCode, `${current.name} ${total} puan ile el açtı`, 'open');
         }
       }
 
@@ -587,10 +605,12 @@ io.on('connection', (socket) => {
     const data = typeof payload === 'string' ? { playerName: payload } : (payload || {});
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || 'Oyuncu 1';
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : 0;
-    const turnDuration = [30, 45, 60].includes(Number(data.turnDuration)) ? Number(data.turnDuration) : 45;
+    const turnDuration = [30, 45, 60].includes(Number(data.turnDuration)) ? Number(data.turnDuration) : 30;
     const maxRounds = [3, 5, 7].includes(Number(data.maxRounds)) ? Number(data.maxRounds) : 5;
     const isPrivate = !!data.isPrivate;
+    const esli = !!data.esli;
     const password = isPrivate ? '' : (data.password || '').toString().trim().slice(0, 16);
+    const token = (data.token || '').toString().trim().slice(0, 40) || ('tok_' + Math.random().toString(36).substring(2, 12));
 
     const code = generateRoomCode();
     rooms[code] = {
@@ -600,6 +620,7 @@ io.on('connection', (socket) => {
       password,
       started: false,
       katlamali: !!data.katlamali,
+      esli,
       maxRounds,
       turnDuration,
       turnDeadline: null,
@@ -611,12 +632,18 @@ io.on('connection', (socket) => {
       minPairs: 5,
       players: [{
         id: socket.id,
+        token,
         name: cleanName,
+        originalName: cleanName,
         avatarId,
+        originalAvatarId: avatarId,
         isBot: false,
+        disconnected: false,
         hand: [],
         hasOpened: false,
         openedByPairs: false,
+        openedScore: 0,
+        openedPairCount: 0,
         totalScore: 0,
         roundPenalty: 0,
         lastRoundScore: null
@@ -654,15 +681,22 @@ io.on('connection', (socket) => {
 
     const cleanName = (data.playerName || '').toString().trim().slice(0, 14) || `Oyuncu ${room.players.length + 1}`;
     const avatarId = Number.isInteger(Number(data.avatarId)) ? Number(data.avatarId) : (room.players.length % 6);
+    const token = (data.token || '').toString().trim().slice(0, 40) || ('tok_' + Math.random().toString(36).substring(2, 12));
 
     room.players.push({
       id: socket.id,
+      token,
       name: cleanName,
+      originalName: cleanName,
       avatarId,
+      originalAvatarId: avatarId,
       isBot: false,
+      disconnected: false,
       hand: [],
       hasOpened: false,
       openedByPairs: false,
+      openedScore: 0,
+      openedPairCount: 0,
       totalScore: 0,
       roundPenalty: 0,
       lastRoundScore: null
@@ -671,6 +705,26 @@ io.on('connection', (socket) => {
     socket.roomCode = roomCode;
     broadcastRoom(roomCode);
     broadcastLobbyList();
+  });
+
+  socket.on('reconnectRoom', ({ code, token }) => {
+    const roomCode = (code || '').toString().toUpperCase().trim();
+    const room = rooms[roomCode];
+    if (!room || !token) return socket.emit('reconnectFailed');
+    const pIdx = room.players.findIndex(p => p.token && p.token === token);
+    if (pIdx === -1) return socket.emit('reconnectFailed');
+
+    const p = room.players[pIdx];
+    p.id = socket.id;
+    p.isBot = false;
+    p.disconnected = false;
+    if (p.originalName) p.name = p.originalName;
+    if (p.originalAvatarId !== undefined) p.avatarId = p.originalAvatarId;
+
+    socket.join(roomCode);
+    socket.roomCode = roomCode;
+    sendToast(roomCode, `${p.name} oyuna geri döndü.`, 'success');
+    broadcastRoom(roomCode);
   });
 
   socket.on('addBot', () => {
@@ -736,7 +790,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('leaveRoom', () => {
-    removeOrBotPlayer(socket);
+    removeOrBotPlayer(socket, true);
     socket.emit('leftRoom');
   });
 
@@ -839,9 +893,10 @@ io.on('connection', (socket) => {
       }
       player.hasOpened = true;
       player.openedByPairs = false;
+      player.openedScore = totalScore;
       room.openedThisTurn = true;
       if (room.katlamali) room.minOpenScore = totalScore + 1;
-      sendTableEvent(room.code, `🔥 ${player.name} ${totalScore} Puan ile El Açtı!`, 'open');
+      sendTableEvent(room.code, `${player.name} ${totalScore} puan ile el açtı`, 'open');
     } else {
       if (player.openedByPairs) {
         return socket.emit('toast', { message: 'Çiftten açtığın için seri indiremezsin (işlek atabilir veya çift açabilirsin)!', type: 'error' });
@@ -894,9 +949,10 @@ io.on('connection', (socket) => {
       }
       player.hasOpened = true;
       player.openedByPairs = true;
+      player.openedPairCount = validated.length;
       room.openedThisTurn = true;
       if (room.katlamali) room.minPairs = validated.length + 1;
-      sendTableEvent(room.code, `💎 ${player.name} ${validated.length} ÇİFT ile El Açtı!`, 'pairs');
+      sendTableEvent(room.code, `${player.name} ${validated.length} çift ile el açtı`, 'pairs');
     } else if (!player.openedByPairs) {
       return socket.emit('toast', { message: 'Seriden açtıktan sonra çift indiremezsin!', type: 'error' });
     } else {
@@ -1015,7 +1071,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
-    removeOrBotPlayer(socket);
+    removeOrBotPlayer(socket, false);
   });
 });
 
