@@ -2629,6 +2629,42 @@
       box-shadow: none !important;
       transform: none !important;
     }
+    /* Windows Masaüstü Tarzı Kare Seçme (Marquee) & Serbest Kilitli Grup (? 🔒) */
+    .rack-marquee-box {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9500;
+      border: 1.5px solid #facc15;
+      background: rgba(56, 189, 248, 0.16);
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35), inset 0 0 8px rgba(56, 189, 248, 0.18);
+    }
+    html[data-graphics="very-low"] .rack-marquee-box {
+      border: 2px solid #facc15 !important;
+      background: rgba(250, 204, 21, 0.14) !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    .tile.marquee-hit {
+      outline: 2px solid #facc15 !important;
+      outline-offset: -1px;
+    }
+    .rack-group.custom-group {
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .rack-group.custom-group::after {
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    .rack-group.custom-group.locked .grp-badge {
+      background: #38bdf8;
+      color: #082032;
+      border-color: #e0f2fe;
+    }
+    .rack-group:not(.locked) .grp-badge {
+      pointer-events: none;
+      cursor: default;
+    }
   </style>
 </head>
 <body>
@@ -4125,31 +4161,29 @@
 
   function pruneLockedGroups() {
     const itemMap = new Map(rackItems.map(it => [it.tile.id, it]));
-    lockedGroups = lockedGroups.filter(g => {
-      if (g.tileIds.length < 2) return false;
-      const items = g.tileIds.map(id => itemMap.get(id)).filter(Boolean);
-      if (items.length !== g.tileIds.length) return false;
+    const nextLocked = [];
+    for (const g of lockedGroups) {
+      // Yalnızca elden çıkan/atılan taşları gruptan düşür; geçersiz (? 🔒) kilitli grupları silme
+      const remainingIds = g.tileIds.filter(id => itemMap.has(id));
+      if (remainingIds.length < 2) continue;
+      const items = remainingIds.map(id => itemMap.get(id));
       const sameRow = items.every(it => it.row === items[0].row);
-      if (!sameRow) return false;
-      const tiles = items.map(it => it.tile);
-      if (tiles.length === 2) return isPairClient(tiles);
-      return validateGroupClient(tiles) > 0;
-    });
+      if (!sameRow) continue;
+      nextLocked.push({ tileIds: remainingIds });
+    }
+    lockedGroups = nextLocked;
   }
 
-  function toggleGroupLock(tileIds) {
+  function unlockGroup(tileIds) {
     const idx = lockedGroups.findIndex(g => sameIdSet(g.tileIds, tileIds));
     if (idx !== -1) {
       lockedGroups.splice(idx, 1);
       globalLock = false;
       if (selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) selectedGroupIds = null;
-    } else {
-      lockedGroups.push({ tileIds: [...tileIds] });
-      if (selectedTileId && tileIds.includes(selectedTileId)) selectedTileId = null;
+      resolveAllRows();
+      renderRack();
+      playTileTick();
     }
-    resolveAllRows();
-    renderRack();
-    playTileTick();
   }
 
   function syncRackWithHand(hand) {
@@ -4529,8 +4563,10 @@
       if (!g.tileIds.every(id => itemMap.has(id))) return;
       const gItems = g.tileIds.map(id => itemMap.get(id));
       const tiles = gItems.map(it => it.tile);
-      const kind = tiles.length === 2 ? 'pair' : 'set';
-      const score = kind === 'set' ? validateGroupClient(tiles) : 0;
+      const validScore = tiles.length >= 3 ? validateGroupClient(tiles) : 0;
+      const validPair = tiles.length === 2 && isPairClient(tiles);
+      const kind = validScore > 0 ? 'set' : (validPair ? 'pair' : 'custom');
+      const score = kind === 'set' ? validScore : 0;
       const minTileX = Math.min(...gItems.map(it => it.x));
       g.tileIds.forEach(id => lockedIdSet.add(id));
       lockedSegments.push({
@@ -4676,12 +4712,13 @@
     let totalPoints = 0;
 
     segments.forEach(seg => {
-      if (seg.kind === 'set') {
+      if (seg.kind === 'set' && seg.score > 0) {
         sets.push(seg.tiles);
         totalPoints += seg.score;
       } else if (seg.kind === 'pair') {
         pairs.push(seg.tiles);
       }
+      // seg.kind === 'custom' (? 🔒) el açma puan/çift hesabına kesinlikle dahil edilmez
     });
 
     return { segments, row0: seg0, row1: seg1, sets, pairs, totalPoints };
@@ -4738,6 +4775,7 @@
         if (seg.kind === 'single') {
           const tile = seg.tiles[0];
           const tileEl = createTileEl(tile, 'rack-abs');
+          tileEl.dataset.tileId = String(tile.id);
           tileEl.style.left = (seg.x + 6) + 'px';
           if (selectedTileId === tile.id) tileEl.classList.add('selected');
           if (fromLeftReturnId === tile.id) tileEl.classList.add('from-left');
@@ -4758,7 +4796,8 @@
         } else {
           const tileIds = seg.tiles.map(t => t.id);
           const grpEl = document.createElement('div');
-          grpEl.className = `rack-group ${seg.kind === 'pair' ? 'pair-group' : 'set-group'} ${seg.locked ? 'locked' : ''}`;
+          const kindCls = seg.kind === 'pair' ? 'pair-group' : (seg.kind === 'custom' ? 'custom-group' : 'set-group');
+          grpEl.className = `rack-group ${kindCls} ${seg.locked ? 'locked' : ''}`;
           grpEl.style.left = (seg.x + 6) + 'px';
           if (seg.locked && selectedGroupIds && sameIdSet(selectedGroupIds, tileIds)) {
             grpEl.classList.add('selected-group');
@@ -4767,20 +4806,29 @@
             grpEl.classList.add('dragging-source');
           }
 
-          const badge = document.createElement('span');
-          badge.className = 'grp-badge';
-          const labelTxt = seg.kind === 'pair' ? 'ÇİFT' : `${seg.score}p`;
-          badge.innerText = `${labelTxt} ${seg.locked ? '🔒' : '🔓'}`;
-          badge.title = seg.locked ? 'Kilidi aç (tek tek taşı)' : 'Kilitle (bütün halde sürükle)';
-          badge.onpointerdown = (e) => e.stopPropagation();
-          badge.onclick = (e) => {
-            e.stopPropagation();
-            toggleGroupLock(tileIds);
-          };
-          grpEl.appendChild(badge);
+          if (seg.locked) {
+            const badge = document.createElement('span');
+            badge.className = 'grp-badge';
+            const labelTxt = seg.kind === 'pair' ? 'ÇİFT' : (seg.kind === 'custom' ? '?' : `${seg.score}p`);
+            badge.innerText = `${labelTxt} 🔒`;
+            badge.title = 'Kilidi aç (serbest taşlara döndür)';
+            badge.onpointerdown = (e) => e.stopPropagation();
+            badge.onclick = (e) => {
+              e.stopPropagation();
+              unlockGroup(tileIds);
+            };
+            grpEl.appendChild(badge);
+          } else {
+            // Serbest (kilitsiz) geçerli per/çiftlerde açık kilit (🔓) ve kilitleme butonu kesinlikle yok
+            const badge = document.createElement('span');
+            badge.className = 'grp-badge';
+            badge.innerText = seg.kind === 'pair' ? 'ÇİFT' : `${seg.score}p`;
+            grpEl.appendChild(badge);
+          }
 
           seg.tiles.forEach(tile => {
             const tileEl = createTileEl(tile);
+            tileEl.dataset.tileId = String(tile.id);
             if (!seg.locked && selectedTileId === tile.id) tileEl.classList.add('selected');
             if (!seg.locked && fromLeftReturnId === tile.id) tileEl.classList.add('from-left');
 
@@ -4815,6 +4863,134 @@
       });
     });
   }
+
+  // WINDOWS MASAÜSTÜ TARZI KARE SEÇME (MARQUEE SELECTION) - ISTAKA BOŞ ALANINDAN SÜRÜKLEME
+  let marqueeState = null;
+  let marqueeJustFinished = false;
+
+  function rectsIntersect(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+
+  function clearMarqueeVisuals() {
+    if (marqueeState && marqueeState.boxEl) marqueeState.boxEl.remove();
+    document.querySelectorAll('.wooden-rack .tile.marquee-hit').forEach(el => el.classList.remove('marquee-hit'));
+  }
+
+  function lockMarqueeTiles(selectedIds) {
+    if (!selectedIds || selectedIds.length < 2) return;
+    const selSet = new Set(selectedIds);
+    const selectedItems = rackItems
+      .filter(it => selSet.has(it.tile.id))
+      .sort((a, b) => (a.row - b.row) || (a.x - b.x));
+    if (selectedItems.length < 2) return;
+
+    // Eski kilitli gruplardan bu taşları çıkar (2'den az kalan eski gruplar otomatik düşer)
+    lockedGroups = lockedGroups
+      .map(g => ({ tileIds: g.tileIds.filter(id => !selSet.has(id)) }))
+      .filter(g => g.tileIds.length >= 2);
+
+    const targetRow = selectedItems[0].row;
+    const ledgeW = getLedgeInnerWidth();
+    const blockW = getGroupWidth(selectedItems.length);
+    const startX = Math.max(0, Math.min(selectedItems[0].x, Math.max(0, ledgeW - blockW)));
+    const orderedIds = selectedItems.map(it => it.tile.id);
+
+    selectedItems.forEach((it, idx) => {
+      it.row = targetRow;
+      it.x = startX + GROUP_PAD_X + idx * (TILE_W + GROUP_TILE_GAP);
+    });
+
+    lockedGroups.push({ tileIds: orderedIds });
+    selectedTileId = null;
+    selectedGroupIds = null;
+    resolveAllRows();
+    renderRack();
+    updateEligibleSetHighlights();
+    playTileTick();
+  }
+
+  (function initRackMarquee() {
+    const rackEl = document.querySelector('.wooden-rack');
+    if (!rackEl) return;
+
+    rackEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || dragState) return;
+      // Taş veya kilit rozetine basıldıysa tekil taş/grup sürüklemeye dokunma
+      if (e.target.closest('.tile') || e.target.closest('.grp-badge')) return;
+      e.preventDefault();
+      marqueeState = {
+        startX: e.clientX,
+        startY: e.clientY,
+        curX: e.clientX,
+        curY: e.clientY,
+        active: false,
+        boxEl: null
+      };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!marqueeState) return;
+      marqueeState.curX = e.clientX;
+      marqueeState.curY = e.clientY;
+
+      if (!marqueeState.active && Math.hypot(e.clientX - marqueeState.startX, e.clientY - marqueeState.startY) > 5) {
+        marqueeState.active = true;
+        const box = document.createElement('div');
+        box.className = 'rack-marquee-box';
+        document.body.appendChild(box);
+        marqueeState.boxEl = box;
+      }
+
+      if (!marqueeState.active || !marqueeState.boxEl) return;
+      const left = Math.min(marqueeState.startX, marqueeState.curX);
+      const top = Math.min(marqueeState.startY, marqueeState.curY);
+      const width = Math.abs(marqueeState.curX - marqueeState.startX);
+      const height = Math.abs(marqueeState.curY - marqueeState.startY);
+      marqueeState.boxEl.style.left = left + 'px';
+      marqueeState.boxEl.style.top = top + 'px';
+      marqueeState.boxEl.style.width = width + 'px';
+      marqueeState.boxEl.style.height = height + 'px';
+
+      const mRect = { left, top, right: left + width, bottom: top + height };
+      rackEl.querySelectorAll('.tile[data-tile-id]').forEach(tEl => {
+        tEl.classList.toggle('marquee-hit', rectsIntersect(mRect, tEl.getBoundingClientRect()));
+      });
+    });
+
+    function finishMarquee(applySelection) {
+      if (!marqueeState) return;
+      const ms = marqueeState;
+      marqueeState = null;
+
+      let hitIds = [];
+      if (applySelection && ms.active) {
+        const left = Math.min(ms.startX, ms.curX);
+        const top = Math.min(ms.startY, ms.curY);
+        const width = Math.abs(ms.curX - ms.startX);
+        const height = Math.abs(ms.curY - ms.startY);
+        const mRect = { left, top, right: left + width, bottom: top + height };
+        rackEl.querySelectorAll('.tile[data-tile-id]').forEach(tEl => {
+          if (rectsIntersect(mRect, tEl.getBoundingClientRect())) {
+            const id = Number(tEl.dataset.tileId);
+            if (!Number.isNaN(id)) hitIds.push(id);
+          }
+        });
+        marqueeJustFinished = true;
+        setTimeout(() => { marqueeJustFinished = false; }, 120);
+      }
+
+      if (ms.boxEl) ms.boxEl.remove();
+      document.querySelectorAll('.wooden-rack .tile.marquee-hit').forEach(el => el.classList.remove('marquee-hit'));
+
+      if (hitIds.length >= 2) {
+        lockMarqueeTiles(hitIds);
+      }
+    }
+
+    window.addEventListener('pointerup', () => finishMarquee(true));
+    window.addEventListener('pointercancel', () => finishMarquee(false));
+  })();
 
   // 120Hz SIFIR GECİKMELİ SÜRÜKLE-BIRAK (DIRECT DOM + INLINE TRANSITION:NONE + TEK SEFERLİK HESAPLAMA)
   function startPointerDrag(e, tileIds, sourceEl, isGroup) {
@@ -5145,6 +5321,7 @@
   }
 
   function onLedgeClick(e, rowIdx) {
+    if (marqueeJustFinished) return;
     if (selectedTileId === null && selectedGroupIds === null) return;
     const ledge = e.currentTarget;
     const rect = ledge.getBoundingClientRect();
