@@ -2506,6 +2506,18 @@
       border-radius: 50%;
       display: block;
     }
+    .p-name {
+      max-width: 118px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seat-slot-name {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -2978,7 +2990,27 @@
   let optKatlamali = false;
   let optEsli = false;
 
-  function renderAvatarHTML(avatarId, customAvatar) {
+  const BOT_FEMALE_NAMES = new Set([
+    'selin', 'zeynep', 'elif', 'ece', 'ayşe', 'merve', 'irem', 'buse', 'melis',
+    'ceren', 'naz', 'yağmur', 'defne', 'derya', 'esra', 'gizem', 'melisa', 'sude', 'aslı'
+  ]);
+
+  function getBotRobotAvatarSrc(name, avatarId) {
+    if (avatarId === 'bot-kadin') return '/avatars/bot-kadin.jpg';
+    if (avatarId === 'bot-erkek') return '/avatars/bot-erkek.jpg';
+    const base = String(name || '')
+      .replace(/\s*\(Bot\)\s*$/i, '')
+      .replace(/^Bot\s+/i, '')
+      .trim()
+      .toLocaleLowerCase('tr-TR');
+    return BOT_FEMALE_NAMES.has(base) ? '/avatars/bot-kadin.jpg' : '/avatars/bot-erkek.jpg';
+  }
+
+  function renderAvatarHTML(avatarId, customAvatar, playerName, isBot) {
+    if (isBot || avatarId === 'bot-kadin' || avatarId === 'bot-erkek' || /\(Bot\)\s*$/i.test(String(playerName || ''))) {
+      const botSrc = getBotRobotAvatarSrc(playerName, avatarId);
+      return `<img src="${botSrc}" alt="Bot Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+    }
     if (customAvatar && typeof customAvatar === 'string' && customAvatar.startsWith('data:image/')) {
       return `<img src="${customAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
     }
@@ -3718,7 +3750,7 @@
           seatsHtml += `
             <div class="seat-slot filled ${teamClass}">
               <div class="seat-slot-main">
-                <div class="avatar-circle" style="width:36px;height:36px;">${renderAvatarHTML(p.avatarId, p.customAvatar)}</div>
+                <div class="avatar-circle" style="width:36px;height:36px;">${renderAvatarHTML(p.avatarId, p.customAvatar, p.name, p.isBot)}</div>
                 <div class="seat-slot-info">
                   <span class="seat-slot-name">${p.name}${p.isHost ? ' (Kurucu)' : ''}</span>
                   <div class="seat-slot-meta">
@@ -3966,7 +3998,7 @@
 
       const card = document.getElementById(`card-${pos}`);
       card.className = `p-card ${state.turn === pIdx ? 'active' : ''}`;
-      document.getElementById(`av-${pos}`).innerHTML = renderAvatarHTML(p.avatarId, p.customAvatar);
+      document.getElementById(`av-${pos}`).innerHTML = renderAvatarHTML(p.avatarId, p.customAvatar, p.name, p.isBot);
       const nameEl = document.getElementById(`name-${pos}`);
       nameEl.innerHTML = state.esli
         ? `${p.name} <span class="team-tag t${p.team}">T${p.team === 0 ? 'A' : 'B'}</span>`
