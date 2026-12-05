@@ -543,6 +543,14 @@ function handleBotTurn(roomCode) {
   const current = room.players[room.turn];
   if (!current || !current.isBot) return;
 
+  // Gerçekçi bot düşünme süresi: 10-25sn arası (oda tur süresine göre güvenli orantılanır)
+  const maxSafeMs = Math.max(4000, (room.turnDuration - 4) * 1000);
+  const maxBotMs = Math.min(25000, maxSafeMs);
+  const minBotMs = Math.min(10000, Math.floor(maxBotMs * 0.55));
+  const totalThinkMs = Math.floor(minBotMs + Math.random() * Math.max(1000, maxBotMs - minBotMs));
+  const drawDelayMs = room.phase === 'draw' ? Math.floor(totalThinkMs * 0.35) : 0;
+  const discardDelayMs = Math.max(1500, totalThinkMs - drawDelayMs);
+
   room.turnTimer = setTimeout(() => {
     if (!rooms[roomCode] || room.roundSummary) return;
     if (room.phase === 'draw') {
@@ -590,8 +598,8 @@ function handleBotTurn(roomCode) {
       room.drawnFromDiscard = null;
       room.openedThisTurn = false;
       proceedTurn(roomCode);
-    }, 750);
-  }, 700);
+    }, discardDelayMs);
+  }, drawDelayMs);
 }
 
 io.on('connection', (socket) => {
