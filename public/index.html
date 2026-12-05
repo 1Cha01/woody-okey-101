@@ -53,14 +53,27 @@
     .room-code { font-size: 26px; letter-spacing: 5px; color: #f1c40f; font-weight: 900; margin: 4px 0 6px; }
     .player-list { list-style: none; padding: 0; margin: 10px 0; font-size: 12px; }
     .player-list li { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); padding: 5px 10px; margin: 4px 0; border-radius: 6px; }
+    .lobby-rooms { margin-top: 10px; text-align: left; max-height: 140px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .lobby-room-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); padding: 6px 8px; border-radius: 7px; font-size: 11px; }
+    .lobby-room-empty { text-align: center; font-size: 11px; color: #888; padding: 6px; }
 
     /* OYUN EKRANI */
     #game { display: none; flex: 1; flex-direction: column; height: 100vh; overflow: hidden; }
 
-    /* Ultra Kompakt Üst Bar */
-    .hud-bar { height: 28px; background: rgba(0,0,0,0.7); border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11px; flex-shrink: 0; }
+    /* Üst Bar */
+    .hud-bar { height: 38px; background: rgba(0,0,0,0.75); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 11px; flex-shrink: 0; }
     .hud-group { display: flex; align-items: center; gap: 8px; }
-    .hud-pill { background: rgba(255,255,255,0.08); padding: 2px 8px; border-radius: 10px; }
+    .hud-pill { background: rgba(255,255,255,0.08); padding: 3px 9px; border-radius: 10px; }
+    .btn-leaderboard {
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1.5px solid #f1c40f;
+      background: linear-gradient(180deg, #2d3e36 0%, #19241f 100%);
+      color: #f1c40f;
+      box-shadow: 0 2px 10px rgba(241, 196, 15, 0.25);
+    }
 
     /* ORTA ALAN: ODA ZEMİNİ + GERÇEKÇİ OKEY MASASI */
     .room-stage {
@@ -69,13 +82,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 18px 6px;
+      padding: 8px 18px 4px;
       position: relative;
     }
 
     .okey-table {
       width: 100%;
-      max-width: 880px;
+      max-width: 920px;
       height: 100%;
       max-height: 410px;
       background: radial-gradient(ellipse at center, #1e7a48 0%, #12522f 68%, #0c3b21 100%);
@@ -87,18 +100,20 @@
         inset 0 0 36px rgba(0,0,0,0.6),
         0 14px 36px rgba(0,0,0,0.85);
       display: grid;
-      grid-template-columns: 136px 1fr 136px;
-      grid-template-rows: 58px 1fr;
-      padding: 6px 10px;
+      grid-template-columns: 144px 1fr 144px;
+      grid-template-rows: 62px 1fr;
+      padding: 8px 12px;
       gap: 4px;
       position: relative;
     }
 
-    /* Masadaki Oyuncu Koltukları & Yüz Avatarları */
+    /* Masadaki Oyuncu Koltukları & Köşe Iskartaları */
+    .corner-tl { grid-column: 1; grid-row: 1; display: flex; align-items: flex-start; justify-content: flex-start; padding: 2px 0 0 6px; }
+    .corner-tr { grid-column: 3; grid-row: 1; display: flex; align-items: flex-start; justify-content: flex-end; padding: 2px 6px 0 0; }
     .seat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .seat-top { grid-column: 2; grid-row: 1; flex-direction: row; gap: 12px; }
-    .seat-left { grid-column: 1; grid-row: 1 / span 2; gap: 6px; }
-    .seat-right { grid-column: 3; grid-row: 1 / span 2; gap: 6px; }
+    .seat-top { grid-column: 2; grid-row: 1; flex-direction: row; }
+    .seat-left { grid-column: 1; grid-row: 2; }
+    .seat-right { grid-column: 3; grid-row: 2; }
 
     .p-card {
       background: rgba(12, 16, 14, 0.78);
@@ -148,14 +163,66 @@
     .discard-slot.can-draw { border: 2px solid #2ecc71; box-shadow: 0 0 12px rgba(46,204,113,0.75); cursor: pointer; }
     .discard-slot.drop-target { border: 2px solid #e74c3c; background: rgba(231,76,60,0.28); box-shadow: 0 0 12px rgba(231,76,60,0.6); }
 
-    /* MASA ORTASI: TAŞ TABLASI + DESTE */
-    .table-center { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 0; overflow: hidden; }
+    /* MASA ORTASI: DİKKAT ÇEKİCİ SIRA/SÜRE SİNYALİ + TAŞ TABLASI */
+    .table-center { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; overflow: hidden; }
 
-    .status-strip { display: flex; align-items: center; gap: 8px; width: 100%; justify-content: center; flex-shrink: 0; }
-    #turn-banner { background: rgba(0,0,0,0.65); border: 1px solid rgba(241,196,15,0.65); color: #f1c40f; padding: 2px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-    #turn-banner.my-turn { background: #f1c40f; color: #111; }
-    .timer-bar-wrap { width: 70px; height: 7px; background: rgba(0,0,0,0.5); border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }
-    .timer-bar-fill { height: 100%; width: 100%; background: #2ecc71; transition: width 0.25s linear; }
+    .turn-hud-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      background: rgba(10, 18, 14, 0.84);
+      border: 2px solid rgba(241, 196, 15, 0.45);
+      border-radius: 12px;
+      padding: 5px 12px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .turn-hud-box.my-turn {
+      background: linear-gradient(90deg, rgba(241, 196, 15, 0.22), rgba(46, 204, 113, 0.18));
+      border-color: #f1c40f;
+      box-shadow: 0 0 14px rgba(241, 196, 15, 0.55);
+    }
+    .turn-hud-box.warn-signal {
+      border-color: #f39c12;
+      animation: warnBeacon 1s ease-in-out infinite;
+    }
+    .turn-hud-box.urgent-signal {
+      background: linear-gradient(90deg, rgba(231, 76, 60, 0.38), rgba(192, 57, 43, 0.28));
+      border-color: #ff4d4d;
+      animation: urgentSignal 0.55s ease-in-out infinite;
+    }
+    @keyframes warnBeacon {
+      0%, 100% { box-shadow: 0 0 10px rgba(243, 156, 18, 0.5); }
+      50% { box-shadow: 0 0 22px rgba(243, 156, 18, 0.95); }
+    }
+    @keyframes urgentSignal {
+      0%, 100% { box-shadow: 0 0 10px rgba(255, 77, 77, 0.55), inset 0 0 8px rgba(255, 77, 77, 0.25); transform: scale(1); }
+      50% { box-shadow: 0 0 28px rgba(255, 60, 60, 1), inset 0 0 16px rgba(255, 77, 77, 0.45); transform: scale(1.015); }
+    }
+
+    #turn-banner { color: #f1c40f; font-size: 12.5px; font-weight: 800; letter-spacing: 0.2px; text-align: left; }
+    .turn-hud-box.my-turn #turn-banner { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+
+    .turn-timer-group { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .turn-timer-badge {
+      background: #2ecc71;
+      color: #072212;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 8px;
+      min-width: 44px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .turn-hud-box.warn-signal .turn-timer-badge { background: #f1c40f; color: #111; }
+    .turn-hud-box.urgent-signal .turn-timer-badge { background: #ff3b30; color: #fff; animation: blink 0.5s infinite; }
+
+    .timer-bar-wrap { width: 92px; height: 10px; background: rgba(0,0,0,0.55); border-radius: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); }
+    .timer-bar-fill { height: 100%; width: 100%; background: #2ecc71; transition: width 0.2s linear; }
 
     /* Masanın Ortasındaki Gömülü Taş Tablası */
     .center-board-tray {
@@ -185,7 +252,11 @@
     /* ALT ALAN: AHŞAP ISTAKA (TABLA) + ALTINDA YARDIMCI ARAÇLAR */
     .bottom-dock { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 10px 8px; flex-shrink: 0; }
 
-    .player-rack-row { display: flex; align-items: center; gap: 10px; }
+    .player-rack-row { display: flex; align-items: flex-end; gap: 12px; }
+    .rack-side-left { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+    .rack-side-right { display: flex; align-items: flex-end; gap: 12px; flex-shrink: 0; padding-bottom: 4px; }
+    .slot-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .slot-col-label { font-size: 9.5px; color: #ccc; font-weight: 700; }
 
     /* Gerçekçi 3D Ahşap Istaka (Taş Tablası) */
     .wooden-rack {
@@ -203,7 +274,7 @@
     }
     .rack-ledge {
       position: relative;
-      width: min(588px, calc(100vw - 210px));
+      width: min(588px, calc(100vw - 280px));
       min-width: 340px;
       height: 58px;
       padding: 6px;
@@ -339,10 +410,16 @@
       left: 50%;
       right: auto;
       transform: translate(-50%, -50%);
-      width: 430px;
+      width: 470px;
       border-color: #f1c40f;
       padding: 16px 18px;
     }
+    .confirm-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9500; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+    .confirm-backdrop.show { display: flex; }
+    .confirm-card { background: #191f1d; border: 2px solid #e74c3c; border-radius: 12px; padding: 18px 20px; width: 320px; max-width: 92vw; text-align: center; box-shadow: 0 14px 36px rgba(0,0,0,0.9); }
+    .confirm-card h3 { margin: 0 0 8px; color: #f1c40f; font-size: 17px; }
+    .confirm-card p { margin: 0 0 14px; font-size: 12.5px; color: #ddd; line-height: 1.4; }
+    .confirm-actions { display: flex; gap: 8px; justify-content: center; }
     .lb-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .lb-header h2 { margin: 0; font-size: 16px; color: #f1c40f; }
     .lb-close-btn { background: rgba(255,255,255,0.1); color: #ddd; padding: 2px 7px; font-size: 11px; border-radius: 5px; }
@@ -392,6 +469,8 @@
     <hr style="border-color: rgba(255,255,255,0.14); margin: 12px 0;">
     <input id="roomCodeInput" type="text" placeholder="Oda Kodu (Örn: A1B2)" maxlength="6">
     <button class="btn-green btn-full" onclick="joinRoom()">Odaya Katıl</button>
+    <div style="font-size:11px; color:#f1c40f; font-weight:700; margin-top:12px; text-align:left;">Açık Lobiler:</div>
+    <div class="lobby-rooms" id="lobbyRooms"><div class="lobby-room-empty">Şu an açık oda yok</div></div>
   </div>
 
   <!-- BEKLEME ODASI -->
@@ -403,6 +482,7 @@
     <ul class="player-list" id="waitingPlayers"></ul>
     <button class="btn-gold btn-full" onclick="socket.emit('addBot')">+ Bot Ekle (4 Kişiye Tamamla)</button>
     <button class="btn-green btn-full" id="startBtn" onclick="socket.emit('startGame')" style="display:none;">Oyunu Başlat (4/4)</button>
+    <button class="btn-red btn-full" onclick="confirmLeaveRoom()">🚪 Odadan Ayrıl</button>
   </div>
 
   <!-- OYUN EKRANI -->
@@ -410,19 +490,25 @@
     <!-- ÜST HUD -->
     <div class="hud-bar">
       <div class="hud-group">
+        <button class="btn-red" style="padding:4px 10px; font-size:11px;" onclick="confirmLeaveRoom()">🚪 Ayrıl</button>
         <span>Oda: <strong id="hudCode" style="color:#f1c40f; cursor:pointer; text-decoration:underline;" onclick="copyCode()" title="Kopyalamak için tıkla"></strong></span>
         <span class="hud-pill" id="hudRound">El 1/5</span>
         <span class="hud-pill" id="hudMode">Katlamasız</span>
       </div>
       <div class="hud-group">
         <span class="hud-pill" id="hudThreshold" style="color:#2ecc71;">Baraj: 101p / 5 Çift</span>
-        <button class="btn-dark" id="leaderboardToggleBtn" style="padding:2px 8px; font-size:10.5px;" onclick="toggleLeaderboard()">🏆 Liderlik ▾</button>
+        <button class="btn-leaderboard" id="leaderboardToggleBtn" onclick="toggleLeaderboard()">🏆 Liderlik Tablosu ▾</button>
       </div>
     </div>
 
     <!-- ORTADAKİ GERÇEKÇİ OKEY MASASI -->
     <div class="room-stage">
       <div class="okey-table">
+        <!-- SOL ÜST KÖŞE: ÜST OYUNCUNUN ATTIĞI TAŞ -->
+        <div class="corner-tl">
+          <div class="discard-slot" id="discard-top" title="Üst Oyuncunun Attığı Taş">Boş</div>
+        </div>
+
         <!-- ÜST OYUNCU -->
         <div class="seat seat-top">
           <div class="p-card" id="card-top">
@@ -430,11 +516,15 @@
             <div class="avatar-circle" id="av-top"></div>
             <div class="p-info">
               <span class="p-name" id="name-top">Üst</span>
-              <span class="p-meta" id="meta-top">0p</span>
+              <span class="p-meta" id="meta-top"></span>
               <div class="mini-rack" id="rack-top"></div>
             </div>
           </div>
-          <div class="discard-slot" id="discard-top">Üst</div>
+        </div>
+
+        <!-- SAĞ ÜST KÖŞE: SAĞ OYUNCUNUN ATTIĞI TAŞ -->
+        <div class="corner-tr">
+          <div class="discard-slot" id="discard-right" title="Sağ Oyuncunun Attığı Taş">Boş</div>
         </div>
 
         <!-- SOL OYUNCU -->
@@ -444,18 +534,20 @@
             <div class="avatar-circle" id="av-left"></div>
             <div class="p-info">
               <span class="p-name" id="name-left">Sol</span>
-              <span class="p-meta" id="meta-left">0p</span>
+              <span class="p-meta" id="meta-left"></span>
               <div class="mini-rack" id="rack-left"></div>
             </div>
           </div>
-          <div class="discard-slot" id="discard-left" onclick="drawFromDiscard()" title="Soldan Taş Al">Sol</div>
         </div>
 
         <!-- MASA ORTASI TAŞ TABLASI -->
         <div class="table-center">
-          <div class="status-strip">
+          <div class="turn-hud-box" id="turnHudBox">
             <div id="turn-banner">Oyun Başladı</div>
-            <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+            <div class="turn-timer-group">
+              <span class="turn-timer-badge" id="turnTimerPill">45s</span>
+              <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+            </div>
           </div>
 
           <div class="center-board-tray">
@@ -463,13 +555,6 @@
               <div class="deck-box">
                 <span>Gösterge</span>
                 <div id="indicatorSlot"></div>
-              </div>
-              <div class="deck-box">
-                <span>Ortadan Çek</span>
-                <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()">
-                  <span>🀄</span>
-                  <small id="deckCount">0</small>
-                </div>
               </div>
               <div class="deck-box">
                 <span>Okey</span>
@@ -490,25 +575,30 @@
             <div class="avatar-circle" id="av-right"></div>
             <div class="p-info">
               <span class="p-name" id="name-right">Sağ</span>
-              <span class="p-meta" id="meta-right">0p</span>
+              <span class="p-meta" id="meta-right"></span>
               <div class="mini-rack" id="rack-right"></div>
             </div>
           </div>
-          <div class="discard-slot" id="discard-right">Sağ</div>
         </div>
       </div>
     </div>
 
-    <!-- ALT KISIM: AHŞAP ISTAKA (TABLA) + ALTINDA YARDIMCI ARAÇLAR -->
+    <!-- ALT KISIM: SOLDAN AL + SENİN KARTIN | AHŞAP ISTAKA | ORTADAN ÇEK + BURAYA AT -->
     <div class="bottom-dock">
       <div class="player-rack-row">
-        <!-- SENİN KARTIN -->
-        <div class="p-card" id="card-me" style="min-width:112px;">
-          <span class="timer-pill" id="timer-me">45s</span>
-          <div class="avatar-circle" id="av-me"></div>
-          <div class="p-info">
-            <span class="p-name" id="name-me">Sen</span>
-            <span class="p-meta" id="meta-me">0p</span>
+        <div class="rack-side-left">
+          <div class="slot-col">
+            <div class="discard-slot" id="discard-left" onclick="drawFromDiscard()" title="Soldan Taş Al">Boş</div>
+            <span class="slot-col-label">Soldan Al</span>
+          </div>
+          <!-- SENİN KARTIN -->
+          <div class="p-card" id="card-me" style="min-width:112px;">
+            <span class="timer-pill" id="timer-me">45s</span>
+            <div class="avatar-circle" id="av-me"></div>
+            <div class="p-info">
+              <span class="p-name" id="name-me">Sen</span>
+              <span class="p-meta" id="meta-me">0p</span>
+            </div>
           </div>
         </div>
 
@@ -518,10 +608,19 @@
           <div class="rack-ledge" id="row2"></div>
         </div>
 
-        <!-- TAŞ ATMA KUTUSU -->
-        <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
-          <div class="discard-slot" id="discard-me" onclick="discardSelected()" title="Atacağın taşı buraya sürükle veya tıkla">At</div>
-          <span style="font-size:9.5px; color:#bbb;">Buraya At</span>
+        <!-- ORTADAN ÇEK & TAŞ ATMA KUTUSU -->
+        <div class="rack-side-right">
+          <div class="slot-col">
+            <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Ortadan Taş Çek">
+              <span>🀄</span>
+              <small id="deckCount">0</small>
+            </div>
+            <span class="slot-col-label">Ortadan Çek</span>
+          </div>
+          <div class="slot-col">
+            <div class="discard-slot" id="discard-me" onclick="discardSelected()" title="Atacağın taşı buraya sürükle veya tıkla">At</div>
+            <span class="slot-col-label">Buraya At</span>
+          </div>
         </div>
       </div>
 
@@ -529,7 +628,6 @@
       <div class="toolbar-under">
         <button class="btn-blue" onclick="autoSortRuns()">✨ Seri Diz</button>
         <button class="btn-purple" onclick="autoSortPairs()">👯 Çift Diz</button>
-        <button class="btn-dark" id="lockToggleBtn" onclick="toggleGlobalLock()" title="Kilitliyken seri ve çiftler tek parça halinde sürüklenir">🔓 Kilit: Kapalı</button>
         <button class="btn-green" id="openRunBtn" onclick="openRackRuns()">🔥 101 Aç (0p)</button>
         <button class="btn-purple" id="openPairBtn" onclick="openRackPairs()">💎 5 Çift Aç (0/5)</button>
         <button class="btn-gold" id="returnDiscardBtn" onclick="socket.emit('returnDiscard')" style="display:none;">↩️ Geri Bırak</button>
@@ -548,11 +646,29 @@
     <div class="lb-sub" id="lbSub">101 Okey’de en düşük toplam puan 1. sıradadır.</div>
     <table>
       <thead>
-        <tr><th style="width:36px;">Sıra</th><th>Oyuncu</th><th style="text-align:right;">Bu El</th><th style="text-align:right;">Toplam</th></tr>
+        <tr>
+          <th style="width:36px;">Sıra</th>
+          <th>Oyuncu</th>
+          <th style="text-align:right;">El Puanı</th>
+          <th style="text-align:right;">Ceza</th>
+          <th style="text-align:right;">Toplam</th>
+        </tr>
       </thead>
       <tbody id="lbBody"></tbody>
     </table>
     <div id="lbFooter"></div>
+  </div>
+
+  <!-- ÇIKIŞ ONAY MODALI -->
+  <div class="confirm-backdrop" id="confirmModal">
+    <div class="confirm-card">
+      <h3>🚪 Odadan Ayrıl</h3>
+      <p id="confirmMsg">Çıkmak istiyor musun?</p>
+      <div class="confirm-actions">
+        <button class="btn-dark" onclick="closeConfirmModal()">Vazgeç</button>
+        <button class="btn-red" onclick="doLeaveRoom()">Evet, Ayrıl</button>
+      </div>
+    </div>
   </div>
 
 <script>
@@ -655,12 +771,67 @@
     socket.emit('createRoom', { playerName, avatarId: selectedAvatar, katlamali, maxRounds, turnDuration });
   }
 
-  function joinRoom() {
+  function joinRoom(codeOverride) {
     const playerName = getEnteredName();
-    const code = document.getElementById('roomCodeInput').value.trim();
+    const code = (codeOverride || document.getElementById('roomCodeInput').value).trim();
     if (!code) return showToast('Oda kodunu gir!', 'error');
     socket.emit('joinRoom', { code, playerName, avatarId: selectedAvatar });
   }
+
+  socket.on('lobbyList', (list) => {
+    const el = document.getElementById('lobbyRooms');
+    if (!el) return;
+    if (!list || list.length === 0) {
+      el.innerHTML = '<div class="lobby-room-empty">Şu an açık oda yok</div>';
+      return;
+    }
+    el.innerHTML = list.map(r => `
+      <div class="lobby-room-item">
+        <div>
+          <strong style="color:#f1c40f;">${r.code}</strong> • ${r.hostName}
+          <div style="color:#aaa; font-size:10px;">${r.playerCount}/4 • ${r.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${r.maxRounds} El</div>
+        </div>
+        <button class="btn-green" onclick="joinRoom('${r.code}')">Katıl</button>
+      </div>
+    `).join('');
+  });
+
+  function confirmLeaveRoom() {
+    if (!state) return;
+    document.getElementById('confirmMsg').innerText = state.started
+      ? 'Oyundan ayrılıp lobiye dönmek istiyor musun? (Yerine bot geçecektir)'
+      : 'Bekleme odasından ayrılıp lobiye dönmek istiyor musun?';
+    document.getElementById('confirmModal').classList.add('show');
+  }
+
+  function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('show');
+  }
+
+  function doLeaveRoom() {
+    closeConfirmModal();
+    socket.emit('leaveRoom');
+  }
+
+  socket.on('leftRoom', () => {
+    state = null;
+    rackItems = [];
+    lockedGroups = [];
+    globalLock = false;
+    selectedTileId = null;
+    selectedGroupIds = null;
+    leaderboardOpen = false;
+    localDeadline = 0;
+    nextRoundDeadline = 0;
+
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('waiting').style.display = 'none';
+    document.getElementById('lobby').style.display = 'block';
+    document.getElementById('leaderboardBackdrop').className = 'lb-backdrop';
+    document.getElementById('leaderboardDrawer').className = 'lb-drawer';
+    socket.emit('getLobbyList');
+    showToast('Odadan ayrıldın.', 'info');
+  });
 
   // KESİN ÇALIŞAN KOPYALAMA SİSTEMİ
   function copyCode(btnEl) {
@@ -717,18 +888,29 @@
     const remMs = Math.max(0, localDeadline - Date.now());
     const sec = Math.ceil(remMs / 1000);
     const pct = Math.min(100, Math.max(0, (remMs / (state.turnDuration * 1000)) * 100));
+    const isMyTurn = state.turn === state.myIndex;
+
+    const hudBox = document.getElementById('turnHudBox');
+    if (hudBox) {
+      hudBox.classList.toggle('my-turn', isMyTurn);
+      hudBox.classList.toggle('warn-signal', sec <= 15 && sec > 8);
+      hudBox.classList.toggle('urgent-signal', sec <= 8);
+    }
+
+    const timerBadge = document.getElementById('turnTimerPill');
+    if (timerBadge) timerBadge.innerText = `⏱️ ${sec}s`;
 
     const fill = document.getElementById('timerBarFill');
     if (fill) {
       fill.style.width = pct + '%';
-      fill.style.background = sec <= 10 ? '#e74c3c' : (sec <= 20 ? '#f1c40f' : '#2ecc71');
+      fill.style.background = sec <= 8 ? '#ff3b30' : (sec <= 15 ? '#f1c40f' : '#2ecc71');
     }
 
     ['me', 'right', 'top', 'left'].forEach(pos => {
       const pill = document.getElementById(`timer-${pos}`);
       if (pill) {
         pill.innerText = sec + 's';
-        pill.className = `timer-pill ${sec <= 10 ? 'low' : ''}`;
+        pill.className = `timer-pill ${sec <= 8 ? 'low' : ''}`;
       }
     });
   }, 200);
@@ -814,26 +996,6 @@
     } else {
       lockedGroups.push({ tileIds: [...tileIds] });
       if (selectedTileId && tileIds.includes(selectedTileId)) selectedTileId = null;
-    }
-    resolveAllRows();
-    renderRack();
-  }
-
-  function toggleGlobalLock() {
-    const { segments } = analyzeRack();
-    const allGroups = segments.filter(s => s.kind === 'set' || s.kind === 'pair');
-    const allAlreadyLocked = allGroups.length > 0 && allGroups.every(g => isGroupLocked(g.tiles.map(t => t.id)));
-
-    if (globalLock || allAlreadyLocked) {
-      globalLock = false;
-      lockedGroups = [];
-      selectedGroupIds = null;
-      showToast('🔓 Grup kilidi açıldı — taşları tek tek taşıyabilirsin.', 'info');
-    } else {
-      globalLock = true;
-      lockedGroups = allGroups.map(g => ({ tileIds: g.tiles.map(t => t.id) }));
-      selectedTileId = null;
-      showToast('🔒 Gruplar kilitlendi — seri ve çiftleri bütün halde sürükleyebilirsin!', 'success');
     }
     resolveAllRows();
     renderRack();
@@ -973,16 +1135,19 @@
       }
     });
 
+    const hudBox = document.getElementById('turnHudBox');
     const banner = document.getElementById('turn-banner');
+    if (hudBox) {
+      hudBox.classList.toggle('my-turn', isMyTurn);
+      if (state.roundSummary) hudBox.classList.remove('warn-signal', 'urgent-signal');
+    }
     if (isMyTurn) {
-      banner.className = 'my-turn';
       banner.innerText = state.phase === 'draw'
-        ? '👉 SIRA SENDE: Ortadan taş çek veya soldan al'
-        : '👉 SIRA SENDE: Diz, 101/5 Çift aç veya 1 taş at';
+        ? '👉 SIRA SENDE: Sağ alttan (Ortadan) veya Sol alttan taş çek!'
+        : '👉 SIRA SENDE: Seri/Çift diz, el aç ya da sağ alta 1 taş at!';
     } else {
-      banner.className = '';
       const activeP = state.players[state.turn];
-      banner.innerText = `⏳ Sıra: ${activeP.name} (${state.phase === 'draw' ? 'taş çekiyor' : 'düşünüyor'})`;
+      banner.innerText = `⏳ Sıra: ${activeP.name} (${state.phase === 'draw' ? 'taş çekiyor...' : 'hamle düşünüyor...'})`;
     }
 
     const openedZone = document.getElementById('openedZone');
@@ -1316,15 +1481,6 @@
     document.getElementById('openPairBtn').innerText = me && me.hasOpened && me.openedByPairs
       ? `💎 Çift İndir (${shownPairs})`
       : `💎 ${minP} Çift Aç (${shownPairs}/${minP})`;
-
-    const allGroupSegs = segments.filter(s => s.kind === 'set' || s.kind === 'pair');
-    const allLocked = allGroupSegs.length > 0 && allGroupSegs.every(s => s.locked);
-    const lockBtn = document.getElementById('lockToggleBtn');
-    if (lockBtn) {
-      const active = globalLock || allLocked;
-      lockBtn.className = active ? 'btn-gold' : 'btn-dark';
-      lockBtn.innerText = active ? '🔒 Kilit: Açık' : '🔓 Kilit: Kapalı';
-    }
 
     const activeDragIds = dragState && dragState.active ? new Set(dragState.tileIds) : null;
 
@@ -1845,7 +2001,7 @@
       backdrop.className = 'lb-backdrop show';
       drawer.className = 'lb-drawer round-end';
       closeBtn.style.display = 'none';
-      if (toggleBtn) toggleBtn.innerText = '🏆 Liderlik ▾';
+      if (toggleBtn) toggleBtn.innerText = '🏆 Liderlik Tablosu ▾';
 
       titleEl.innerText = state.gameOver ? '🏆 OYUN BİTTİ!' : `🏁 ${s.round}. EL BİTTİ!`;
       subEl.innerText = `Kazanan: ${s.winnerName} • Toplam Puana Göre Sıralama`;
@@ -1854,13 +2010,16 @@
       bodyEl.innerHTML = rows.map((r, i) => {
         const rank = i + 1;
         const rankCls = rank <= 3 ? `r${rank}` : '';
-        const penaltyTxt = r.islekPenalty > 0 ? ` <small style="color:#e74c3c;">(+${r.islekPenalty} ceza)</small>` : '';
+        const penaltyHtml = r.islekPenalty > 0
+          ? `<span style="color:#ff6b6b; font-weight:800;">+${r.islekPenalty}</span>`
+          : `<span style="color:#7f8c8d;">0</span>`;
         const isMe = r.index !== undefined ? r.index === state.myIndex : r.name === myName;
         return `
           <tr class="${r.isWinner ? 'win-row' : ''} ${isMe ? 'me-row' : ''}">
             <td><span class="rank-pill ${rankCls}">${rank}.</span></td>
-            <td><strong>${r.name}</strong><br><small style="color:#aaa;">${r.note}${penaltyTxt}</small></td>
-            <td style="text-align:right; font-weight:700;">${formatScoreDelta(r.totalRound)}</td>
+            <td><strong>${r.name}</strong><br><small style="color:#aaa;">${r.note}</small></td>
+            <td style="text-align:right; font-weight:700;">${formatScoreDelta(r.endScore)}</td>
+            <td style="text-align:right;">${penaltyHtml}</td>
             <td style="text-align:right;"><strong style="color:#f1c40f;">${r.totalScore}</strong></td>
           </tr>
         `;
@@ -1884,7 +2043,7 @@
     backdrop.className = 'lb-backdrop';
     drawer.className = `lb-drawer ${leaderboardOpen ? 'open' : ''}`;
     closeBtn.style.display = 'inline-block';
-    if (toggleBtn) toggleBtn.innerText = leaderboardOpen ? '🏆 Liderlik ▴' : '🏆 Liderlik ▾';
+    if (toggleBtn) toggleBtn.innerText = leaderboardOpen ? '🏆 Liderlik Tablosu ▴' : '🏆 Liderlik Tablosu ▾';
 
     if (!leaderboardOpen) return;
 
@@ -1895,14 +2054,17 @@
     bodyEl.innerHTML = sorted.map((p, i) => {
       const rank = i + 1;
       const rankCls = rank <= 3 ? `r${rank}` : '';
-      const currentRoundTxt = p.roundPenalty > 0 ? `+${p.roundPenalty} ceza` : '0';
-      const lastTxt = p.lastRoundScore !== null ? `<br><small style="color:#aaa;">Son el: ${formatScoreDelta(p.lastRoundScore)}</small>` : '';
+      const roundScoreTxt = p.lastRoundScore !== null ? formatScoreDelta(p.lastRoundScore) : '-';
+      const penaltyHtml = p.roundPenalty > 0
+        ? `<span style="color:#ff6b6b; font-weight:800;">+${p.roundPenalty}</span>`
+        : `<span style="color:#7f8c8d;">0</span>`;
       const liveTotal = p.totalScore + p.roundPenalty;
       return `
         <tr class="${rank === 1 ? 'win-row' : ''} ${p.index === state.myIndex ? 'me-row' : ''}">
           <td><span class="rank-pill ${rankCls}">${rank}.</span></td>
-          <td><strong>${p.name}</strong>${lastTxt}</td>
-          <td style="text-align:right;">${currentRoundTxt}</td>
+          <td><strong>${p.name}</strong></td>
+          <td style="text-align:right; color:#ccc;">${roundScoreTxt}</td>
+          <td style="text-align:right;">${penaltyHtml}</td>
           <td style="text-align:right;"><strong style="color:#f1c40f;">${liveTotal}</strong></td>
         </tr>
       `;
