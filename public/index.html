@@ -1490,7 +1490,7 @@
     #portraitWarning h2 { margin: 0; font-size: 20px; }
     #portraitWarning p { margin: 0; font-size: 13px; color: #cfc3af; max-width: 280px; }
     @keyframes rotatePhone { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } }
-    @media (orientation: portrait) and (max-width: 900px) {
+    @media (orientation: portrait) and (max-width: 699px) {
       #portraitWarning { display: flex; }
     }
 
@@ -2124,6 +2124,61 @@
         transform-origin: center center !important;
       }
     }
+
+    /* =====================================================================
+       DÜŞÜK/ORTA SEVİYE MOBİL GPU OPTİMİZASYONU (PowerVR / Mali - <=900px / <=550px)
+       ===================================================================== */
+    @media (max-width: 900px), (max-height: 550px) {
+      *, *::before, *::after {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        will-change: auto !important;
+      }
+      .drag-ghost {
+        will-change: transform !important;
+      }
+      .lounge-bg svg {
+        filter: none !important;
+      }
+      .card-box,
+      #waiting.card-box,
+      .player-card,
+      .hud-pill,
+      .sound-control-wrap,
+      .chat-panel,
+      .leaderboard-panel,
+      .waiting-seat,
+      .rack-summary-box,
+      .mode-card {
+        background: rgba(14, 18, 28, 0.94) !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      }
+      .turn-banner {
+        background: rgba(18, 24, 36, 0.95) !important;
+        box-shadow: none !important;
+        border: 1.5px solid rgba(250, 204, 21, 0.65) !important;
+      }
+      .player-card.active-turn {
+        box-shadow: none !important;
+        border: 1.5px solid #facc15 !important;
+      }
+      .player-card.active-turn .p-avatar-wrap::before {
+        filter: none !important;
+      }
+      .toolbar-center button,
+      .side-action-btn,
+      #btnOpenHand:not(:disabled) {
+        box-shadow: none !important;
+      }
+      .tile {
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45) !important;
+      }
+      .drop-guide {
+        box-shadow: none !important;
+        border: 2px solid #facc15 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2735,8 +2790,15 @@
     }
   }
 
+  function updatePortraitWarning() {
+    const pw = document.getElementById('portraitWarning');
+    if (!pw) return;
+    pw.style.display = (window.innerWidth < 700 && window.innerHeight > window.innerWidth) ? 'flex' : 'none';
+  }
+
   window.__gameScale = 1;
   function applyMobileScale() {
+    updatePortraitWarning();
     const gameEl = document.getElementById('game');
     if (!gameEl) return;
     const vw = window.innerWidth;
