@@ -13,14 +13,24 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif; }
-    body {
+    html, body {
       margin: 0;
+      min-height: 100dvh;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+    body {
       background: radial-gradient(circle at center, #261912 0%, #120b08 100%);
       color: #fff;
-      overflow: hidden;
-      height: 100vh;
       display: flex;
       flex-direction: column;
+    }
+    body.in-game {
+      height: 100dvh !important;
+      overflow: hidden !important;
+      touch-action: none !important;
     }
 
     /* Kaliteli Bildirim Kartları (Üst Oyuncuyu Kapatmaz) */
@@ -1453,8 +1463,7 @@
     .lobby-pane.active { display: block; animation: fadeSlide 0.18s ease; }
 
     /* Mobil Dikey Ekran Uyarısı & 100dvh Ölçekleme */
-    body { height: 100dvh; }
-    #game { height: 100dvh; transform-origin: top center; }
+    #game { height: 100dvh; width: 100vw; overflow: hidden; touch-action: none; transform-origin: top center; }
     #portraitWarning {
       display: none;
       position: fixed;
@@ -2075,6 +2084,161 @@
       color: #f8fafc !important;
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
     }
+    /* =====================================================================
+       MOBİL TAM EKRAN BUTONU & YATAY MOBİL TAM SIĞDIRMA (max-height: 550px)
+       ===================================================================== */
+    .btn-fullscreen {
+      display: none;
+      padding: 4px 8px;
+      font-size: 11px;
+      border: 1px solid rgba(216, 178, 99, 0.42);
+      color: #f0cf7b;
+      background: rgba(14, 18, 28, 0.85);
+      border-radius: 8px;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    @media (max-width: 1024px), (max-height: 550px) {
+      .btn-fullscreen { display: inline-flex; }
+    }
+
+    @media (max-height: 550px) {
+      body.in-game {
+        height: 100dvh !important;
+        width: 100vw !important;
+        overflow: hidden !important;
+        touch-action: none !important;
+      }
+      #game {
+        height: 100dvh !important;
+        width: 100vw !important;
+        display: flex;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+        touch-action: none !important;
+        transform: none !important;
+        margin-left: 0 !important;
+      }
+      .hud-bar {
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 32px !important;
+        padding: 2px 8px !important;
+        gap: 4px !important;
+        flex-shrink: 0 !important;
+      }
+      .hud-bar button, .hud-pill {
+        padding: 2px 7px !important;
+        font-size: 10px !important;
+        height: 24px !important;
+        line-height: 1 !important;
+      }
+      .sound-control-wrap {
+        padding: 1px 6px 1px 2px !important;
+        height: 24px !important;
+      }
+      .sound-slider { width: 52px !important; }
+
+      .table-area {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        padding: 2px 6px !important;
+        gap: 2px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      .player-card {
+        padding: 3px 7px !important;
+        gap: 5px !important;
+        border-radius: 9px !important;
+      }
+      .player-card .avatar-circle,
+      .player-card .p-avatar-wrap {
+        width: 24px !important;
+        height: 24px !important;
+      }
+      .player-card .p-name { font-size: 10px !important; max-width: 64px !important; }
+      .player-card .p-score, .player-card .p-status, .player-card .p-tiles-count { font-size: 9px !important; }
+
+      .okey-table {
+        flex: 1 1 auto !important;
+        min-height: 68px !important;
+        max-height: 135px !important;
+        padding: 5px 8px 10px !important;
+        margin: 0 auto !important;
+      }
+      .opened-set .tile {
+        width: 20px !important;
+        height: 28px !important;
+        font-size: 10px !important;
+      }
+      .turn-banner {
+        padding: 2px 10px !important;
+        font-size: 10px !important;
+        margin: 1px auto !important;
+        min-height: 22px !important;
+      }
+
+      /* Istaka & 14-15 taş yuvası yatayda tam sığsın */
+      .bottom-rack-area, .rack-section {
+        flex-shrink: 0 !important;
+        padding: 2px 4px 3px !important;
+        gap: 3px !important;
+      }
+      .wooden-rack {
+        padding: 4px 10px 6px !important;
+        max-width: min(94vw, 660px) !important;
+        width: 100% !important;
+      }
+      .rack-ledge {
+        height: 40px !important;
+        min-height: 40px !important;
+        background-image:
+          repeating-linear-gradient(
+            90deg,
+            transparent 0px,
+            transparent 34px,
+            rgba(255, 232, 185, 0.085) 34px,
+            rgba(255, 232, 185, 0.085) 35px,
+            rgba(0, 0, 0, 0.26) 35px,
+            rgba(0, 0, 0, 0.26) 36px
+          ),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(28, 17, 11, 0.28) 55%, rgba(255, 215, 145, 0.06) 100%) !important;
+      }
+      .tile {
+        width: 30px !important;
+        height: 36px !important;
+        border-bottom-width: 3px !important;
+      }
+      .tile .tile-num { font-size: 14px !important; line-height: 1 !important; }
+      .tile .tile-dot { width: 5px !important; height: 5px !important; }
+      .discard-slot {
+        width: 34px !important;
+        height: 44px !important;
+      }
+      .discard-slot .tile.discard-size {
+        width: 26px !important;
+        height: 36px !important;
+      }
+      .bank-box {
+        padding: 4px 6px !important;
+        gap: 5px !important;
+      }
+      .toolbar-center {
+        gap: 5px !important;
+        padding: 2px 0 !important;
+      }
+      .toolbar-center button,
+      .side-action-btn {
+        padding: 4px 9px !important;
+        font-size: 10.5px !important;
+        min-height: 26px !important;
+        border-radius: 7px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2250,6 +2414,10 @@
       </div>
       <div class="hud-group">
         <button class="btn-dark btn-ic" style="padding:5px 10px; font-size:11.5px; border:1px solid rgba(216,178,99,0.35); color:#f0cf7b; background:#1c150f;" onclick="copyInviteLink(this)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Davet Linki Kopyala</button>
+        <button class="btn-fullscreen" id="fullscreenBtn" onclick="toggleFullscreen()" title="Tam Ekran">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span>Tam Ekran</span>
+        </button>
         <div class="sound-control-wrap" title="Ses Seviyesi">
           <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
           <input type="range" id="soundVolumeSlider" class="sound-slider" min="0" max="100" value="80" oninput="onVolumeChange(this.value)" aria-label="Ses Seviyesi">
@@ -2670,23 +2838,26 @@
     document.getElementById('tabPaneJoin').classList.toggle('active', tab === 'join');
   }
 
+  function toggleFullscreen() {
+    const docEl = document.documentElement;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFs) {
+      if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+      else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }
+
   function applyMobileScale() {
     const gameEl = document.getElementById('game');
     if (!gameEl) return;
-    const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    if (vh < 660 && vw > vh) {
-      const scale = Math.max(0.54, Math.min(1, vh / 700, vw / 1160));
-      gameEl.style.transform = `scale(${scale})`;
-      gameEl.style.width = `${(100 / scale).toFixed(2)}vw`;
-      gameEl.style.height = `${(100 / scale).toFixed(2)}dvh`;
-      gameEl.style.marginLeft = `${((vw - vw / scale) / 2).toFixed(1)}px`;
-    } else {
-      gameEl.style.transform = '';
-      gameEl.style.width = '';
-      gameEl.style.height = '';
-      gameEl.style.marginLeft = '';
-    }
+    // max-height: 550px yatay mobil görünümde CSS flex 100dvh tam sığdırma kullanır (transform yok)
+    gameEl.style.transform = '';
+    gameEl.style.width = '';
+    gameEl.style.height = '';
+    gameEl.style.marginLeft = '';
   }
   window.addEventListener('resize', applyMobileScale);
   window.addEventListener('orientationchange', () => setTimeout(applyMobileScale, 150));
@@ -3039,6 +3210,7 @@
     localStorage.removeItem('okey101_session');
     try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
     document.getElementById('game').style.display = 'none';
+    document.body.classList.remove('in-game');
     document.getElementById('waiting').style.display = 'none';
     document.getElementById('lobby').style.display = 'block';
     document.getElementById('leaderboardBackdrop').className = 'lb-backdrop';
@@ -3255,6 +3427,7 @@
       document.getElementById('lobby').style.display = 'none';
       document.getElementById('waiting').style.display = 'none';
       document.getElementById('game').style.display = 'flex';
+      document.body.classList.add('in-game');
       if (isNewRound) {
         rackItems = [];
         lockedGroups = [];
