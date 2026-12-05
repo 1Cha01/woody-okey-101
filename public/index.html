@@ -1060,6 +1060,135 @@
     .av-opt { width: 44px; height: 44px; border: 2px solid rgba(216, 178, 99, 0.22); background: #1a140e; }
     .av-opt.picked { border-color: #f0cf7b; box-shadow: 0 0 14px rgba(240, 207, 123, 0.65); }
     .hud-bar .btn-red { background: rgba(160, 48, 38, 0.26); color: #f5b7b1; border: 1px solid rgba(210, 80, 70, 0.42); border-radius: 8px; }
+
+    /* =====================================================================
+       SADE KOYU CEVİZ MASA + METAL KÖŞEBENT + AÇIK AHŞAP ISTAKA + SOHBET
+       ===================================================================== */
+
+    /* Ortadaki yeşil çuhayı kaldır, tamamen koyu ceviz ahşap masa */
+    .center-board-tray::before { display: none !important; }
+    .center-board-tray { padding: 22px 62px 10px; }
+
+    /* Metal köşebentler (4 köşe + perçin vidaları) */
+    .table-bracket {
+      position: absolute;
+      width: 34px;
+      height: 22px;
+      background: linear-gradient(135deg, #b8bcc0 0%, #6f7479 45%, #3d4145 100%);
+      border: 1px solid #222528;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.55);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .table-bracket::before, .table-bracket::after {
+      content: '';
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #eef1f3, #4a4e52);
+      box-shadow: 0 1px 1px rgba(0,0,0,0.7);
+      top: 8px;
+    }
+    .table-bracket::before { left: 6px; }
+    .table-bracket::after { right: 6px; }
+    .tb-tl { top: 6px; left: 6px; border-radius: 10px 2px 6px 2px; }
+    .tb-tr { top: 6px; right: 6px; border-radius: 2px 10px 2px 6px; }
+    .tb-bl { bottom: -10px; left: 6px; border-radius: 2px 6px 2px 10px; }
+    .tb-br { bottom: -10px; right: 6px; border-radius: 6px 2px 10px 2px; }
+
+    /* Açık renk gerçekçi ahşap (meşe/kayın) ıstaka */
+    .wooden-rack {
+      background:
+        repeating-linear-gradient(180deg, rgba(140, 95, 45, 0.08) 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(179deg, rgba(165, 115, 58, 0.09) 0 2px, transparent 2px 14px),
+        linear-gradient(180deg, #ebd2a7 0%, #d5b27c 48%, #bc935a 100%) !important;
+      box-shadow:
+        0 20px 36px rgba(0,0,0,0.82),
+        0 6px 0 #7b582d,
+        inset 0 2px 0 rgba(255, 248, 232, 0.72),
+        inset 0 -3px 0 rgba(95, 62, 24, 0.32) !important;
+    }
+    .rack-ledge {
+      background:
+        repeating-linear-gradient(180deg, rgba(145, 102, 52, 0.08) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, #d7b785 0%, #f1dbb4 28%, #f7e6c6 68%, #e4c694 100%) !important;
+      box-shadow: inset 0 5px 9px rgba(105, 68, 26, 0.32), inset 0 -1px 0 rgba(255,255,255,0.45) !important;
+    }
+    .rack-ledge::after {
+      background: linear-gradient(180deg, #f8ead0 0%, #d9b67f 50%, #a97f47 100%) !important;
+    }
+
+    /* Yeşil çuha zeminli Banka alanı (Kalan Taş + Açık Gösterge) */
+    .bank-box {
+      background:
+        radial-gradient(ellipse at 50% 35%, #249b5a 0%, #156e3d 65%, #0d4b29 100%) !important;
+      border: 2px solid #0b3c21 !important;
+      border-radius: 12px;
+      padding: 6px 10px 9px;
+      box-shadow: 0 6px 0 #082e19, 0 12px 22px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.3) !important;
+    }
+    .bank-title { color: #f5f2e6 !important; font-size: 11px; letter-spacing: 0.8px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+    .bank-row { display: flex; align-items: center; gap: 8px; }
+    .bank-col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bank-sub { font-size: 9px; color: rgba(255,255,255,0.85); font-weight: 700; }
+
+    /* Istaka solundaki Seriler / Çiftler bilgi kutusu */
+    .rack-stats-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: linear-gradient(180deg, rgba(28, 22, 17, 0.94), rgba(14, 10, 7, 0.96));
+      border: 1px solid rgba(216, 178, 99, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 82px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+      flex-shrink: 0;
+    }
+    .rack-stat-item { display: flex; flex-direction: column; gap: 1px; padding: 3px 0; }
+    .rack-stat-item + .rack-stat-item { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px; }
+    .rack-stat-label { font-size: 9.5px; color: #b5a48a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .rack-stat-val { font-size: 12.5px; color: #f0cf7b; font-weight: 900; }
+    .rack-stat-val.ready { color: #2ecc71; }
+
+    /* Sadeleştirilmiş Oyuncu Kartı & Açtı / Açmadı Etiketi */
+    .p-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-top: 2px;
+      background: rgba(255,255,255,0.08);
+      color: #bdb2a2;
+    }
+    .p-status.opened { background: rgba(46, 204, 113, 0.2); color: #58d68d; border: 1px solid rgba(46, 204, 113, 0.4); }
+
+    /* Sağ Üst Açılır-Kapanır Sade Sohbet Kutusu */
+    .chat-panel {
+      display: none;
+      position: fixed;
+      top: 48px;
+      right: 12px;
+      width: 280px;
+      max-width: 90vw;
+      background: rgba(20, 15, 11, 0.96);
+      border: 1.5px solid rgba(216, 178, 99, 0.45);
+      border-radius: 12px;
+      z-index: 8800;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.82);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .chat-panel.open { display: flex; animation: fadeSlide 0.18s ease; }
+    .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 11.5px; font-weight: 800; color: #f0cf7b; }
+    .chat-messages { height: 150px; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; text-align: left; }
+    .chat-msg { line-height: 1.3; word-break: break-word; color: #ece5d8; }
+    .chat-msg.sys { color: #b5a48a; font-style: italic; font-size: 11px; }
+    .chat-msg strong { color: #f0cf7b; }
+    .chat-form { display: flex; gap: 5px; padding: 6px 8px; border-top: 1px solid rgba(255,255,255,0.08); background: rgba(0,0,0,0.25); }
+    .chat-form input { margin: 0; padding: 6px 8px; font-size: 11.5px; flex: 1; }
+    .chat-form button { padding: 6px 10px; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -1156,18 +1285,31 @@
         <line x1="0" y1="324" x2="1440" y2="324" stroke="#8a6337" stroke-width="1" opacity="0.5"/>
       </svg>
     </div>
-    <!-- ÜST HUD -->
+    <!-- ÜST HUD (SADELEŞTİRİLMİŞ: SOLDA ODA & EL, SAĞDA SOHBET) -->
     <div class="hud-bar">
       <div class="hud-group">
-        <button class="btn-red" style="padding:5px 12px; font-size:12px;" onclick="confirmLeaveRoom()">🚪 Ayrıl</button>
-        <span class="hud-pill" style="cursor:pointer;" onclick="copyCode()" title="Oda kodunu kopyalamak için tıkla">🔑 Oda: <strong id="hudCode"></strong></span>
-        <span class="hud-pill" id="hudRound">🃏 El: 1/5</span>
-        <span class="hud-pill" id="hudMode">⚡ Mod: Katlamasız</span>
+        <button class="btn-red" style="padding:5px 10px; font-size:11.5px;" onclick="confirmLeaveRoom()">🚪 Ayrıl</button>
+        <span class="hud-pill" style="cursor:pointer;" onclick="copyCode()" title="Oda kodunu kopyalamak için tıkla">#<strong id="hudCode"></strong></span>
+        <span class="hud-pill" id="hudRound">1. El / 5</span>
+        <button class="btn-leaderboard" id="leaderboardToggleBtn" style="padding:5px 11px; font-size:11.5px;" onclick="toggleLeaderboard()">🏆 Liderlik ▾</button>
       </div>
       <div class="hud-group">
-        <span class="hud-pill" id="hudOkey" title="Bu elin Okey taşı (her taşın yerine geçer)">★ Okey: -</span>
-        <span class="hud-pill" id="hudThreshold" style="color:#2ecc71;">🎯 Baraj: 101p / 5 Çift</span>
-        <button class="btn-leaderboard" id="leaderboardToggleBtn" onclick="toggleLeaderboard()">🏆 Liderlik Tablosu ▾</button>
+        <button class="btn-dark" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()">💬 Sohbet ▾</button>
+      </div>
+    </div>
+
+    <!-- AÇILIR-KAPANIR SADE SOHBET KUTUSU -->
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-head">
+        <span>💬 Masa Sohbeti</span>
+        <button class="lb-close-btn" onclick="toggleChat(false)">✕</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg sys">Sistem: Oyun başladı. İyi eğlenceler!</div>
+      </div>
+      <div class="chat-form">
+        <input id="chatInput" type="text" placeholder="Sohbete başla..." maxlength="140" onkeydown="if(event.key==='Enter') sendChat()">
+        <button class="btn-gold" onclick="sendChat()">Gönder</button>
       </div>
     </div>
 
@@ -1180,6 +1322,7 @@
           <div class="avatar-circle" id="av-top"></div>
           <div class="p-info">
             <span class="p-name" id="name-top">Üst</span>
+            <span class="p-status" id="status-top">Açmadı</span>
             <span class="p-meta" id="meta-top"></span>
             <div class="mini-rack" id="rack-top"></div>
           </div>
@@ -1193,14 +1336,19 @@
           <div class="avatar-circle" id="av-left"></div>
           <div class="p-info">
             <span class="p-name" id="name-left">Sol</span>
+            <span class="p-status" id="status-left">Açmadı</span>
             <span class="p-meta" id="meta-left"></span>
             <div class="mini-rack" id="rack-left"></div>
           </div>
         </div>
       </div>
 
-      <!-- GENİŞ OKEY MASASI -->
+      <!-- KOYU CEVİZ AHŞAP & METAL KÖŞEBENTLİ MASA -->
       <div class="okey-table">
+        <div class="table-bracket tb-tl"></div>
+        <div class="table-bracket tb-tr"></div>
+        <div class="table-bracket tb-bl"></div>
+        <div class="table-bracket tb-br"></div>
         <div id="tableEventWrap"></div>
         <!-- SOL ÜST KÖŞE: ÜST OYUNCUNUN ATTIĞI TAŞ -->
         <div class="corner-tl">
@@ -1227,6 +1375,7 @@
           <div class="avatar-circle" id="av-right"></div>
           <div class="p-info">
             <span class="p-name" id="name-right">Sağ</span>
+            <span class="p-status" id="status-right">Açmadı</span>
             <span class="p-meta" id="meta-right"></span>
             <div class="mini-rack" id="rack-right"></div>
           </div>
@@ -1256,8 +1405,21 @@
             <div class="avatar-circle" id="av-me"></div>
             <div class="p-info">
               <span class="p-name" id="name-me">Sen</span>
+              <span class="p-status" id="status-me">Açmadı</span>
               <span class="p-meta" id="meta-me">0p</span>
             </div>
+          </div>
+        </div>
+
+        <!-- SERİLER / ÇİFTLER BİLGİ KUTUSU -->
+        <div class="rack-stats-box">
+          <div class="rack-stat-item">
+            <span class="rack-stat-label">Seriler</span>
+            <span class="rack-stat-val" id="statRuns">0/101</span>
+          </div>
+          <div class="rack-stat-item">
+            <span class="rack-stat-label">Çiftler</span>
+            <span class="rack-stat-val" id="statPairs">0/5</span>
           </div>
         </div>
 
@@ -1267,13 +1429,21 @@
           <div class="rack-ledge" id="row2"></div>
         </div>
 
-        <!-- BANKA KUTUSU & TAŞ ATMA KUTUSU -->
+        <!-- YEŞİL ÇUHA BANKA (KALAN TAŞ + AÇIK GÖSTERGE) & TAŞ ATMA -->
         <div class="rack-side-right">
           <div class="bank-box" id="bankBox">
-            <span class="bank-title">BANKA</span>
-            <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Bankadan (Ortadan) Taş Çek">
-              <span>🀫</span>
-              <small id="deckCount">0 Taş</small>
+            <span class="bank-title">Banka</span>
+            <div class="bank-row">
+              <div class="bank-col">
+                <div class="deck-pile" id="centerDeck" onclick="drawFromDeck()" title="Bankadan Taş Çek">
+                  <span style="font-size:16px; font-weight:900; color:#1c150f;" id="deckCount">0</span>
+                </div>
+                <span class="bank-sub">Kalan</span>
+              </div>
+              <div class="bank-col">
+                <div id="indicatorSlot" title="Açık Gösterge Taşı"></div>
+                <span class="bank-sub">Gösterge</span>
+              </div>
             </div>
           </div>
           <div class="slot-col">
@@ -1846,16 +2016,52 @@
     return div;
   }
 
+  let chatOpen = false;
+  function toggleChat(force) {
+    chatOpen = typeof force === 'boolean' ? force : !chatOpen;
+    const panel = document.getElementById('chatPanel');
+    const btn = document.getElementById('chatToggleBtn');
+    if (panel) panel.className = `chat-panel ${chatOpen ? 'open' : ''}`;
+    if (btn) btn.innerText = chatOpen ? '💬 Sohbet ▴' : '💬 Sohbet ▾';
+    if (chatOpen) {
+      const inp = document.getElementById('chatInput');
+      if (inp) setTimeout(() => inp.focus(), 40);
+    }
+  }
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    if (!inp) return;
+    const text = inp.value.trim();
+    if (!text) return;
+    socket.emit('chatMessage', { text });
+    inp.value = '';
+  }
+  socket.on('chatMessage', ({ sender, text, isSystem }) => {
+    const box = document.getElementById('chatMessages');
+    if (!box) return;
+    const div = document.createElement('div');
+    div.className = `chat-msg ${isSystem ? 'sys' : ''}`;
+    if (isSystem) {
+      div.innerText = text;
+    } else {
+      const strong = document.createElement('strong');
+      strong.innerText = sender + ': ';
+      div.appendChild(strong);
+      div.appendChild(document.createTextNode(text));
+    }
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  });
+
   function renderGame() {
     document.getElementById('hudCode').innerText = state.code;
-    document.getElementById('hudRound').innerText = `🃏 El: ${state.round}/${state.maxRounds}`;
-    document.getElementById('hudMode').innerText = `⚡ ${state.katlamali ? 'Katlamalı' : 'Katlamasız'} • ${state.turnDuration}sn`;
-    document.getElementById('hudThreshold').innerText = `🎯 Baraj: ${state.minOpenScore}p / ${state.minPairs} Çift`;
-    document.getElementById('deckCount').innerText = `${state.deckCount} Taş`;
+    document.getElementById('hudRound').innerText = `${state.round}. El / ${state.maxRounds}`;
+    document.getElementById('deckCount').innerText = state.deckCount;
 
-    const hudOkey = document.getElementById('hudOkey');
-    if (hudOkey && state.okey) {
-      hudOkey.innerHTML = `★ Okey: <span class="hud-okey-dot ${state.okey.color}">${state.okey.num}</span>`;
+    const indSlot = document.getElementById('indicatorSlot');
+    if (indSlot) {
+      indSlot.innerHTML = '';
+      if (state.indicator) indSlot.appendChild(createTileEl(state.indicator, 'discard-size'));
     }
 
     const isMyTurn = state.turn === state.myIndex && !state.roundSummary;
@@ -1881,7 +2087,14 @@
       const card = document.getElementById(`card-${pos}`);
       card.className = `p-card ${state.turn === pIdx ? 'active' : ''}`;
       document.getElementById(`av-${pos}`).innerHTML = getAvatarSVG(p.avatarId);
-      document.getElementById(`name-${pos}`).innerText = p.name + (p.hasOpened ? (p.openedByPairs ? ' 💎' : ' ✅') : '');
+      document.getElementById(`name-${pos}`).innerText = p.name;
+
+      const stEl = document.getElementById(`status-${pos}`);
+      if (stEl) {
+        stEl.innerText = p.hasOpened ? (p.openedByPairs ? 'Açtı (Çift)' : 'Açtı') : 'Açmadı';
+        stEl.className = `p-status ${p.hasOpened ? 'opened' : ''}`;
+      }
+
       const metaEl = document.getElementById(`meta-${pos}`);
       metaEl.style.display = '';
       metaEl.innerText = `Toplam: ${p.totalScore}p`;
@@ -1959,6 +2172,14 @@
     const effs = group.map(t => getEff(t));
     const normals = effs.filter(e => !e.isWild);
     if (normals.length === 0) return 0;
+
+    // Aynı renkten iki aynı sayı (ör: Mavi 11 + Mavi 11 + Okey) geçerli per olamaz
+    const seenNormalKeys = new Set();
+    for (const n of normals) {
+      const k = `${n.color}-${n.num}`;
+      if (seenNormalKeys.has(k)) return 0;
+      seenNormalKeys.add(k);
+    }
 
     if (group.length <= 4) {
       const sameNum = normals.every(n => n.num === normals[0].num);
@@ -2251,13 +2472,25 @@
     const me = state ? state.players[state.myIndex] : null;
     const minP = state ? state.minPairs : 5;
 
+    const minScore = state ? state.minOpenScore : 101;
     document.getElementById('openRunBtn').innerText = me && me.hasOpened
       ? `⬇️ Per İndir (${totalPoints}p)`
-      : `🔥 ${state ? state.minOpenScore : 101} Aç (${totalPoints}p)`;
+      : `🔥 ${minScore} Aç (${totalPoints}p)`;
 
     document.getElementById('openPairBtn').innerText = me && me.hasOpened && me.openedByPairs
       ? `💎 Çift İndir (${shownPairs})`
       : `💎 ${minP} Çift Aç (${shownPairs}/${minP})`;
+
+    const statRuns = document.getElementById('statRuns');
+    if (statRuns) {
+      statRuns.innerText = `${totalPoints}/${minScore}`;
+      statRuns.className = `rack-stat-val ${totalPoints >= minScore ? 'ready' : ''}`;
+    }
+    const statPairs = document.getElementById('statPairs');
+    if (statPairs) {
+      statPairs.innerText = `${shownPairs}/${minP}`;
+      statPairs.className = `rack-stat-val ${shownPairs >= minP ? 'ready' : ''}`;
+    }
 
     const activeDragIds = dragState && dragState.active ? new Set(dragState.tileIds) : null;
 
