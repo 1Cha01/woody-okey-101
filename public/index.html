@@ -1699,7 +1699,7 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .discard-slot .tile { animation: tileSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-    .tile { transition: left 0.16s ease, transform 0.14s ease, box-shadow 0.14s ease; }
+    .tile { transition: none !important; }
 
     .btn-sound {
       padding: 6px 10px;
@@ -1712,6 +1712,53 @@
       justify-content: center;
     }
     .btn-sound.muted { color: #8c7e6a; border-color: rgba(255,255,255,0.16); opacity: 0.72; }
+    .sound-control-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(28, 21, 15, 0.85);
+      border: 1px solid rgba(216, 178, 99, 0.35);
+      border-radius: 9px;
+      padding: 2px 8px 2px 2px;
+    }
+    .sound-control-wrap .btn-sound {
+      border: none;
+      background: transparent;
+      padding: 5px 7px;
+    }
+    .sound-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 70px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(240, 207, 123, 0.24);
+      outline: none;
+      cursor: pointer;
+    }
+    .sound-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+      cursor: pointer;
+    }
+    .sound-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+      cursor: pointer;
+    }
+    .rack-ledge.drag-row-over {
+      box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.72), 0 0 14px rgba(245, 158, 11, 0.28) !important;
+    }
 
     /* Sürükleme sırasında sıfır gecikme (transition kapalı, GPU translate3d) */
     .drag-ghost, .drag-ghost * {
@@ -2016,7 +2063,10 @@
       </div>
       <div class="hud-group">
         <button class="btn-dark btn-ic" style="padding:5px 10px; font-size:11.5px; border:1px solid rgba(216,178,99,0.35); color:#f0cf7b; background:#1c150f;" onclick="copyInviteLink(this)"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Davet Linki Kopyala</button>
-        <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+        <div class="sound-control-wrap" title="Ses Seviyesi">
+          <button class="btn-sound" id="soundToggleBtn" onclick="toggleSound()" title="Sesleri Aç / Kapat"><svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+          <input type="range" id="soundVolumeSlider" class="sound-slider" min="0" max="100" value="80" oninput="onVolumeChange(this.value)" aria-label="Ses Seviyesi">
+        </div>
         <button class="btn-dark btn-ic" id="chatToggleBtn" style="padding:6px 12px; font-size:12px; border:1px solid rgba(216,178,99,0.4); color:#f0cf7b; background:#1c150f;" onclick="toggleChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sohbet</button>
       </div>
     </div>
@@ -2473,38 +2523,85 @@
 
   // WEB AUDIO API: Gerçekçi taş şakırtısı, hafif tık, el açma akoru ve son 5sn tik-tak
   let audioCtx = null;
-  let soundMuted = localStorage.getItem('okey101_muted') === '1';
+  let masterGain = null;
+  const savedVolRaw = localStorage.getItem('okey101_volume');
+  let soundVolume = savedVolRaw !== null ? Math.max(0, Math.min(100, Number(savedVolRaw))) : 80;
+  if (Number.isNaN(soundVolume)) soundVolume = 80;
+  let prevNonZeroVolume = soundVolume > 0 ? soundVolume : 80;
+  let soundMuted = localStorage.getItem('okey101_muted') === '1' || soundVolume === 0;
+  if (soundMuted) soundVolume = 0;
   let lastTickSec = -1;
+
+  function applyMasterGain() {
+    if (masterGain && audioCtx) {
+      masterGain.gain.setValueAtTime(soundMuted ? 0 : (soundVolume / 100), audioCtx.currentTime);
+    }
+  }
 
   function updateSoundBtn() {
     const btn = document.getElementById('soundToggleBtn');
+    const slider = document.getElementById('soundVolumeSlider');
+    const isMuted = soundMuted || soundVolume <= 0;
+    if (slider) {
+      slider.value = String(isMuted ? 0 : soundVolume);
+      const pct = isMuted ? 0 : soundVolume;
+      slider.style.background = `linear-gradient(90deg, #f59e0b 0%, #fde68a ${pct}%, rgba(240,207,123,0.22) ${pct}%)`;
+    }
     if (!btn) return;
-    btn.classList.toggle('muted', soundMuted);
-    btn.innerHTML = soundMuted
+    btn.classList.toggle('muted', isMuted);
+    btn.innerHTML = isMuted
       ? '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
       : '<svg class="ic" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
   }
 
-  function toggleSound() {
-    soundMuted = !soundMuted;
+  function onVolumeChange(val) {
+    const v = Math.max(0, Math.min(100, Number(val) || 0));
+    soundVolume = v;
+    if (v > 0) {
+      prevNonZeroVolume = v;
+      soundMuted = false;
+    } else {
+      soundMuted = true;
+    }
+    localStorage.setItem('okey101_volume', String(soundVolume));
     localStorage.setItem('okey101_muted', soundMuted ? '1' : '0');
+    applyMasterGain();
     updateSoundBtn();
-    if (!soundMuted) playTileTick();
+  }
+
+  function toggleSound() {
+    if (soundMuted || soundVolume === 0) {
+      soundMuted = false;
+      soundVolume = prevNonZeroVolume > 0 ? prevNonZeroVolume : 80;
+    } else {
+      prevNonZeroVolume = soundVolume;
+      soundMuted = true;
+      soundVolume = 0;
+    }
+    localStorage.setItem('okey101_volume', String(soundVolume));
+    localStorage.setItem('okey101_muted', soundMuted ? '1' : '0');
+    applyMasterGain();
+    updateSoundBtn();
+    if (!soundMuted && soundVolume > 0) playTileTick();
   }
 
   function getAudioCtx() {
-    if (soundMuted) return null;
+    if (soundMuted || soundVolume <= 0) return null;
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundVolume / 100;
+      masterGain.connect(audioCtx.destination);
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    applyMasterGain();
     return audioCtx;
   }
 
   // Tok ahşap/plastik taş şakırtısı (çekme & atma)
   function playTileSound() {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -2514,7 +2611,7 @@
     gain.gain.setValueAtTime(0.18, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + 0.07);
 
@@ -2532,14 +2629,14 @@
     nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
     noise.connect(filter);
     filter.connect(nGain);
-    nGain.connect(ctx.destination);
+    nGain.connect(masterGain);
     noise.start(now);
   }
 
   // Istakada hafif taş dizme tık sesi
   function playTileTick() {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -2549,7 +2646,7 @@
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + 0.035);
   }
@@ -2557,7 +2654,7 @@
   // El açma başarı akoru
   function playOpenChord() {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -2568,7 +2665,7 @@
       gain.gain.linearRampToValueAtTime(0.11, now + i * 0.065 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.32);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterGain);
       osc.start(now + i * 0.065);
       osc.stop(now + i * 0.065 + 0.34);
     });
@@ -2577,7 +2674,7 @@
   // Son 5 saniye hafif tik-tak uyarısı
   function playCountdownTick(high) {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -2586,14 +2683,14 @@
     gain.gain.setValueAtTime(0.07, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + 0.05);
   }
 
   function playTurnSound() {
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     [587.33, 880].forEach((freq, i) => {
       const osc = ctx.createOscillator();
@@ -2604,7 +2701,7 @@
       gain.gain.linearRampToValueAtTime(0.1, now + i * 0.11 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.18);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterGain);
       osc.start(now + i * 0.11);
       osc.stop(now + i * 0.11 + 0.19);
     });
@@ -3732,7 +3829,7 @@
   }
 
   function clearDropHighlights() {
-    document.querySelectorAll('.drag-over, .drop-target, .return-target').forEach(el => el.classList.remove('drag-over', 'drop-target', 'return-target'));
+    document.querySelectorAll('.drag-over, .drop-target, .return-target, .drag-row-over').forEach(el => el.classList.remove('drag-over', 'drop-target', 'return-target', 'drag-row-over'));
     document.querySelectorAll('.drop-guide').forEach(el => el.remove());
   }
 
@@ -3748,29 +3845,9 @@
     const x = dragState.lastX;
     const y = dragState.lastY;
 
-    let targetLedge = null;
-    let targetRect = null;
-    if (ptInRect(x, y, dragState.r1Rect)) { targetLedge = dragState.r1El; targetRect = dragState.r1Rect; }
-    else if (ptInRect(x, y, dragState.r2Rect)) { targetLedge = dragState.r2El; targetRect = dragState.r2Rect; }
-
-    if (targetLedge && targetRect) {
-      if (!dragState.guideEl) {
-        dragState.guideEl = document.createElement('div');
-        dragState.guideEl.className = 'drop-guide';
-        dragState.guideEl.style.width = dragState.width + 'px';
-      }
-      if (dragState.guideParent !== targetLedge) {
-        targetLedge.appendChild(dragState.guideEl);
-        dragState.guideParent = targetLedge;
-      }
-      const rawX = x - targetRect.left - 6 - dragState.grabOffsetX;
-      const guideX = Math.max(0, Math.min(rawX, Math.max(0, dragState.ledgeW - dragState.width)));
-      dragState.guideEl.style.transform = 'translate3d(' + (guideX + 6) + 'px, 0, 0)';
-    } else if (dragState.guideEl && dragState.guideParent) {
-      dragState.guideEl.remove();
-      dragState.guideParent = null;
-    }
-
+    // Hedef yuva ışığını yalnızca classList ile değiştir (DOM ekleme/silme yok)
+    if (dragState.r1El) dragState.r1El.classList.toggle('drag-row-over', ptInRect(x, y, dragState.r1Rect));
+    if (dragState.r2El) dragState.r2El.classList.toggle('drag-row-over', ptInRect(x, y, dragState.r2Rect));
     if (dragState.dMeEl) dragState.dMeEl.classList.toggle('drop-target', ptInRect(x, y, dragState.dMeRect));
     if (dragState.dLeftEl) {
       const canRet = !dragState.isGroup && state && state.drawnFromDiscard && state.drawnFromDiscard.canReturn && dragState.tileIds[0] === state.drawnFromDiscard.tileId;
