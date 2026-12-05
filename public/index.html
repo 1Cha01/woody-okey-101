@@ -29,8 +29,16 @@
     }
     body.in-game {
       height: 100dvh !important;
+      width: 100vw !important;
       overflow: hidden !important;
       touch-action: none !important;
+    }
+    body:not(.in-game) #game {
+      display: none !important;
+    }
+    body.in-game #lobby,
+    body.in-game #waiting {
+      display: none !important;
     }
 
     /* Kaliteli Bildirim Kartları (Üst Oyuncuyu Kapatmaz) */
@@ -2110,133 +2118,10 @@
         overflow: hidden !important;
         touch-action: none !important;
       }
-      #game {
-        height: 100dvh !important;
-        width: 100vw !important;
-        display: flex;
-        flex-direction: column !important;
-        justify-content: space-between !important;
+      body.in-game #game {
         overflow: hidden !important;
         touch-action: none !important;
-        transform: none !important;
-        margin-left: 0 !important;
-      }
-      .hud-bar {
-        height: 32px !important;
-        min-height: 32px !important;
-        max-height: 32px !important;
-        padding: 2px 8px !important;
-        gap: 4px !important;
-        flex-shrink: 0 !important;
-      }
-      .hud-bar button, .hud-pill {
-        padding: 2px 7px !important;
-        font-size: 10px !important;
-        height: 24px !important;
-        line-height: 1 !important;
-      }
-      .sound-control-wrap {
-        padding: 1px 6px 1px 2px !important;
-        height: 24px !important;
-      }
-      .sound-slider { width: 52px !important; }
-
-      .table-area {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        padding: 2px 6px !important;
-        gap: 2px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-      }
-      .player-card {
-        padding: 3px 7px !important;
-        gap: 5px !important;
-        border-radius: 9px !important;
-      }
-      .player-card .avatar-circle,
-      .player-card .p-avatar-wrap {
-        width: 24px !important;
-        height: 24px !important;
-      }
-      .player-card .p-name { font-size: 10px !important; max-width: 64px !important; }
-      .player-card .p-score, .player-card .p-status, .player-card .p-tiles-count { font-size: 9px !important; }
-
-      .okey-table {
-        flex: 1 1 auto !important;
-        min-height: 68px !important;
-        max-height: 135px !important;
-        padding: 5px 8px 10px !important;
-        margin: 0 auto !important;
-      }
-      .opened-set .tile {
-        width: 20px !important;
-        height: 28px !important;
-        font-size: 10px !important;
-      }
-      .turn-banner {
-        padding: 2px 10px !important;
-        font-size: 10px !important;
-        margin: 1px auto !important;
-        min-height: 22px !important;
-      }
-
-      /* Istaka & 14-15 taş yuvası yatayda tam sığsın */
-      .bottom-rack-area, .rack-section {
-        flex-shrink: 0 !important;
-        padding: 2px 4px 3px !important;
-        gap: 3px !important;
-      }
-      .wooden-rack {
-        padding: 4px 10px 6px !important;
-        max-width: min(94vw, 660px) !important;
-        width: 100% !important;
-      }
-      .rack-ledge {
-        height: 40px !important;
-        min-height: 40px !important;
-        background-image:
-          repeating-linear-gradient(
-            90deg,
-            transparent 0px,
-            transparent 34px,
-            rgba(255, 232, 185, 0.085) 34px,
-            rgba(255, 232, 185, 0.085) 35px,
-            rgba(0, 0, 0, 0.26) 35px,
-            rgba(0, 0, 0, 0.26) 36px
-          ),
-          linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(28, 17, 11, 0.28) 55%, rgba(255, 215, 145, 0.06) 100%) !important;
-      }
-      .tile {
-        width: 30px !important;
-        height: 36px !important;
-        border-bottom-width: 3px !important;
-      }
-      .tile .tile-num { font-size: 14px !important; line-height: 1 !important; }
-      .tile .tile-dot { width: 5px !important; height: 5px !important; }
-      .discard-slot {
-        width: 34px !important;
-        height: 44px !important;
-      }
-      .discard-slot .tile.discard-size {
-        width: 26px !important;
-        height: 36px !important;
-      }
-      .bank-box {
-        padding: 4px 6px !important;
-        gap: 5px !important;
-      }
-      .toolbar-center {
-        gap: 5px !important;
-        padding: 2px 0 !important;
-      }
-      .toolbar-center button,
-      .side-action-btn {
-        padding: 4px 9px !important;
-        font-size: 10.5px !important;
-        min-height: 26px !important;
-        border-radius: 7px !important;
+        transform-origin: center center !important;
       }
     }
   </style>
@@ -2850,14 +2735,35 @@
     }
   }
 
+  window.__gameScale = 1;
   function applyMobileScale() {
     const gameEl = document.getElementById('game');
     if (!gameEl) return;
-    // max-height: 550px yatay mobil görünümde CSS flex 100dvh tam sığdırma kullanır (transform yok)
-    gameEl.style.transform = '';
-    gameEl.style.width = '';
-    gameEl.style.height = '';
-    gameEl.style.marginLeft = '';
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Yatay mobil / dar ekranlarda 1480x720 referans ölçüsüne göre tam ortaya ölçekle
+    if (vw > vh && (vh <= 660 || vw <= 1280)) {
+      const scale = Math.min(1, vw / 1480, vh / 720);
+      window.__gameScale = scale;
+      gameEl.style.position = 'fixed';
+      gameEl.style.left = '50%';
+      gameEl.style.top = '50%';
+      gameEl.style.width = '1480px';
+      gameEl.style.height = '720px';
+      gameEl.style.transformOrigin = 'center center';
+      gameEl.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+      gameEl.style.marginLeft = '0';
+    } else {
+      window.__gameScale = 1;
+      gameEl.style.position = '';
+      gameEl.style.left = '';
+      gameEl.style.top = '';
+      gameEl.style.width = '';
+      gameEl.style.height = '';
+      gameEl.style.transformOrigin = '';
+      gameEl.style.transform = '';
+      gameEl.style.marginLeft = '';
+    }
   }
   window.addEventListener('resize', applyMobileScale);
   window.addEventListener('orientationchange', () => setTimeout(applyMobileScale, 150));
@@ -3428,6 +3334,7 @@
       document.getElementById('waiting').style.display = 'none';
       document.getElementById('game').style.display = 'flex';
       document.body.classList.add('in-game');
+      applyMobileScale();
       if (isNewRound) {
         rackItems = [];
         lockedGroups = [];
@@ -4221,8 +4128,9 @@
         targetLedge.appendChild(dragState.guideEl);
         dragState.guideParent = targetLedge;
       }
-      const guideW = dragState.isGroup ? dragState.width : 42;
-      const rawX = x - targetRect.left - 6 - dragState.grabOffsetX;
+      const sc = window.__gameScale || 1;
+      const guideW = dragState.isGroup ? (dragState.width / sc) : 42;
+      const rawX = (x - targetRect.left - dragState.grabOffsetX) / sc - 6;
       const guideX = Math.max(0, Math.min(rawX, Math.max(0, dragState.ledgeW - guideW)));
       dragState.guideEl.style.transform = 'translate3d(' + (guideX + 6) + 'px, 0, 0)';
     } else if (dragState.guideEl && dragState.guideParent) {
@@ -4308,9 +4216,10 @@
     if (ledge) {
       const targetRow = ledge.id === 'row1' ? 0 : 1;
       const rect = ledge.getBoundingClientRect();
+      const sc = window.__gameScale || 1;
       const ledgeW = getLedgeInnerWidth();
-      const rawX = e.clientX - rect.left - 6 - ds.grabOffsetX;
-      const dropX = Math.max(0, Math.min(rawX, Math.max(0, ledgeW - ds.width)));
+      const rawX = (e.clientX - rect.left - ds.grabOffsetX) / sc - 6;
+      const dropX = Math.max(0, Math.min(rawX, Math.max(0, ledgeW - (ds.width / sc))));
 
       moveIdsToRowX(ds.tileIds, targetRow, dropX, ds.isGroup);
       selectedTileId = null;
