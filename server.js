@@ -56,6 +56,14 @@ function validateSet(tiles, okey, preserveOrder = false) {
   const wilds = effs.filter(e => e.isWild);
   if (normals.length === 0) return { valid: false };
 
+  // Aynı renkten iki aynı sayı (ör: Mavi 11 + Mavi 11 + Okey) asla geçerli per olamaz
+  const seenNormalKeys = new Set();
+  for (const n of normals) {
+    const key = `${n.color}-${n.num}`;
+    if (seenNormalKeys.has(key)) return { valid: false };
+    seenNormalKeys.add(key);
+  }
+
   // 1. KÜT (Aynı sayı, farklı renkler)
   if (tiles.length <= 4) {
     const sameNum = normals.every(n => n.num === normals[0].num);
@@ -715,6 +723,16 @@ io.on('connection', (socket) => {
     sendToast(room.code, `🚫 ${target.name} odadan çıkarıldı.`, 'info');
     broadcastRoom(room.code);
     broadcastLobbyList();
+  });
+
+  socket.on('chatMessage', ({ text }) => {
+    const room = rooms[socket.roomCode];
+    if (!room) return;
+    const player = room.players.find(p => p.id === socket.id);
+    if (!player) return;
+    const clean = (text || '').toString().trim().slice(0, 140);
+    if (!clean) return;
+    io.to(room.code).emit('chatMessage', { sender: player.name, text: clean, isSystem: false });
   });
 
   socket.on('leaveRoom', () => {
