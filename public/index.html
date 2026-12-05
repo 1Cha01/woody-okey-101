@@ -876,55 +876,190 @@
     .tile.discard-size { width: 34px; height: 48px; }
     .tile.discard-size .tile-pip { width: 11px; height: 11px; }
 
-    /* Banka: yeşil 3D kutu */
-    .bank-box {
-      background: linear-gradient(180deg, #46e08c 0%, #22a95e 50%, #168247 100%);
-      border: 1px solid #0d5a30;
-      border-radius: 12px;
-      padding: 6px 12px 10px;
-      box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.5);
-    }
-    .bank-box.can-draw { animation: bankPulse 1.2s ease-in-out infinite; }
-    @keyframes bankPulse {
-      0%, 100% { box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), 0 0 8px rgba(80, 255, 160, 0.4), inset 0 1px 0 rgba(255,255,255,0.5); }
-      50% { box-shadow: 0 6px 0 #0b4526, 0 12px 20px rgba(0,0,0,0.6), 0 0 26px rgba(80, 255, 160, 0.95), inset 0 1px 0 rgba(255,255,255,0.5); }
-    }
-    .bank-title { color: #fff; font-style: italic; font-size: 12px; letter-spacing: 0.5px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-    .deck-pile {
-      width: 40px; height: 52px;
-      border: none;
-      border-radius: 6px;
-      background: linear-gradient(180deg, #fffdf7 0%, #efe2c6 100%);
-      box-shadow: 0 3px 0 #d3bf98, 0 6px 0 #bba57a, 0 9px 0 #a08a5f, 0 13px 10px rgba(0,0,0,0.45), inset 0 1px 0 #fff;
-    }
-    .deck-pile.can-draw { box-shadow: 0 3px 0 #d3bf98, 0 6px 0 #bba57a, 0 9px 0 #a08a5f, 0 0 16px #fff, inset 0 1px 0 #fff; }
-    .slot-col-label { text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+    /* =====================================================================
+       YENİ NESİL TEK TEMA: OBSIDIAN ESPRESSO & CHAMPAGNE GOLD
+       ===================================================================== */
 
-    /* Araç çubuğu: 3D butonlar */
-    .toolbar-under {
-      background: linear-gradient(180deg, rgba(22, 16, 11, 0.92), rgba(10, 7, 4, 0.92));
-      border: 1px solid rgba(255, 215, 140, 0.18);
+    /* Arka plan mimari lounge dekoru */
+    .lounge-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .lounge-bg svg { width: 100%; height: 100%; display: block; opacity: 0.72; }
+
+    /* Daha büyük ve net 3D Istaka & Porselen Fildişi Taşlar */
+    .wooden-rack {
+      padding: 12px 18px 16px;
+      gap: 16px;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(180deg, rgba(110, 62, 20, 0.10) 0 1px, transparent 1px 5px),
+        linear-gradient(180deg, #b88246 0%, #925f2b 45%, #71451c 100%);
+      box-shadow:
+        0 20px 36px rgba(0,0,0,0.82),
+        0 6px 0 #3f230b,
+        inset 0 2px 0 rgba(255, 228, 180, 0.5),
+        inset 0 -3px 0 rgba(0,0,0,0.3);
+    }
+    .rack-ledge {
+      width: min(740px, calc(100vw - 300px));
+      min-width: 360px;
+      height: 68px;
+      padding: 6px;
+    }
+    .turn-hud-box {
+      width: min(740px, calc(100vw - 300px));
+      padding: 7px 16px;
+    }
+    .drop-guide { top: 4px; height: 60px; }
+
+    .tile {
+      width: 40px;
+      height: 56px;
+      border-radius: 7px;
+      background:
+        radial-gradient(ellipse at 28% 12%, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0) 52%),
+        linear-gradient(180deg, #fffefb 0%, #f7edd6 58%, #e6d4b0 100%);
+      box-shadow:
+        0 5px 0 #c5ae84,
+        0 7px 0 #9b845b,
+        0 11px 14px rgba(0,0,0,0.6),
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -2px 4px rgba(145, 112, 62, 0.28),
+        inset 1px 0 0 rgba(255,255,255,0.75),
+        inset -1px 0 0 rgba(155, 122, 72, 0.35);
+      gap: 3px;
+    }
+    .tile.rack-abs { top: 4px; }
+    .tile-num { font-size: 21px; font-weight: 900; letter-spacing: -0.6px; }
+    .tile-pip { width: 13px; height: 13px; }
+    .tile-pip::before { font-size: 8.5px; }
+    .tile.mini { width: 25px; height: 35px; border-radius: 4px; box-shadow: 0 3px 0 #c5ae84, 0 5px 6px rgba(0,0,0,0.5), inset 0 1px 0 #fff; }
+    .tile.mini .tile-num { font-size: 13px; }
+    .tile.discard-size { width: 36px; height: 50px; }
+    .tile.discard-size .tile-num { font-size: 18px; }
+    .tile.discard-size .tile-pip { width: 11px; height: 11px; }
+    .discard-slot { width: 42px; height: 56px; }
+
+    /* Banka: Tek Tema — Koyu Espresso & Şampanya Altın */
+    .bank-box {
+      background: linear-gradient(180deg, #2b2117 0%, #17110b 100%);
+      border: 1.5px solid rgba(216, 178, 99, 0.65);
+      border-radius: 12px;
+      padding: 7px 13px 11px;
+      box-shadow: 0 6px 0 #0d0905, 0 14px 24px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255, 228, 168, 0.25);
+    }
+    .bank-box.can-draw { border-color: #f0cf7b; animation: bankGoldPulse 1.2s ease-in-out infinite; }
+    @keyframes bankGoldPulse {
+      0%, 100% { box-shadow: 0 6px 0 #0d0905, 0 14px 24px rgba(0,0,0,0.72), 0 0 10px rgba(240, 207, 123, 0.45); }
+      50% { box-shadow: 0 6px 0 #0d0905, 0 14px 24px rgba(0,0,0,0.72), 0 0 26px rgba(240, 207, 123, 0.95); }
+    }
+    .bank-title { color: #f0cf7b; font-style: normal; font-size: 10.5px; letter-spacing: 1.4px; }
+    .deck-pile {
+      width: 44px; height: 56px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #fffefb 0%, #ece0c2 100%);
+      box-shadow: 0 3px 0 #c9b48c, 0 6px 0 #ae976d, 0 9px 0 #8d7650, 0 13px 12px rgba(0,0,0,0.55), inset 0 1px 0 #fff;
+    }
+    .deck-pile.can-draw { box-shadow: 0 3px 0 #c9b48c, 0 6px 0 #ae976d, 0 9px 0 #8d7650, 0 0 18px rgba(240, 207, 123, 0.9), inset 0 1px 0 #fff; }
+
+    /* Yeni Nesil Profil Kartları */
+    .p-card {
+      background: linear-gradient(180deg, rgba(32, 24, 17, 0.92) 0%, rgba(15, 11, 8, 0.95) 100%);
+      border: 1.5px solid rgba(216, 178, 99, 0.28);
       border-radius: 14px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+      padding: 7px 12px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255, 225, 165, 0.12);
+      backdrop-filter: blur(8px);
+    }
+    .p-card .avatar-circle {
+      width: 44px; height: 44px;
+      border: 2px solid #d8b263;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.65), 0 0 0 3px rgba(216, 178, 99, 0.14);
+    }
+    #card-left, #card-right { min-width: 136px; padding: 11px 14px 9px; border-radius: 16px; }
+    #card-left .avatar-circle, #card-right .avatar-circle { width: 60px; height: 60px; }
+    .p-name { font-size: 12.5px; color: #f8f2e4; letter-spacing: 0.2px; }
+    .p-meta { font-size: 10.5px; color: #d8b263; background: rgba(216, 178, 99, 0.12); padding: 1px 7px; border-radius: 6px; margin-top: 2px; }
+
+    /* Araç Çubuğu: Gökkuşağı YOK — Tek Tema Obsidian & Champagne Gold */
+    .toolbar-under {
+      background: linear-gradient(180deg, rgba(24, 18, 13, 0.95), rgba(12, 9, 6, 0.97));
+      border: 1px solid rgba(216, 178, 99, 0.28);
+      border-radius: 14px;
+      padding: 8px 14px;
+      gap: 9px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255, 225, 165, 0.08);
     }
     .toolbar-under button {
-      border: none;
-      border-bottom: 4px solid rgba(0,0,0,0.38);
-      box-shadow: 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35);
-      text-shadow: 0 1px 1px rgba(0,0,0,0.4);
-      transition: transform 0.1s, filter 0.15s;
+      background: linear-gradient(180deg, #2b2219 0%, #1a140e 100%) !important;
+      color: #f3e6cc !important;
+      border: 1px solid rgba(216, 178, 99, 0.34) !important;
+      border-bottom: 3px solid #0b0805 !important;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255, 228, 175, 0.12);
+      text-shadow: none;
     }
-    .toolbar-under button:hover { transform: translateY(-2px); }
-    .toolbar-under button:active { transform: translateY(2px); border-bottom-width: 2px; }
-    .toolbar-under .btn-gold { background: linear-gradient(180deg, #ffd95a, #e0a51a); color: #2a1a00; text-shadow: none; }
+    .toolbar-under button:hover {
+      border-color: #f0cf7b !important;
+      color: #fff !important;
+      background: linear-gradient(180deg, #3a2d1f 0%, #241b12 100%) !important;
+      box-shadow: 0 6px 16px rgba(216, 178, 99, 0.22), inset 0 1px 0 rgba(255, 228, 175, 0.22);
+    }
+    .toolbar-under #openRunBtn {
+      background: linear-gradient(180deg, #e5bf68 0%, #be9138 100%) !important;
+      color: #1c1306 !important;
+      border-color: #f8dfa0 !important;
+      border-bottom-color: #7c5b19 !important;
+      font-weight: 900;
+    }
+    .toolbar-under #openRunBtn:hover { filter: brightness(1.08); color: #120c03 !important; }
+    .toolbar-under .btn-red {
+      border-color: rgba(210, 90, 80, 0.5) !important;
+      color: #f5b7b1 !important;
+    }
+    .toolbar-under .btn-red:hover {
+      background: linear-gradient(180deg, #4b201c 0%, #2c110f 100%) !important;
+      border-color: #e74c3c !important;
+      color: #fff !important;
+    }
 
-    /* Lobi kartları */
+    /* Yeni Nesil Lobi & Bekleme Menüsü */
     .card-box {
-      position: relative;
-      background: linear-gradient(180deg, rgba(42, 30, 20, 0.96), rgba(18, 12, 8, 0.97));
-      border: 1px solid rgba(212, 175, 55, 0.6);
-      box-shadow: 0 24px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255, 220, 160, 0.15);
+      width: 400px;
+      max-width: 94vw;
+      padding: 24px 24px 20px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(30, 22, 16, 0.96) 0%, rgba(14, 10, 7, 0.98) 100%);
+      border: 1.5px solid rgba(216, 178, 99, 0.48);
+      box-shadow: 0 28px 64px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255, 228, 175, 0.16);
+      backdrop-filter: blur(12px);
     }
+    .card-box h1 { font-size: 24px; letter-spacing: 1px; color: #f0cf7b; margin-bottom: 4px; }
+    .lobby-tagline { font-size: 11.5px; color: #b5a48a; margin-bottom: 14px; }
+    .card-box input, .card-box select {
+      background: rgba(10, 7, 5, 0.72);
+      border: 1px solid rgba(216, 178, 99, 0.24);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #f7efe0;
+    }
+    .card-box input:focus, .card-box select:focus { border-color: #f0cf7b; box-shadow: 0 0 0 2px rgba(240, 207, 123, 0.16); }
+    .card-box .btn-gold { background: linear-gradient(180deg, #e5bf68 0%, #bc8f36 100%); color: #1a1105; border-radius: 10px; font-weight: 800; }
+    .card-box .btn-green { background: linear-gradient(180deg, #2d231a 0%, #1c150f 100%); color: #f0cf7b; border: 1px solid rgba(216, 178, 99, 0.45); border-radius: 10px; font-weight: 800; }
+    .card-box .btn-green:hover { background: linear-gradient(180deg, #3c2f22 0%, #261d14 100%); border-color: #f0cf7b; }
+    .card-box .btn-red { background: rgba(160, 48, 38, 0.22); color: #f5b7b1; border: 1px solid rgba(210, 80, 70, 0.4); border-radius: 10px; }
+    .card-box .btn-blue { background: rgba(216, 178, 99, 0.14); color: #f0cf7b; border: 1px solid rgba(216, 178, 99, 0.4); border-radius: 8px; }
+    .av-opt { width: 44px; height: 44px; border: 2px solid rgba(216, 178, 99, 0.22); background: #1a140e; }
+    .av-opt.picked { border-color: #f0cf7b; box-shadow: 0 0 14px rgba(240, 207, 123, 0.65); }
+    .hud-bar .btn-red { background: rgba(160, 48, 38, 0.26); color: #f5b7b1; border: 1px solid rgba(210, 80, 70, 0.42); border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -933,9 +1068,10 @@
 
   <!-- LOBİ -->
   <div id="lobby" class="card-box">
-    <h1>🀄 101 OKEY</h1>
+    <h1>101 OKEY</h1>
+    <div class="lobby-tagline">4 Kişilik Online Masa • Yeni Nesil Lounge</div>
     <input id="playerName" type="text" placeholder="Adını yaz (Örn: Woody)" maxlength="14">
-    <div style="font-size:11px; color:#aaa; margin-top:4px;">Yüzünü Seç:</div>
+    <div style="font-size:11px; color:#b5a48a; margin-top:6px;">Karakterini Seç:</div>
     <div class="avatar-picker" id="avatarPicker"></div>
 
     <div class="row-opts">
@@ -953,13 +1089,13 @@
     <label class="chk-row"><input type="checkbox" id="katlamaliChk"> Katlamalı 101</label>
 
     <div class="row-opts" style="margin-top:4px;">
-      <select id="roomPrivacySel" title="Oda Görünürlüğü">
+      <select id="roomPrivacySel" title="Oda Görünürlüğü" onchange="onPrivacyChange()">
         <option value="public" selected>🌐 Herkese Açık (Public)</option>
         <option value="private">🕵️ Gizli Lobi (Private)</option>
       </select>
       <input id="roomPasswordInput" type="password" placeholder="Şifre (isteğe bağlı)" maxlength="16">
     </div>
-    <div class="pwd-note">Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.</div>
+    <div class="pwd-note" id="pwdNoteText">Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.</div>
 
     <button class="btn-gold btn-full" onclick="createRoom()">Yeni Oda Kur</button>
     <hr style="border-color: rgba(255,255,255,0.14); margin: 12px 0;">
@@ -983,6 +1119,43 @@
 
   <!-- OYUN EKRANI -->
   <div id="game">
+    <!-- ARKA PLAN LOUNGE DEKORU (AVİZE IŞIĞI, AHŞAP DUVAR PANELLERİ, KEMERLER & BOKEH) -->
+    <div class="lounge-bg" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="lampGlow" cx="50%" cy="10%" r="55%">
+            <stop offset="0%" stop-color="#f0cf7b" stop-opacity="0.32"/>
+            <stop offset="45%" stop-color="#c68b3b" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="wallPanel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2c1e14"/>
+            <stop offset="100%" stop-color="#140d08"/>
+          </linearGradient>
+        </defs>
+        <!-- Üst duvar & ahşap kemerler -->
+        <rect x="0" y="0" width="1440" height="330" fill="url(#wallPanel)"/>
+        <path d="M90 330 V135 A95 95 0 0 1 280 135 V330 Z" fill="#18100a" stroke="#5c3d22" stroke-width="2" opacity="0.7"/>
+        <path d="M1160 330 V135 A95 95 0 0 1 1350 135 V330 Z" fill="#18100a" stroke="#5c3d22" stroke-width="2" opacity="0.7"/>
+        <rect x="420" y="70" width="600" height="220" rx="14" fill="#170f09" stroke="#52361d" stroke-width="1.5" opacity="0.55"/>
+        <!-- Sıcak avize ışıkları -->
+        <rect x="0" y="0" width="1440" height="540" fill="url(#lampGlow)"/>
+        <line x1="210" y1="0" x2="210" y2="82" stroke="#8a6b3e" stroke-width="2"/>
+        <path d="M180 82 H240 L252 108 H168 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.5"/>
+        <ellipse cx="210" cy="112" rx="34" ry="8" fill="#f0cf7b" opacity="0.45"/>
+        <line x1="1230" y1="0" x2="1230" y2="82" stroke="#8a6b3e" stroke-width="2"/>
+        <path d="M1200 82 H1260 L1272 108 H1188 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.5"/>
+        <ellipse cx="1230" cy="112" rx="34" ry="8" fill="#f0cf7b" opacity="0.45"/>
+        <!-- Loş ortam bokeh noktaları -->
+        <circle cx="150" cy="210" r="24" fill="#f0cf7b" opacity="0.06"/>
+        <circle cx="320" cy="150" r="14" fill="#f0cf7b" opacity="0.08"/>
+        <circle cx="1120" cy="160" r="18" fill="#f0cf7b" opacity="0.07"/>
+        <circle cx="1295" cy="220" r="28" fill="#f0cf7b" opacity="0.06"/>
+        <!-- Duvar süpürgelik çizgisi -->
+        <rect x="0" y="324" width="1440" height="8" fill="#3b2615"/>
+        <line x1="0" y1="324" x2="1440" y2="324" stroke="#8a6337" stroke-width="1" opacity="0.5"/>
+      </svg>
+    </div>
     <!-- ÜST HUD -->
     <div class="hud-bar">
       <div class="hud-group">
@@ -1173,7 +1346,7 @@
 <script>
   const socket = io();
   const COLORS = ['red', 'black', 'blue', 'yellow'];
-  const TILE_W = 34;
+  const TILE_W = 40;
   const GROUP_TILE_GAP = 1;
   const GROUP_PAD_X = 5; // 3px padding + 2px border each side
   const ITEM_MIN_GAP = 3;
@@ -1192,39 +1365,67 @@
   let nextRoundDeadline = 0;
   let leaderboardOpen = false;
 
-  // OYUNCU YÜZLERİ (SVG AVATARLAR)
+  // YENİ NESİL STİLİZE OYUNCU & AI BOT PORTRELERİ (SVG)
   function getAvatarSVG(id) {
     if (id === 99) {
-      // Bot Robot Yüzü
-      return `<svg viewBox="0 0 64 64" width="100%" height="100%">
-        <rect width="64" height="64" fill="#2c3e50"/>
-        <line x1="32" y1="6" x2="32" y2="15" stroke="#f1c40f" stroke-width="3"/>
-        <circle cx="32" cy="6" r="3" fill="#e74c3c"/>
-        <rect x="14" y="15" width="36" height="34" rx="8" fill="#95a5a6" stroke="#ecf0f1" stroke-width="2"/>
-        <circle cx="24" cy="30" r="4.5" fill="#1abc9c"/>
-        <circle cx="40" cy="30" r="4.5" fill="#1abc9c"/>
-        <rect x="22" y="40" width="20" height="4" rx="2" fill="#2c3e50"/>
+      return `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <defs>
+          <radialGradient id="botBg" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#332618"/>
+            <stop offset="100%" stop-color="#120d09"/>
+          </radialGradient>
+          <linearGradient id="botShell" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c342c"/>
+            <stop offset="100%" stop-color="#1c1713"/>
+          </linearGradient>
+        </defs>
+        <rect width="80" height="80" fill="url(#botBg)"/>
+        <path d="M16 80 C18 62, 62 62, 64 80 Z" fill="#231c16" stroke="#d8b263" stroke-width="1.2"/>
+        <rect x="20" y="18" width="40" height="40" rx="16" fill="url(#botShell)" stroke="#d8b263" stroke-width="2"/>
+        <rect x="25" y="30" width="30" height="13" rx="6.5" fill="#0d0a08" stroke="#8c6d36" stroke-width="1"/>
+        <circle cx="33" cy="36.5" r="3.4" fill="#f0cf7b"/>
+        <circle cx="47" cy="36.5" r="3.4" fill="#f0cf7b"/>
+        <circle cx="34.2" cy="35.5" r="1.1" fill="#fff"/>
+        <circle cx="48.2" cy="35.5" r="1.1" fill="#fff"/>
+        <path d="M34 49 H46" stroke="#d8b263" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+        <circle cx="40" cy="13" r="3" fill="#f0cf7b"/>
+        <line x1="40" y1="16" x2="40" y2="19" stroke="#d8b263" stroke-width="2"/>
       </svg>`;
     }
     const styles = [
-      { bg: '#2980b9', skin: '#f5cba7', hair: '#2c1e16', shirt: '#e74c3c', glasses: false, beard: false },
-      { bg: '#8e44ad', skin: '#fad7a0', hair: '#6e2c00', shirt: '#f1c40f', glasses: true,  beard: false },
-      { bg: '#16a085', skin: '#e5b887', hair: '#1c1c1c', shirt: '#3498db', glasses: false, beard: true  },
-      { bg: '#d35400', skin: '#f8d5b0', hair: '#d4ac0d', shirt: '#2ecc71', glasses: false, beard: false },
-      { bg: '#c0392b', skin: '#d9a066', hair: '#1a1a1a', shirt: '#9b59b6', glasses: true,  beard: true  },
-      { bg: '#2c3e50', skin: '#fde2c4', hair: '#922b21', shirt: '#1abc9c', glasses: false, beard: false }
+      { bg1: '#3a2b1d', bg2: '#17110c', skin: '#f2c6a0', skinSh: '#d9a47a', hair: '#231710', coat: '#2b2420', accent: '#d8b263', glasses: false, beard: true,  longHair: false },
+      { bg1: '#33242b', bg2: '#140e11', skin: '#f7d2b4', skinSh: '#dfb18d', hair: '#4a2511', coat: '#302329', accent: '#e5bf68', glasses: true,  beard: false, longHair: true  },
+      { bg1: '#232e2a', bg2: '#0f1613', skin: '#e0ae82', skinSh: '#c48f63', hair: '#151515', coat: '#1e2b26', accent: '#d8b263', glasses: false, beard: true,  longHair: false },
+      { bg1: '#382a1e', bg2: '#150f0a', skin: '#f9d7ba', skinSh: '#e2b591', hair: '#c5923e', coat: '#2d231a', accent: '#f0cf7b', glasses: false, beard: false, longHair: true  },
+      { bg1: '#2b2633', bg2: '#120f17', skin: '#d89f72', skinSh: '#ba8155', hair: '#1c1816', coat: '#25212e', accent: '#d8b263', glasses: true,  beard: true,  longHair: false },
+      { bg1: '#2d221c', bg2: '#130d0a', skin: '#fce0c8', skinSh: '#e4bd9e', hair: '#7c2d1b', coat: '#2c1f1a', accent: '#e5bf68', glasses: false, beard: false, longHair: true  }
     ];
     const s = styles[(id || 0) % styles.length];
-    return `<svg viewBox="0 0 64 64" width="100%" height="100%">
-      <rect width="64" height="64" fill="${s.bg}"/>
-      <path d="M12 64 C14 48, 50 48, 52 64 Z" fill="${s.shirt}"/>
-      <circle cx="32" cy="31" r="15" fill="${s.skin}"/>
-      <path d="M17 28 C17 14, 47 14, 47 28 C44 21, 20 21, 17 28 Z" fill="${s.hair}"/>
-      <circle cx="26" cy="31" r="2.2" fill="#1a1a1a"/>
-      <circle cx="38" cy="31" r="2.2" fill="#1a1a1a"/>
-      ${s.glasses ? `<rect x="21" y="27" width="10" height="8" rx="2" fill="none" stroke="#111" stroke-width="1.8"/><rect x="33" y="27" width="10" height="8" rx="2" fill="none" stroke="#111" stroke-width="1.8"/><line x1="31" y1="31" x2="33" y2="31" stroke="#111" stroke-width="1.8"/>` : ''}
-      ${s.beard ? `<path d="M21 36 C21 46, 43 46, 43 36 C39 40, 25 40, 21 36 Z" fill="${s.hair}"/>` : ''}
-      <path d="M27 38 Q32 42 37 38" stroke="#7b241c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    const gId = `avBg${id}`;
+    return `<svg viewBox="0 0 80 80" width="100%" height="100%">
+      <defs>
+        <radialGradient id="${gId}" cx="50%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="${s.bg1}"/>
+          <stop offset="100%" stop-color="${s.bg2}"/>
+        </radialGradient>
+      </defs>
+      <rect width="80" height="80" fill="url(#${gId})"/>
+      ${s.longHair ? `<path d="M18 40 C16 20, 64 20, 62 40 L64 66 H16 Z" fill="${s.hair}"/>` : ''}
+      <path d="M12 80 C15 58, 65 58, 68 80 Z" fill="${s.coat}"/>
+      <path d="M32 58 L40 68 L48 58" fill="none" stroke="${s.accent}" stroke-width="1.8"/>
+      <rect x="34" y="48" width="12" height="12" rx="5" fill="${s.skinSh}"/>
+      <ellipse cx="40" cy="36" rx="17" ry="19" fill="${s.skin}"/>
+      <path d="M23 36 A17 19 0 0 0 57 36 C55 48, 25 48, 23 36 Z" fill="${s.skinSh}" opacity="0.18"/>
+      <path d="M22 33 C22 14, 58 14, 58 33 C52 24, 28 24, 22 33 Z" fill="${s.hair}"/>
+      <path d="M29 31 Q33 29 36 31" stroke="${s.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path d="M44 31 Q47 29 51 31" stroke="${s.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <circle cx="33" cy="36" r="2.4" fill="#181310"/>
+      <circle cx="47" cy="36" r="2.4" fill="#181310"/>
+      <circle cx="33.8" cy="35.2" r="0.8" fill="#fff"/>
+      <circle cx="47.8" cy="35.2" r="0.8" fill="#fff"/>
+      ${s.glasses ? `<rect x="26.5" y="31.5" width="12" height="9" rx="3" fill="rgba(255,255,255,0.08)" stroke="${s.accent}" stroke-width="1.5"/><rect x="41.5" y="31.5" width="12" height="9" rx="3" fill="rgba(255,255,255,0.08)" stroke="${s.accent}" stroke-width="1.5"/><line x1="38.5" y1="36" x2="41.5" y2="36" stroke="${s.accent}" stroke-width="1.5"/>` : ''}
+      ${s.beard ? `<path d="M24 41 C25 56, 55 56, 56 41 C50 47, 30 47, 24 41 Z" fill="${s.hair}" opacity="0.9"/>` : ''}
+      <path d="M35 45 Q40 48.5 45 45" stroke="#8a4434" stroke-width="1.8" fill="none" stroke-linecap="round"/>
     </svg>`;
   }
 
@@ -1273,13 +1474,27 @@
     return raw || 'Oyuncu';
   }
 
+  function onPrivacyChange() {
+    const isPrivate = document.getElementById('roomPrivacySel').value === 'private';
+    const pwdInput = document.getElementById('roomPasswordInput');
+    const note = document.getElementById('pwdNoteText');
+    if (isPrivate) {
+      pwdInput.value = '';
+      pwdInput.style.display = 'none';
+      note.innerText = 'Gizli odalar listede görünmez ve şifresizdir (sadece oda koduyla girilir).';
+    } else {
+      pwdInput.style.display = '';
+      note.innerText = 'Not: Şifre kısmı boş bırakılırsa oda şifresiz olur.';
+    }
+  }
+
   function createRoom() {
     const playerName = getEnteredName();
     const katlamali = document.getElementById('katlamaliChk').checked;
     const maxRounds = Number(document.getElementById('maxRoundsSel').value);
     const turnDuration = Number(document.getElementById('turnTimeSel').value);
     const isPrivate = document.getElementById('roomPrivacySel').value === 'private';
-    const password = document.getElementById('roomPasswordInput').value.trim();
+    const password = isPrivate ? '' : document.getElementById('roomPasswordInput').value.trim();
     socket.emit('createRoom', { playerName, avatarId: selectedAvatar, katlamali, maxRounds, turnDuration, isPrivate, password });
   }
 
