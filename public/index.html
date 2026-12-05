@@ -1712,6 +1712,21 @@
       justify-content: center;
     }
     .btn-sound.muted { color: #8c7e6a; border-color: rgba(255,255,255,0.16); opacity: 0.72; }
+
+    /* Sürükleme sırasında sıfır gecikme (transition kapalı, GPU translate3d) */
+    .drag-ghost, .drag-ghost * {
+      transition: none !important;
+      animation: none !important;
+    }
+    .drag-ghost {
+      left: 0 !important;
+      top: 0 !important;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    /* Derinlik hissi (depth-of-field) için arka plan hafif yumuşatma */
+    .lounge-bg svg { filter: blur(1.3px); transform: scale(1.02); opacity: 0.82 !important; }
   </style>
 </head>
 <body>
@@ -1801,41 +1816,80 @@
 
   <!-- OYUN EKRANI -->
   <div id="game">
-    <!-- ARKA PLAN LOUNGE DEKORU (AVİZE IŞIĞI, AHŞAP DUVAR PANELLERİ, KEMERLER & BOKEH) -->
+    <!-- ARKA PLAN LOUNGE DEKORU (ALTIN ÇERÇEVELİ TABLOLAR, AMBER DUVAR APLİKLERİ & MİMARİ DERİNLİK) -->
     <div class="lounge-bg" aria-hidden="true">
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="lampGlow" cx="50%" cy="10%" r="55%">
-            <stop offset="0%" stop-color="#f0cf7b" stop-opacity="0.32"/>
-            <stop offset="45%" stop-color="#c68b3b" stop-opacity="0.10"/>
+            <stop offset="0%" stop-color="#f0cf7b" stop-opacity="0.34"/>
+            <stop offset="45%" stop-color="#c68b3b" stop-opacity="0.11"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sconceLeft" cx="6%" cy="28%" r="26%">
+            <stop offset="0%" stop-color="#ffb85c" stop-opacity="0.42"/>
+            <stop offset="45%" stop-color="#d4832a" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sconceRight" cx="94%" cy="28%" r="26%">
+            <stop offset="0%" stop-color="#ffb85c" stop-opacity="0.42"/>
+            <stop offset="45%" stop-color="#d4832a" stop-opacity="0.14"/>
             <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
           </radialGradient>
           <linearGradient id="wallPanel" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2c1e14"/>
+            <stop offset="0%" stop-color="#2e1f14"/>
             <stop offset="100%" stop-color="#140d08"/>
           </linearGradient>
+          <linearGradient id="frameGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f3d586"/>
+            <stop offset="50%" stop-color="#a67c37"/>
+            <stop offset="100%" stop-color="#e5bf68"/>
+          </linearGradient>
         </defs>
-        <!-- Üst duvar & ahşap kemerler -->
-        <rect x="0" y="0" width="1440" height="330" fill="url(#wallPanel)"/>
-        <path d="M90 330 V135 A95 95 0 0 1 280 135 V330 Z" fill="#18100a" stroke="#5c3d22" stroke-width="2" opacity="0.7"/>
-        <path d="M1160 330 V135 A95 95 0 0 1 1350 135 V330 Z" fill="#18100a" stroke="#5c3d22" stroke-width="2" opacity="0.7"/>
-        <rect x="420" y="70" width="600" height="220" rx="14" fill="#170f09" stroke="#52361d" stroke-width="1.5" opacity="0.55"/>
-        <!-- Sıcak avize ışıkları -->
+        <!-- Üst duvar & zarif mimari paneller -->
+        <rect x="0" y="0" width="1440" height="335" fill="url(#wallPanel)"/>
+        <rect x="30" y="34" width="1380" height="270" rx="8" fill="none" stroke="#5e4024" stroke-width="1.2" opacity="0.45"/>
+        <path d="M120 335 V130 A95 95 0 0 1 310 130 V335 Z" fill="#170f09" stroke="#664527" stroke-width="1.8" opacity="0.65"/>
+        <path d="M1130 335 V130 A95 95 0 0 1 1320 130 V335 Z" fill="#170f09" stroke="#664527" stroke-width="1.8" opacity="0.65"/>
+        <rect x="420" y="58" width="600" height="238" rx="14" fill="#160e08" stroke="#5c3d21" stroke-width="1.5" opacity="0.58"/>
+
+        <!-- Altın ince çerçeveli minimalist tablolar (Sol & Sağ) -->
+        <g opacity="0.72">
+          <rect x="165" y="102" width="100" height="134" rx="4" fill="#1d140d" stroke="url(#frameGold)" stroke-width="2"/>
+          <rect x="173" y="110" width="84" height="118" fill="#130d09" stroke="#5a3f22" stroke-width="0.8"/>
+          <circle cx="215" cy="154" r="24" fill="none" stroke="#d8b263" stroke-width="1.4" opacity="0.75"/>
+          <path d="M182 204 Q215 170 248 204" fill="none" stroke="#c59445" stroke-width="1.5" opacity="0.65"/>
+
+          <rect x="1175" y="102" width="100" height="134" rx="4" fill="#1d140d" stroke="url(#frameGold)" stroke-width="2"/>
+          <rect x="1183" y="110" width="84" height="118" fill="#130d09" stroke="#5a3f22" stroke-width="0.8"/>
+          <polygon points="1225,128 1252,182 1198,182" fill="none" stroke="#d8b263" stroke-width="1.4" opacity="0.75"/>
+          <line x1="1194" y1="204" x2="1256" y2="204" stroke="#c59445" stroke-width="1.4" opacity="0.6"/>
+        </g>
+
+        <!-- Köşe sıcak amber duvar aplikleri & ışık hüzmeleri -->
+        <rect x="0" y="0" width="1440" height="600" fill="url(#sconceLeft)"/>
+        <rect x="0" y="0" width="1440" height="600" fill="url(#sconceRight)"/>
+        <g opacity="0.85">
+          <rect x="74" y="168" width="14" height="36" rx="4" fill="#2a1c11" stroke="#d8b263" stroke-width="1.4"/>
+          <ellipse cx="81" cy="166" rx="12" ry="5" fill="#ffd28a" opacity="0.7"/>
+          <ellipse cx="81" cy="206" rx="10" ry="4" fill="#ffb85c" opacity="0.5"/>
+          <rect x="1352" y="168" width="14" height="36" rx="4" fill="#2a1c11" stroke="#d8b263" stroke-width="1.4"/>
+          <ellipse cx="1359" cy="166" rx="12" ry="5" fill="#ffd28a" opacity="0.7"/>
+          <ellipse cx="1359" cy="206" rx="10" ry="4" fill="#ffb85c" opacity="0.5"/>
+        </g>
+
+        <!-- Sıcak tepe avize ışıkları -->
         <rect x="0" y="0" width="1440" height="540" fill="url(#lampGlow)"/>
-        <line x1="210" y1="0" x2="210" y2="82" stroke="#8a6b3e" stroke-width="2"/>
-        <path d="M180 82 H240 L252 108 H168 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.5"/>
-        <ellipse cx="210" cy="112" rx="34" ry="8" fill="#f0cf7b" opacity="0.45"/>
-        <line x1="1230" y1="0" x2="1230" y2="82" stroke="#8a6b3e" stroke-width="2"/>
-        <path d="M1200 82 H1260 L1272 108 H1188 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.5"/>
-        <ellipse cx="1230" cy="112" rx="34" ry="8" fill="#f0cf7b" opacity="0.45"/>
-        <!-- Loş ortam bokeh noktaları -->
-        <circle cx="150" cy="210" r="24" fill="#f0cf7b" opacity="0.06"/>
-        <circle cx="320" cy="150" r="14" fill="#f0cf7b" opacity="0.08"/>
-        <circle cx="1120" cy="160" r="18" fill="#f0cf7b" opacity="0.07"/>
-        <circle cx="1295" cy="220" r="28" fill="#f0cf7b" opacity="0.06"/>
-        <!-- Duvar süpürgelik çizgisi -->
-        <rect x="0" y="324" width="1440" height="8" fill="#3b2615"/>
-        <line x1="0" y1="324" x2="1440" y2="324" stroke="#8a6337" stroke-width="1" opacity="0.5"/>
+        <line x1="360" y1="0" x2="360" y2="74" stroke="#8a6b3e" stroke-width="1.8"/>
+        <path d="M332 74 H388 L398 98 H322 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.4"/>
+        <ellipse cx="360" cy="102" rx="30" ry="7" fill="#f0cf7b" opacity="0.42"/>
+        <line x1="1080" y1="0" x2="1080" y2="74" stroke="#8a6b3e" stroke-width="1.8"/>
+        <path d="M1052 74 H1108 L1118 98 H1042 Z" fill="#2a1c10" stroke="#d8b263" stroke-width="1.4"/>
+        <ellipse cx="1080" cy="102" rx="30" ry="7" fill="#f0cf7b" opacity="0.42"/>
+
+        <!-- Zarif duvar süpürgelik & perspektif çizgileri -->
+        <rect x="0" y="328" width="1440" height="9" fill="#3b2615"/>
+        <line x1="0" y1="328" x2="1440" y2="328" stroke="#a67c42" stroke-width="1.2" opacity="0.55"/>
+        <line x1="0" y1="337" x2="1440" y2="337" stroke="#180e07" stroke-width="1.5"/>
       </svg>
     </div>
     <!-- ÜST HUD (SADELEŞTİRİLMİŞ: SOLDA ODA & EL, SAĞDA SOHBET) -->
@@ -3556,21 +3610,22 @@
 
   window.addEventListener('pointermove', (e) => {
     if (!dragState) return;
+    const gx = e.clientX - dragState.grabOffsetX;
+    const gy = e.clientY - dragState.grabOffsetY;
+
     if (!dragState.active && Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 5) {
       dragState.active = true;
       dragState.sourceEl.classList.add('dragging-source');
       const ghost = dragState.sourceEl.cloneNode(true);
       ghost.classList.remove('dragging-source', 'selected', 'selected-group', 'rack-abs');
       ghost.classList.add('drag-ghost');
-      ghost.style.left = (e.clientX - dragState.grabOffsetX) + 'px';
-      ghost.style.top = (e.clientY - dragState.grabOffsetY) + 'px';
+      ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.08) rotate(-1.5deg)`;
       document.body.appendChild(ghost);
       dragState.ghost = ghost;
     }
 
     if (dragState.active && dragState.ghost) {
-      dragState.ghost.style.left = (e.clientX - dragState.grabOffsetX) + 'px';
-      dragState.ghost.style.top = (e.clientY - dragState.grabOffsetY) + 'px';
+      dragState.ghost.style.transform = `translate3d(${gx}px, ${gy}px, 0) scale(1.08) rotate(-1.5deg)`;
 
       clearDropHighlights();
       const under = document.elementFromPoint(e.clientX, e.clientY);
