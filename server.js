@@ -12,7 +12,28 @@ app.get('/ping', (req, res) => res.status(200).send('ok'));
 
 const rooms = {};
 const COLORS = ['red', 'black', 'blue', 'yellow'];
-const BOT_NAMES = ['Bot Mert', 'Bot Selin', 'Bot Kerem', 'Bot Ece'];
+const FEMALE_BOT_NAMES = [
+  'Selin', 'Zeynep', 'Elif', 'Ece', 'Ayşe', 'Merve', 'İrem', 'Buse', 'Melis',
+  'Ceren', 'Naz', 'Yağmur', 'Defne', 'Derya', 'Esra', 'Gizem', 'Melisa', 'Sude', 'Aslı'
+];
+const MALE_BOT_NAMES = [
+  'Ahmet', 'Mehmet', 'Mert', 'Can', 'Burak', 'Emre', 'Kerem', 'Kaan', 'Eren',
+  'Yusuf', 'Mustafa', 'Ali', 'Arda', 'Berk', 'Emir', 'Furkan', 'Hakan', 'Oğuz', 'Onur', 'Tarık', 'Yiğit'
+];
+const FEMALE_BOT_SET = new Set(FEMALE_BOT_NAMES.map(n => n.toLocaleLowerCase('tr-TR')));
+const BOT_NAMES = [...FEMALE_BOT_NAMES, ...MALE_BOT_NAMES];
+
+function cleanBotBaseName(rawName) {
+  return String(rawName || '')
+    .replace(/\s*\(Bot\)\s*$/i, '')
+    .replace(/^Bot\s+/i, '')
+    .trim();
+}
+
+function getBotAvatarKey(name) {
+  const base = cleanBotBaseName(name).toLocaleLowerCase('tr-TR');
+  return FEMALE_BOT_SET.has(base) ? 'bot-kadin' : 'bot-erkek';
+}
 const ROUND_WAIT_MS = 15000;
 
 function createDeck() {
@@ -251,10 +272,11 @@ function removeOrBotPlayer(socket, intentional = false) {
     target.isBot = true;
     target.disconnected = !intentional;
     if (intentional) {
+      const cleanLeaving = cleanBotBaseName(leavingName) || 'Oyuncu';
       target.token = null;
       target.customAvatar = null;
-      target.avatarId = Math.floor(Math.random() * 6);
-      target.name = `${leavingName} (Bot)`;
+      target.avatarId = getBotAvatarKey(cleanLeaving);
+      target.name = `${cleanLeaving} (Bot)`;
     } else {
       target.originalName = leavingName;
       target.originalAvatarId = target.originalAvatarId ?? target.avatarId;
@@ -775,15 +797,14 @@ io.on('connection', (socket) => {
   socket.on('addBot', () => {
     const room = rooms[socket.roomCode];
     if (!room || room.started || room.players.length >= 4) return;
-    const botIdx = room.players.filter(p => p.isBot).length;
-    const usedAvatars = new Set(room.players.map(p => p.avatarId));
-    const available = [0, 1, 2, 3, 4, 5].filter(i => !usedAvatars.has(i));
-    const pool = available.length > 0 ? available : [0, 1, 2, 3, 4, 5];
-    const randomBotAvatar = pool[Math.floor(Math.random() * pool.length)];
+    const usedBases = new Set(room.players.map(p => cleanBotBaseName(p.name).toLocaleLowerCase('tr-TR')));
+    const availableNames = BOT_NAMES.filter(n => !usedBases.has(n.toLocaleLowerCase('tr-TR')));
+    const pool = availableNames.length > 0 ? availableNames : BOT_NAMES;
+    const chosenBase = pool[Math.floor(Math.random() * pool.length)];
     room.players.push({
       id: 'bot_' + Math.random().toString(36).substring(2, 7),
-      name: BOT_NAMES[botIdx % BOT_NAMES.length],
-      avatarId: randomBotAvatar,
+      name: `${chosenBase} (Bot)`,
+      avatarId: getBotAvatarKey(chosenBase),
       isBot: true,
       hand: [],
       hasOpened: false,
